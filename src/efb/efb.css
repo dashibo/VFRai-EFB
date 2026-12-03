@@ -1,0 +1,23 @@
+/* ---- EFB tablet: VFRai uses the full width of the screen ---- */
+
+/* The tablet's top bar (notifications, date) lies over the app area, so the
+   content starts below it (64 px) and scrolls. The picker starts below it too. */
+.vf-efb {
+	width: 100%;
+	height: 100%;
+	background: #14181c;
+	overflow: hidden;
+}
+
+.vf-efb .vf-main {
+	width: 100%;
+	height: 100%;
+}
+
+.vf-efb .vf-scroll {
+	padding: 64px 22px 24px;
+}
+
+.vf-efb .vf-ovl {
+	padding-top: 72px;
+}

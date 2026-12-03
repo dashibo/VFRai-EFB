@@ -1,0 +1,945 @@
+{
+	"procedures": {
+		"FIRST_STARTUP": {
+			"title": "Erstanruf - Anlassen (grosse Flughaefen)",
+			"call": "{station}, {callsign}.",
+			"reply": "{callsign}, {station}.",
+			"v": [
+				"{callsign}, {type}, {parking}, Information {atis}, VFR nach {destName}, erbitte Anlassen.",
+				"{callsign}, {type}, {parking}, Information {atis}, VFR ueber {reportingPoint} nach {destName}, erbitte Anlassen.",
+				"{callsign}, {parking}, Information {atis}, erbitte Anlassen."
+			],
+			"atc": "{callsign}, Anlassen genehmigt, QNH {qnh}, melden Sie rollbereit."
+		},
+		"FIRST_DEP": {
+			"title": "Erstanruf - Rollanfrage (VFR-Abflug)",
+			"call": "{station}, {callsign}.",
+			"reply": "{callsign}, {station}.",
+			"v": [
+				"{callsign}, {type}, {parking}, VFR ueber {reportingPoint} nach {destName}, Information {atis}, erbitte Rollen.",
+				"{callsign}, {type}, {parking}, VFR ueber {reportingPoint}, Information {atis}, erbitte Rollen.",
+				"{callsign}, {type}, {parking}, VFR ueber {reportingPoint} nach {destName}, Information {atis}, {persons} Personen an Bord, erbitte Rollen."
+			],
+			"atc": "{callsign}, rollen Sie zum Rollhalt {holdingPoint} Piste {runway} ueber {taxiway}, QNH {qnh}."
+		},
+		"RADIO_CHECK": {
+			"title": "Radio Check",
+			"v": [
+				"{station}, {callsign}, Radio Check.",
+				"{station}, {callsign}, erbitte Radio Check.",
+				"{station}, {callsign}, wie verstehen Sie mich?"
+			],
+			"atc": "{callsign}, {station}, verstehe Sie fuenf."
+		},
+		"AD_INFO": {
+			"title": "Flugplatzinformation erbitten",
+			"v": [
+				"{callsign}, erbitte Flugplatzinformation.",
+				"{callsign}, erbitte Abfluginformation.",
+				"{callsign}, erbitte Piste, Wind und QNH."
+			],
+			"atc": "{callsign}, Piste {runway}, Wind 240 Grad 8 Knoten, QNH {qnh}."
+		},
+		"VFR_CLEARANCE": {
+			"title": "Abfluganweisungen erbitten",
+			"v": [
+				"{callsign}, erbitte Abfluganweisungen.",
+				"{callsign}, erbitte Abflug ueber {reportingPoint}.",
+				"{callsign}, erbitte Abflug ueber {reportingPoint} in {newAlt} Fuss."
+			],
+			"atc": "{callsign}, verlassen Sie Kontrollzone ueber {reportingPoint}, {newAlt} Fuss oder tiefer, Squawk {squawk}."
+		},
+		"TAXI": {
+			"title": "Rollen erbitten (nach dem Anlassen)",
+			"v": [
+				"{callsign}, erbitte Rollen.",
+				"{callsign}, {parking}, rollbereit.",
+				"{callsign}, {parking}, Information {atis}, erbitte Rollen."
+			],
+			"atc": "{callsign}, rollen Sie zum Rollhalt {holdingPoint} Piste {runway} ueber {taxiway}, QNH {qnh}."
+		},
+		"RUNUP": {
+			"title": "Abbremsplatz erbitten",
+			"v": [
+				"{callsign}, erbitte Rollen zum Abbremsplatz.",
+				"{callsign}, erbitte Abbremsplatz fuer den Standlauf.",
+				"{callsign}, erbitte Standlauf vor dem Abflug."
+			],
+			"atc": "{callsign}, rollen Sie ueber {taxiway} zum Abbremsplatz, melden Sie bereit."
+		},
+		"RWY_CROSS": {
+			"title": "Ueberqueren der Piste erbitten",
+			"v": [
+				"{callsign}, erbitte Ueberqueren der Piste {runway}.",
+				"{callsign}, halte vor Piste {runway}, erbitte Ueberqueren.",
+				"{callsign}, {taxiway}, erbitte Ueberqueren der Piste {runway}."
+			],
+			"atc": "{callsign}, ueberqueren Sie Piste {runway}, melden Sie Piste verlassen."
+		},
+		"BACKTRACK": {
+			"title": "Zurueckrollen erbitten",
+			"v": [
+				"{callsign}, erbitte Zurueckrollen Piste {runway}.",
+				"{callsign}, erbitte Zurueckrollen zum Abflug.",
+				"{callsign}, erbitte Zurueckrollen Piste {runway} fuer Start mit voller Pistenlaenge."
+			],
+			"atc": "{callsign}, rollen Sie auf Piste {runway}, Zurueckrollen genehmigt, melden Sie abflugbereit."
+		},
+		"READY_DEP": {
+			"title": "Rollhalt / Abflugbereit",
+			"v": [
+				"{callsign}, abflugbereit.",
+				"{callsign}, Rollhalt {holdingPoint}, abflugbereit.",
+				"{depName} Turm, {callsign}, halte vor Piste {runway}, abflugbereit."
+			],
+			"atc": "{callsign}, rollen Sie zum Abflugpunkt Piste {runway}, dort halten."
+		},
+		"NOT_READY": {
+			"title": "Nicht abflugbereit",
+			"v": [
+				"{callsign}, nicht bereit.",
+				"{callsign}, Standby, beende die Checks.",
+				"{callsign}, benoetige noch zwei Minuten bis zum Abflug."
+			],
+			"atc": "{callsign}, verstanden, melden Sie abflugbereit."
+		},
+		"FIRST_DEP_FREQ": {
+			"title": "Erstanruf - nach Frequenzwechsel",
+			"v": [
+				"{station}, {callsign}, {type}, VFR von {depName} nach {destName}, {alt} Fuss.",
+				"{station}, {callsign}, {type}, VFR nach {destName}, ueberfliege {reportingPoint}, {alt} Fuss, steige auf {newAlt} Fuss.",
+				"{station}, {callsign}, {type}, VFR von {depName} nach {destName} ueber {route}, {distance} Meilen {direction} von {place}, {alt} Fuss, erbitte Fluginformationsdienst."
+			],
+			"atc": "{callsign}, {station}, identifiziert, QNH {qnh}, melden Sie Verlassen der Kontrollzone."
+		},
+		"AIRBORNE": {
+			"title": "Abhebemeldung",
+			"v": [
+				"{callsign}, abgehoben.",
+				"{callsign}, abgehoben Piste {runway}.",
+				"{callsign}, abgehoben, steige auf {newAlt} Fuss."
+			],
+			"atc": "{callsign}, verstanden, melden Sie {reportingPoint}."
+		},
+		"DEP_DIRECTION": {
+			"title": "Abflugrichtung erbitten",
+			"v": [
+				"{callsign}, erbitte Abflug nach {direction:n}.",
+				"{callsign}, erbitte Abflug ueber {reportingPoint}.",
+				"{callsign}, erbitte Abflug Richtung {place}."
+			],
+			"atc": "{callsign}, genehmigt, verlassen Sie Kontrollzone ueber {reportingPoint}."
+		},
+		"DEP_POSITION": {
+			"title": "Positionsmeldung im Abflug",
+			"v": [
+				"{callsign}, ueberfliege {reportingPoint}.",
+				"{callsign}, ueber {reportingPoint}, {alt} Fuss.",
+				"{callsign}, kurz vor {reportingPoint}, {alt} Fuss, im Abflug."
+			],
+			"atc": "{callsign}, verstanden, melden Sie Verlassen der Kontrollzone."
+		},
+		"LEAVING_CTR": {
+			"title": "Verlassen der Kontrollzone",
+			"v": [
+				"{callsign}, verlasse Kontrollzone.",
+				"{callsign}, verlasse Kontrollzone ueber {reportingPoint}.",
+				"{callsign}, ausserhalb der Kontrollzone, fliege weiter nach {destName}."
+			],
+			"atc": "{callsign}, Squawk VFR, Frequenzwechsel genehmigt."
+		},
+		"FREQ_CHANGE_DEP": {
+			"title": "Frequenzwechsel erbitten",
+			"v": [
+				"{callsign}, erbitte Frequenzwechsel.",
+				"{callsign}, erbitte Frequenzwechsel zu {newStation}.",
+				"{callsign}, verlasse Ihre Frequenz zu {newStation}."
+			],
+			"atc": "{callsign}, Frequenzwechsel genehmigt."
+		},
+		"FIRST_FIS": {
+			"title": "Erstanruf - FIS",
+			"call": "{fis}, {callsign}.",
+			"reply": "{callsign}, {fis}, kommen.",
+			"v": [
+				"{callsign}, {type}, VFR von {depName} nach {destName}, {distance} Meilen {direction} von {place}, {alt} Fuss, erbitte Fluginformationsdienst.",
+				"{callsign}, {type}, VFR von {depName} nach {destName}, ueber {position}, {alt} Fuss, erbitte Verkehrsinformation.",
+				"{callsign}, {type}, VFR von {depName} nach {destName} ueber {route}, Position {position}, {alt} Fuss, voraussichtlich {destName} um {eta}, erbitte Fluginformationsdienst."
+			],
+			"atc": "{callsign}, Squawk {squawk}, QNH {qnh}, kein gemeldeter Verkehr, melden Sie {waypoint}."
+		},
+		"DE_RMZ_IN": {
+			"title": "Einflug in / Durchflug durch RMZ",
+			"call": "{station}, {callsign}.",
+			"reply": "{callsign}, {station}.",
+			"v": [
+				"{callsign}, {type}, {position}, VFR, {alt} Fuss, werde in RMZ einfliegen.",
+				"{callsign}, {type}, {distance} Meilen {direction} von {place}, VFR, {alt} Fuss, werde RMZ ueber {route} durchfliegen.",
+				"{callsign}, {type}, {position}, VFR, {alt} Fuss, werde in RMZ einfliegen zur Landung in {destName}."
+			],
+			"atc": "{callsign}, verstanden."
+		},
+		"DE_RMZ_OUT": {
+			"title": "Verlassen der RMZ",
+			"v": [
+				"{callsign}, verlasse RMZ {position}, {alt} Fuss.",
+				"{callsign}, verlasse RMZ {distance} Meilen {direction} von {place}, {alt} Fuss.",
+				"{callsign}, verlasse RMZ nach {direction:n}, {alt} Fuss."
+			],
+			"atc": "{callsign}, verstanden."
+		},
+		"FPL_ACTIVATE": {
+			"title": "VFR-Flugplan aktivieren",
+			"v": [
+				"{callsign}, erbitte Aktivierung meines VFR-Flugplans, gestartet in {depName} um {time}.",
+				"{callsign}, gestartet in {depName} um {time}, erbitte Aktivierung des Flugplans nach {destName}.",
+				"{callsign}, VFR-Flugplan {depName} nach {destName}, Abflugzeit {time}, erbitte Aktivierung."
+			],
+			"atc": "{callsign}, Flugplan aktiviert, Abflugzeit {time}."
+		},
+		"DE_FPL_CANCEL": {
+			"title": "Flugplan aufheben",
+			"v": [
+				"{callsign}, ich hebe meinen Flugplan auf.",
+				"{callsign}, ich hebe meinen VFR-Flugplan um {time} auf.",
+				"{callsign}, gelandet in {destName}, ich hebe meinen Flugplan auf."
+			],
+			"atc": "{callsign}, Flugplan aufgehoben um {time}."
+		},
+		"POS_REPORT": {
+			"title": "Positionsmeldung",
+			"v": [
+				"{callsign}, ueber {position}, {alt} Fuss.",
+				"{callsign}, ueberfliege {position}, halte {alt} Fuss.",
+				"{callsign}, {distance} Meilen {direction} von {place}, {alt} Fuss, fliege weiter nach {waypoint}."
+			],
+			"atc": "{callsign}, verstanden, melden Sie {waypoint}."
+		},
+		"ESTIMATE": {
+			"title": "Schaetzzeit / naechster Punkt",
+			"v": [
+				"{callsign}, voraussichtlich {waypoint} um {eta}.",
+				"{callsign}, ueber {position}, {alt} Fuss, voraussichtlich {destName} um {eta}.",
+				"{callsign}, ueberfliege {position}, {alt} Fuss, naechster Punkt {waypoint} um {eta}, danach {destName}."
+			],
+			"atc": "{callsign}, verstanden, melden Sie {waypoint}."
+		},
+		"CLIMB": {
+			"title": "Steigflug",
+			"v": [
+				"{callsign}, steige auf {newAlt} Fuss.",
+				"{callsign}, verlasse {alt} Fuss, steige auf {newAlt} Fuss.",
+				"{callsign}, beginne Steigflug auf {newAlt} Fuss."
+			],
+			"atc": "{callsign}, verstanden."
+		},
+		"DESCENT": {
+			"title": "Sinkflug",
+			"v": [
+				"{callsign}, sinke auf {newAlt} Fuss.",
+				"{callsign}, verlasse {alt} Fuss, sinke auf {newAlt} Fuss.",
+				"{callsign}, beginne Sinkflug auf {newAlt} Fuss."
+			],
+			"atc": "{callsign}, verstanden."
+		},
+		"TRAFFIC_INFO": {
+			"title": "Verkehrsinformation erbitten",
+			"v": [
+				"{callsign}, erbitte Verkehrsinformation.",
+				"{callsign}, erbitte Verkehrsinformation in meiner Umgebung.",
+				"{callsign}, erbitte Verkehrsinformation entlang meiner Strecke Richtung {place}."
+			],
+			"atc": "{callsign}, Verkehr {clock} Uhr, 3 Meilen, von vorne, 500 Fuss tiefer."
+		},
+		"TRAFFIC_SIGHT": {
+			"title": "Verkehr in Sicht",
+			"v": [
+				"{callsign}, Verkehr in Sicht.",
+				"{callsign}, gemeldeter Verkehr in Sicht.",
+				"{callsign}, Verkehr auf {clock} Uhr in Sicht."
+			],
+			"atc": "{callsign}, verstanden."
+		},
+		"TRAFFIC_NEG": {
+			"title": "Verkehr nicht in Sicht",
+			"v": [
+				"{callsign}, kein Sichtkontakt.",
+				"{callsign}, kein Sichtkontakt, halte Ausschau.",
+				"{callsign}, kein Sichtkontakt, erbitte neue Verkehrsinformation."
+			],
+			"atc": "{callsign}, Verkehr jetzt {clock} Uhr, 2 Meilen, kreuzt von links nach rechts."
+		},
+		"WX_REQUEST": {
+			"title": "Wetterinformation erbitten",
+			"v": [
+				"{callsign}, erbitte aktuelles Wetter fuer {destName}.",
+				"{callsign}, erbitte aktuellen METAR fuer {destName}.",
+				"{callsign}, erbitte aktuellen Wind, Sicht und Wolkenuntergrenze in {destName}."
+			],
+			"atc": "{callsign}, {destName} Wind 240 Grad 10 Knoten, Sicht 10 Kilometer, gering bewoelkt 3000 Fuss, QNH {qnh}."
+		},
+		"QNH_REQUEST": {
+			"title": "QNH erbitten",
+			"v": [
+				"{callsign}, erbitte QNH.",
+				"{callsign}, erbitte aktuelles regionales QNH.",
+				"{callsign}, erbitte QNH fuer {destName}."
+			],
+			"atc": "{callsign}, QNH {qnh}."
+		},
+		"DEVIATION": {
+			"title": "Streckenabweichung",
+			"v": [
+				"{callsign}, weiche wegen Wetter ab.",
+				"{callsign}, aendere Strecke ueber {waypoint} wegen Wetter.",
+				"{callsign}, umfliege Wetter {direction}, fliege weiter nach {waypoint}."
+			],
+			"atc": "{callsign}, verstanden, melden Sie zurueck auf Kurs."
+		},
+		"DIVERT": {
+			"title": "Zielaenderung",
+			"v": [
+				"{callsign}, aendere Ziel, fliege nach {place}.",
+				"{callsign}, neuer Zielflugplatz {place}.",
+				"{callsign}, wegen Wetter neuer Zielflugplatz {place}."
+			],
+			"atc": "{callsign}, verstanden, melden Sie kurz vor {place}."
+		},
+		"FIS_END": {
+			"title": "FIS beenden",
+			"v": [
+				"{callsign}, erbitte Frequenzwechsel.",
+				"{callsign}, erbitte Frequenzwechsel zu {destName} Turm.",
+				"{callsign}, naehere mich dem Zielflugplatz, verlasse Ihre Frequenz."
+			],
+			"atc": "{callsign}, Squawk VFR, Frequenzwechsel genehmigt."
+		},
+		"FIRST_CTR": {
+			"title": "Erstanruf - Kontrollzone / Luftraum durchfliegen",
+			"call": "{station}, {callsign}.",
+			"reply": "{callsign}, {station}.",
+			"v": [
+				"{callsign}, {type}, VFR von {depName} nach {destName}, {distance} Meilen {direction} von {place}, {alt} Fuss, erbitte Durchflug durch die Kontrollzone ueber {reportingPoint}.",
+				"{callsign}, {type}, ueber {position}, VFR in {alt} Fuss, erbitte Durchflug durch Luftraum {cls} ueber {route}, {newAlt} Fuss.",
+				"{callsign}, {type}, {distance} Meilen {direction} von {place}, VFR in {alt} Fuss, erbitte Durchflug durch die Kontrollzone von {direction:n} nach {dirTo:n}."
+			],
+			"atc": "{callsign}, Durchflug durch die Kontrollzone ueber {reportingPoint} genehmigt, {newAlt} Fuss oder tiefer, Squawk {squawk}, melden Sie Verlassen der Kontrollzone."
+		},
+		"AIRSPACE_ENTRY": {
+			"title": "Durchflug Luftraum C / D erbitten",
+			"v": [
+				"{callsign}, {type}, {position}, VFR in {alt} Fuss, erbitte Durchflug durch Luftraum {cls} ueber {route}, {newAlt} Fuss.",
+				"{callsign}, erbitte Durchflug durch Luftraum {cls} ueber {waypoint} in {newAlt} Fuss.",
+				"{callsign}, erbitte VFR-Durchflug durch Luftraum {cls} ueber {waypoint}, {newAlt} Fuss."
+			],
+			"atc": "{callsign}, Durchflug genehmigt ueber {route}, {newAlt} Fuss, Squawk {squawk}."
+		},
+		"REQ_CLIMB": {
+			"title": "Hoehenaenderung erbitten",
+			"v": [
+				"{callsign}, erbitte Steigflug auf {newAlt} Fuss.",
+				"{callsign}, erbitte groessere Hoehe, {newAlt} Fuss.",
+				"{callsign}, erbitte Steigflug auf {newAlt} Fuss wegen Gelaende."
+			],
+			"atc": "{callsign}, steigen Sie auf {newAlt} Fuss."
+		},
+		"REQ_DESCENT": {
+			"title": "Sinkflug erbitten",
+			"v": [
+				"{callsign}, erbitte Sinkflug auf {newAlt} Fuss.",
+				"{callsign}, erbitte geringere Hoehe, {newAlt} Fuss.",
+				"{callsign}, erbitte Sinkflug auf {newAlt} Fuss fuer den Anflug."
+			],
+			"atc": "{callsign}, sinken Sie auf {newAlt} Fuss."
+		},
+		"REQ_HEADING": {
+			"title": "Kursabweichung erbitten",
+			"v": [
+				"{callsign}, erbitte Ausweichen nach {direction:n}.",
+				"{callsign}, erbitte Steuerkurs {heading} wegen Wetter.",
+				"{callsign}, erbitte Abweichung ueber {waypoint} zur Wetterumfliegung."
+			],
+			"atc": "{callsign}, drehen Sie links Steuerkurs {heading}."
+		},
+		"CLEAR_CAS": {
+			"title": "Ausserhalb des kontrollierten Luftraums",
+			"v": [
+				"{callsign}, ausserhalb des kontrollierten Luftraums.",
+				"{callsign}, verlasse kontrollierten Luftraum ueber {waypoint}.",
+				"{callsign}, ausserhalb der Kontrollzone, fliege weiter nach {destName}."
+			],
+			"atc": "{callsign}, Squawk VFR, Frequenzwechsel genehmigt."
+		},
+		"FIRST_ARR": {
+			"title": "Erstanruf - VFR-Anflug / Einflug Kontrollzone",
+			"call": "{destName} Turm, {callsign}.",
+			"reply": "{callsign}, {destName} Turm.",
+			"v": [
+				"{callsign}, {type}, VFR von {depName}, {distance} Meilen {direction} von {place}, {alt} Fuss, Information {atis}, zur Landung.",
+				"{callsign}, {type}, VFR, kurz vor {reportingPoint}, {alt} Fuss, Information {atis}, zur Landung.",
+				"{callsign}, {type}, VFR, {distance} Meilen {direction} von {place}, {alt} Fuss, Information {atis}, {landing}."
+			],
+			"atc": "{callsign}, fliegen Sie in die Kontrollzone ueber {reportingPoint}, {newAlt} Fuss oder tiefer, Piste {runway}, QNH {qnh}, melden Sie {reportingPoint}."
+		},
+		"ARR_INFO": {
+			"title": "Anfluginformation erbitten",
+			"v": [
+				"{callsign}, erbitte Anfluginformation.",
+				"{callsign}, erbitte Piste in Betrieb und QNH.",
+				"{callsign}, erbitte Anweisungen zum Einflug in die Platzrunde und aktuelle Flugplatzinformation."
+			],
+			"atc": "{callsign}, Piste {runway}, Wind 240 Grad 8 Knoten, QNH {qnh}, fliegen Sie in den Gegenanflug {side}."
+		},
+		"ARR_RP": {
+			"title": "Meldepunkt",
+			"v": [
+				"{callsign}, ueberfliege {reportingPoint}.",
+				"{callsign}, ueber {reportingPoint}, {alt} Fuss.",
+				"{callsign}, kurz vor {reportingPoint}, {alt} Fuss."
+			],
+			"atc": "{callsign}, fliegen Sie in den Gegenanflug {side} Piste {runway}, melden Sie Gegenanflug."
+		},
+		"AD_SIGHT": {
+			"title": "Platz in Sicht",
+			"v": [
+				"{callsign}, Platz in Sicht.",
+				"{callsign}, Flugplatz in Sicht.",
+				"{callsign}, Platz und Piste in Sicht."
+			],
+			"atc": "{callsign}, verstanden, melden Sie Gegenanflug."
+		},
+		"STRAIGHT_IN": {
+			"title": "Geradeausanflug erbitten",
+			"v": [
+				"{callsign}, erbitte Geradeausanflug Piste {runway}.",
+				"{callsign}, erbitte Direktanflug Piste {runway}.",
+				"{callsign}, in Position fuer Geradeausanflug Piste {runway}, erbitte Geradeausanflug."
+			],
+			"atc": "{callsign}, Geradeausanflug Piste {runway} genehmigt, melden Sie langen Endanflug."
+		},
+		"CIRCUIT_ENTRY": {
+			"title": "Einflug in die Platzrunde erbitten",
+			"v": [
+				"{callsign}, erbitte Einflug in den Gegenanflug Piste {runway}.",
+				"{callsign}, erbitte Platzrunde {side} Piste {runway}.",
+				"{callsign}, erbitte Einflug in den Queranflug {side} Piste {runway}."
+			],
+			"atc": "{callsign}, fliegen Sie in den Gegenanflug {side} Piste {runway}, melden Sie Gegenanflug."
+		},
+		"FIRST_CIRCUIT": {
+			"title": "Erstanruf - Platzrundenschulung",
+			"call": "{depName} Turm, {callsign}.",
+			"reply": "{callsign}, {depName} Turm.",
+			"v": [
+				"{callsign}, {type}, {parking}, Information {atis}, VFR Platzrunden, erbitte Rollen.",
+				"{callsign}, {type}, {parking}, Information {atis}, erbitte Rollen fuer Platzrunden {side} Piste {runway}.",
+				"{callsign}, {type}, {parking}, Information {atis}, erbitte Rollen fuer drei Platzrunden, danach Abschlusslandung."
+			],
+			"atc": "{callsign}, rollen Sie zum Rollhalt {holdingPoint} Piste {runway}, Platzrunde {side}, QNH {qnh}, melden Sie abflugbereit."
+		},
+		"JOINING": {
+			"title": "Einflug in die Platzrunde",
+			"v": [
+				"{callsign}, fliege in den Gegenanflug {side} Piste {runway} ein.",
+				"{callsign}, fliege in die Platzrunde {side} Piste {runway} ein.",
+				"{callsign}, fliege in den Queranflug {side} Piste {runway} ein."
+			],
+			"atc": "{callsign}, verstanden, melden Sie Gegenanflug."
+		},
+		"CROSSWIND": {
+			"title": "Querabflug",
+			"v": [
+				"{callsign}, Querabflug Piste {runway}.",
+				"{callsign}, Querabflug {side} Piste {runway}.",
+				"{callsign}, Querabflug {side} Piste {runway}, {alt} Fuss."
+			],
+			"atc": "{callsign}, verstanden, melden Sie Gegenanflug."
+		},
+		"DOWNWIND": {
+			"title": "Gegenanflug",
+			"v": [
+				"{callsign}, Gegenanflug Piste {runway}.",
+				"{callsign}, Gegenanflug {side} Piste {runway}, {landing}.",
+				"{callsign}, Gegenanflug {side} Piste {runway}, {alt} Fuss, {landing}."
+			],
+			"atc": "{callsign}, Nummer 2, folgen Sie der Cessna im Queranflug, melden Sie Endanflug."
+		},
+		"BASE": {
+			"title": "Queranflug",
+			"v": [
+				"{callsign}, Queranflug Piste {runway}.",
+				"{callsign}, Queranflug {side} Piste {runway}.",
+				"{callsign}, Queranflug {side} Piste {runway}, {landing}."
+			],
+			"atc": "{callsign}, melden Sie Endanflug."
+		},
+		"FINAL": {
+			"title": "Endanflug",
+			"v": [
+				"{callsign}, Endanflug Piste {runway}.",
+				"{callsign}, Endanflug Piste {runway}, {landing}.",
+				"{callsign}, kurzer Endanflug Piste {runway}, {landing}."
+			],
+			"atc": "{callsign}, Wind 240 Grad 8 Knoten, Piste {runway}, Landung frei."
+		},
+		"LONG_FINAL": {
+			"title": "Langer Endanflug",
+			"v": [
+				"{callsign}, langer Endanflug Piste {runway}.",
+				"{callsign}, {distance} Meilen Endanflug Piste {runway}.",
+				"{callsign}, {distance} Meilen Endanflug Piste {runway}, {landing}."
+			],
+			"atc": "{callsign}, Anflug fortsetzen, Nummer 2."
+		},
+		"REQ_TG": {
+			"title": "Touch and Go erbitten",
+			"v": [
+				"{callsign}, erbitte Touch and Go.",
+				"{callsign}, erbitte Aufsetzen und Durchstarten Piste {runway}.",
+				"{callsign}, erbitte Touch and Go, danach weitere Platzrunde."
+			],
+			"atc": "{callsign}, Touch and Go frei, melden Sie Gegenanflug."
+		},
+		"REQ_FULLSTOP": {
+			"title": "Abschlusslandung erbitten",
+			"v": [
+				"{callsign}, erbitte Abschlusslandung.",
+				"{callsign}, Gegenanflug Piste {runway}, Abschlusslandung.",
+				"{callsign}, naechste Landung ist Abschlusslandung."
+			],
+			"atc": "{callsign}, verstanden, melden Sie Endanflug."
+		},
+		"REQ_CIRCUIT": {
+			"title": "Weitere Platzrunde erbitten",
+			"v": [
+				"{callsign}, erbitte weitere Platzrunde.",
+				"{callsign}, erbitte Verbleiben in der Platzrunde.",
+				"{callsign}, erbitte noch eine Platzrunde, danach Abschlusslandung."
+			],
+			"atc": "{callsign}, genehmigt, melden Sie Gegenanflug."
+		},
+		"LEAVE_CIRCUIT": {
+			"title": "Verlassen der Platzrunde erbitten",
+			"v": [
+				"{callsign}, erbitte Verlassen der Platzrunde.",
+				"{callsign}, erbitte Verlassen der Platzrunde nach {direction:n}.",
+				"{callsign}, erbitte Verlassen der Platzrunde ueber {reportingPoint}."
+			],
+			"atc": "{callsign}, verlassen Sie die Platzrunde ueber {reportingPoint}, melden Sie Verlassen der Kontrollzone."
+		},
+		"GO_AROUND": {
+			"title": "Durchstarten",
+			"v": [
+				"{callsign}, starte durch.",
+				"{callsign}, starte durch wegen Verkehr.",
+				"{callsign}, starte durch, Anflug nicht stabil."
+			],
+			"atc": "{callsign}, verstanden, fliegen Sie in den Gegenanflug {side}, melden Sie Gegenanflug."
+		},
+		"VACATED": {
+			"title": "Piste verlassen",
+			"v": [
+				"{callsign}, Piste verlassen.",
+				"{callsign}, Piste verlassen ueber {taxiway}.",
+				"{callsign}, Piste {runway} verlassen bei {taxiway}."
+			],
+			"atc": "{callsign}, rollen Sie ueber {taxiway} zur Parkposition {parking}."
+		},
+		"TAXI_PARK": {
+			"title": "Rollen zum Abstellplatz erbitten",
+			"v": [
+				"{callsign}, erbitte Rollen zum Abstellplatz.",
+				"{callsign}, erbitte Rollen zum GA-Vorfeld.",
+				"{destName} Rollkontrolle, {callsign}, Piste verlassen ueber {taxiway}, erbitte Rollen zum Abstellplatz."
+			],
+			"atc": "{callsign}, rollen Sie ueber {taxiway} zur Parkposition {parking}."
+		},
+		"PARK_ASSIGN": {
+			"title": "Abstellplatz erbitten",
+			"v": [
+				"{callsign}, erbitte Parkposition.",
+				"{callsign}, erbitte Abstellplatz auf dem GA-Vorfeld.",
+				"{callsign}, wo darf ich parken?"
+			],
+			"atc": "{callsign}, Ihre Parkposition {parking}."
+		},
+		"FPL_CLOSE": {
+			"title": "Flugplan schliessen",
+			"v": [
+				"{callsign}, erbitte Schliessung meines VFR-Flugplans.",
+				"{callsign}, gelandet in {destName}, Landezeit {time} UTC, erbitte Schliessung meines Flugplans.",
+				"{callsign}, VFR-Flug von {depName}, gelandet in {destName}, Landezeit {time} UTC, erbitte Schliessung meines Flugplans."
+			],
+			"atc": "{callsign}, Flugplan geschlossen um {time}."
+		},
+		"FIRST_AFIS_DEP": {
+			"title": "Erstanruf - Abflug (unkontrolliert)",
+			"call": "{depName} {unc}, {callsign}.",
+			"reply": "{callsign}, {depName} {unc}.",
+			"v": [
+				"{callsign}, {type}, {parking}, VFR nach {direction:n}.",
+				"{callsign}, {type}, {parking}, VFR ueber {reportingPoint} nach {destName}.",
+				"{callsign}, {type}, {parking}, VFR nach {destName}, {persons} Personen an Bord, erbitte Piste in Betrieb und QNH."
+			],
+			"atc": "{callsign}, Piste {runway}, Wind 240 Grad 6 Knoten, QNH {qnh}, kein gemeldeter Verkehr."
+		},
+		"FIRST_AFIS_ARR": {
+			"title": "Erstanruf - Anflug (unkontrolliert)",
+			"call": "{destName} {unc}, {callsign}.",
+			"reply": "{callsign}, {destName} {unc}.",
+			"v": [
+				"{callsign}, {type}, {distance} Meilen {direction} von {place}, {alt} Fuss, zur Landung.",
+				"{callsign}, {type}, ueber {position}, {alt} Fuss, zur Landung.",
+				"{callsign}, {type}, VFR von {depName}, {distance} Meilen {direction}, {alt} Fuss, zur Landung, erbitte Piste in Betrieb."
+			],
+			"atc": "{callsign}, Piste {runway}, Wind 240 Grad 6 Knoten, QNH {qnh}, ein Luftfahrzeug in der Platzrunde."
+		},
+		"AFIS_GROUND": {
+			"title": "Flugplatzinformation erbitten",
+			"v": [
+				"{callsign}, erbitte Flugplatzinformation.",
+				"{callsign}, erbitte Piste in Betrieb und QNH.",
+				"{callsign}, erbitte Abfluginformation."
+			],
+			"atc": "{callsign}, Piste {runway}, Wind 240 Grad 6 Knoten, QNH {qnh}."
+		},
+		"AFIS_TAXI": {
+			"title": "Rollmeldung",
+			"v": [
+				"{callsign}, rolle zur Piste {runway}.",
+				"{callsign}, rolle zum Rollhalt Piste {runway}.",
+				"{callsign}, rolle von {parking} zur Piste {runway}."
+			],
+			"atc": "{callsign}, verstanden, melden Sie abflugbereit."
+		},
+		"AFIS_DEP": {
+			"title": "Abflugmeldung",
+			"v": [
+				"{callsign}, starte Piste {runway}.",
+				"{callsign}, starte Piste {runway}, Abflug nach {direction:n}.",
+				"{callsign}, rolle auf Piste {runway} zum Abflug Richtung {place}."
+			],
+			"atc": "{callsign}, verstanden, kein gemeldeter Verkehr, Wind 240 Grad 6 Knoten."
+		},
+		"AFIS_JOIN": {
+			"title": "Einflug in die Platzrunde (Meldung)",
+			"v": [
+				"{callsign}, fliege in den Gegenanflug {side} Piste {runway} ein.",
+				"{callsign}, fliege in den Queranflug {side} Piste {runway} ein.",
+				"{callsign}, fliege in die Platzrunde Piste {runway} ein, {landing}."
+			],
+			"atc": "{callsign}, verstanden, melden Sie Endanflug."
+		},
+		"AFIS_FINAL": {
+			"title": "Landemeldung",
+			"v": [
+				"{callsign}, Endanflug Piste {runway}.",
+				"{callsign}, Endanflug Piste {runway}, {landing}.",
+				"{callsign}, kurzer Endanflug Piste {runway}, {landing}."
+			],
+			"atc": "{callsign}, Piste frei, Wind 240 Grad 6 Knoten."
+		},
+		"AFIS_VACATED": {
+			"title": "Piste verlassen",
+			"v": [
+				"{callsign}, Piste verlassen.",
+				"{callsign}, Piste {runway} verlassen.",
+				"{callsign}, Piste verlassen, rolle zum Abstellplatz."
+			],
+			"atc": "{callsign}, verstanden."
+		},
+		"INTENTIONS": {
+			"title": "Absichten (Antwort)",
+			"v": [
+				"{callsign}, VFR nach {destName} ueber {route}.",
+				"{callsign}, erbitte Weiterflug VFR nach {destName} in {newAlt} Fuss.",
+				"{callsign}, beabsichtige {intent}."
+			],
+			"atc": "{callsign}, verstanden."
+		},
+		"SAY_AGAIN": {
+			"title": "Wiederholen Sie",
+			"v": [
+				"{callsign}, wiederholen Sie.",
+				"{callsign}, wiederholen Sie die Piste.",
+				"{callsign}, wiederholen Sie alles nach {word}."
+			],
+			"atc": "{callsign}, ich wiederhole, Piste {runway}."
+		},
+		"CONFIRM": {
+			"title": "Anweisung bestaetigen lassen",
+			"v": [
+				"{callsign}, bestaetigen Sie Steuerkurs {heading}.",
+				"{callsign}, bestaetigen Sie Hoehe {newAlt} Fuss.",
+				"{callsign}, bestaetigen Sie Freigabe zum Einflug in die Kontrollzone."
+			],
+			"atc": "{callsign}, positiv."
+		},
+		"UNABLE": {
+			"title": "Nicht moeglich",
+			"v": [
+				"{callsign}, nicht moeglich.",
+				"{callsign}, nicht moeglich wegen Wetter.",
+				"{callsign}, nicht moeglich wegen Gelaende, erbitte andere Freigabe."
+			],
+			"atc": "{callsign}, verstanden, melden Sie Ihre Absichten."
+		},
+		"REQ_RWY": {
+			"title": "Pistenwechsel erbitten",
+			"v": [
+				"{callsign}, erbitte Piste {runway}.",
+				"{callsign}, erbitte andere Piste wegen Wind.",
+				"{callsign}, erbitte Piste {runway} wegen Seitenwind."
+			],
+			"atc": "{callsign}, Piste {runway} genehmigt."
+		},
+		"SVFR": {
+			"title": "Sonder-VFR erbitten",
+			"v": [
+				"{callsign}, erbitte Sonder-VFR-Freigabe.",
+				"{callsign}, erbitte Sonder-VFR-Einflug in die Kontrollzone zur Landung.",
+				"{callsign}, erbitte Sonder-VFR-Durchflug ueber {reportingPoint}."
+			],
+			"atc": "{callsign}, fliegen Sie in die Kontrollzone Sonder-VFR ueber {reportingPoint}, 1500 Fuss oder tiefer."
+		},
+		"LOW_APP": {
+			"title": "Tiefanflug erbitten",
+			"v": [
+				"{callsign}, erbitte Tiefanflug.",
+				"{callsign}, erbitte Tiefanflug Piste {runway}.",
+				"{callsign}, erbitte Tiefanflug mit anschliessender Platzrunde."
+			],
+			"atc": "{callsign}, frei zum Tiefanflug, nicht unter 500 Fuss."
+		},
+		"ORBIT": {
+			"title": "Vollkreis erbitten",
+			"v": [
+				"{callsign}, erbitte Vollkreis.",
+				"{callsign}, erbitte Vollkreis {side}.",
+				"{callsign}, erbitte Vollkreis {side} ueber derzeitiger Position."
+			],
+			"atc": "{callsign}, Vollkreis genehmigt, melden Sie beendet."
+		},
+		"NAV_ASSIST": {
+			"title": "Navigationshilfe erbitten",
+			"v": [
+				"{callsign}, erbitte Navigationshilfe.",
+				"{callsign}, erbitte Kurs nach {place}.",
+				"{callsign}, Position unsicher, erbitte Navigationshilfe."
+			],
+			"atc": "{callsign}, Squawk {squawk}, melden Sie letzte bekannte Position."
+		},
+		"TAXI_ASSIST": {
+			"title": "Rollhilfe erbitten",
+			"v": [
+				"{callsign}, erbitte genaue Rollanweisungen.",
+				"{callsign}, mit dem Flugplatz nicht vertraut, erbitte Rollhilfe.",
+				"{callsign}, Rollweg unklar, halte Position, erbitte Unterstuetzung."
+			],
+			"atc": "{callsign}, rollen Sie ueber {taxiway}, am Ende links, halten Sie vor Piste {runway}."
+		},
+		"REQ_SQUAWK": {
+			"title": "Squawk erbitten",
+			"v": [
+				"{callsign}, erbitte Squawk.",
+				"{callsign}, erbitte Transpondercode.",
+				"{callsign}, erbitte Squawk fuer VFR-Flug nach {destName}."
+			],
+			"atc": "{callsign}, Squawk {squawk}."
+		},
+		"MAYDAY": {
+			"title": "Mayday",
+			"v": [
+				"Mayday, Mayday, Mayday, {station}, {callsign}, {reason}.",
+				"Mayday, Mayday, Mayday, {station}, {callsign}, {reason}, Position {position}, {alt} Fuss, {intentions}.",
+				"Mayday, Mayday, Mayday, {station}, {callsign}, {reason}, {distance} Meilen {direction} von {place}, {alt} Fuss, Steuerkurs {heading}, {persons} Personen an Bord, {intentions}."
+			],
+			"atc": "{callsign}, {station}, Mayday verstanden, Squawk 7700."
+		},
+		"PANPAN": {
+			"title": "Pan Pan",
+			"v": [
+				"Pan Pan, Pan Pan, Pan Pan, {station}, {callsign}, {problem}.",
+				"Pan Pan, Pan Pan, Pan Pan, {station}, {callsign}, {problem}, erbitte vorrangige Landung.",
+				"Pan Pan, Pan Pan, Pan Pan, {station}, {callsign}, {problem}, {position}, {alt} Fuss, {intentions}."
+			],
+			"atc": "{callsign}, {station}, Pan Pan verstanden, melden Sie Ihre Absichten."
+		},
+		"IMC": {
+			"title": "Ungewollt in Wolken (IMC)",
+			"v": [
+				"{callsign}, unbeabsichtigt in Wolken eingeflogen, erbitte sofortige Hilfe.",
+				"{callsign}, kann VMC nicht einhalten, erbitte sofortige Hilfe.",
+				"{callsign}, in Wolken eingeflogen, Position {position}, {alt} Fuss, erbitte sofortige Hilfe."
+			],
+			"atc": "{callsign}, Squawk {squawk}, drehen Sie links Steuerkurs {heading}, steigen Sie auf {newAlt} Fuss."
+		},
+		"MIN_FUEL": {
+			"title": "Minimum Fuel",
+			"v": [
+				"{callsign}, Minimum Fuel.",
+				"{station}, {callsign}, Minimum Fuel.",
+				"{callsign}, Minimum Fuel, keine weitere Verzoegerung moeglich."
+			],
+			"atc": "{callsign}, verstanden, keine Verzoegerung zu erwarten."
+		},
+		"FUEL_MAYDAY": {
+			"title": "Kraftstoffnotlage",
+			"v": [
+				"Mayday, Mayday, Mayday, Fuel, {callsign}.",
+				"Mayday, Mayday, Mayday, Fuel, {callsign}, erbitte sofortige Landung.",
+				"Mayday, Mayday, Mayday, Fuel, {callsign}, Restflugzeit {minutes} Minuten, erbitte sofortige Landung."
+			],
+			"atc": "{callsign}, Mayday verstanden, Squawk 7700, Piste {runway} verfuegbar, Wind 240 Grad 8 Knoten."
+		},
+		"RADIO_FAIL": {
+			"title": "Funkausfall (Blindsendung)",
+			"v": [
+				"Blindsendung, {callsign}, {position}, {alt} Fuss, fliege nach {destName}.",
+				"Blindsendung wegen Empfaengerausfall, {callsign}, {position}, {alt} Fuss, lande in {destName}.",
+				"Blindsendung, {callsign}, Squawk 7600, {distance} Meilen {direction} von {place}, {alt} Fuss, fliege in die Platzrunde Piste {runway} ein."
+			]
+		},
+		"CANCEL_EMERG": {
+			"title": "Notlage aufheben",
+			"v": [
+				"{callsign}, Notlage aufgehoben.",
+				"{callsign}, Problem behoben, Notlage aufgehoben.",
+				"{callsign}, sicher gelandet, Notlage aufgehoben."
+			],
+			"atc": "{callsign}, verstanden, Notverkehr beendet, Squawk VFR."
+		},
+		"AT_FIS_NOFPL": {
+			"title": "Erstanruf - Wien Information (ohne Flugplan)",
+			"call": "{fis}, {callsign}, kein Flugplan.",
+			"reply": "{callsign}, {fis}, kommen.",
+			"v": [
+				"{callsign}, {type}, VFR von {depName} nach {destName}, {distance} Meilen {direction} von {place}, {alt} Fuss.",
+				"{callsign}, {type}, VFR-Rundflug ab {depName}, ueber {position}, {alt} Fuss.",
+				"{callsign}, {type}, VFR von {depName} nach {destName} ueber {route}, {position}, {alt} Fuss."
+			],
+			"atc": "{callsign}, Wien Information, verstanden, QNH {qnh}."
+		},
+		"AT_CALLSIGN_ONLY": {
+			"title": "Frequenzwechsel 'nur Rufzeichen'",
+			"v": [
+				"{newStation}, {callsign}.",
+				"{destName} Turm, {callsign}.",
+				"Wien Radar, {callsign}."
+			],
+			"atc": "{callsign}, {newStation}, fliegen Sie in die Kontrollzone ueber {reportingPoint} in {newAlt} Fuss."
+		},
+		"AT_RMZ_IN": {
+			"title": "Einflug in / Durchflug durch RMZ",
+			"call": "{station}, {callsign}.",
+			"v": [
+				"{callsign}, {type}, {position}, VFR, {alt} Fuss, werde in RMZ einfliegen zur Landung in {destName}.",
+				"{callsign}, {type}, {distance} Meilen {direction} von {place}, VFR, {alt} Fuss, werde RMZ ueber {route} durchfliegen.",
+				"{callsign}, {type}, {position}, VFR, {alt} Fuss, werde in RMZ einfliegen."
+			]
+		},
+		"AT_RMZ_OUT": {
+			"title": "Verlassen der RMZ",
+			"v": [
+				"{callsign}, verlasse RMZ {position}, {alt} Fuss.",
+				"{callsign}, verlasse RMZ {distance} Meilen {direction} von {place}, {alt} Fuss.",
+				"{callsign}, verlasse RMZ nach {direction:n}, {alt} Fuss."
+			]
+		},
+		"AT_FPL_CLOSE_AIR": {
+			"title": "Flugplan in der Luft schliessen",
+			"v": [
+				"{callsign}, kurz vor der Landung in {destName}, erbitte Schliessung meines Flugplans.",
+				"{callsign}, kurz vor der Landung in {destName}, Landezeit {time}, erbitte Schliessung meines Flugplans.",
+				"{callsign}, ich schliesse meinen Flugplan."
+			],
+			"atc": "{callsign}, Flugplan geschlossen um {time}."
+		},
+		"AT_HX": {
+			"title": "Status Kontrollzone (HX)",
+			"v": [
+				"{callsign}, erbitte Status der Kontrollzone {place}.",
+				"{callsign}, {position}, {alt} Fuss, erbitte Status der Kontrollzone {place}, beabsichtige Durchflug ueber {route}.",
+				"{callsign}, hoere {place} Turm ab in der inaktiven Kontrollzone, {position}, {alt} Fuss."
+			],
+			"atc": "{callsign}, Kontrollzone {place} nicht aktiv, wieder aktiv um {time}."
+		},
+		"CH_TMZ_NE": {
+			"title": "TMZ Nordost (Hoerbereitschaft 2677)",
+			"v": [
+				"{callsign}, {position}, {alt} Fuss, werde TMZ Nordost ueber {route} durchfliegen, bleibe auf Ihrer Frequenz.",
+				"{callsign}, verlasse Ihre Frequenz fuer Hoerbereitschaft Alps Radar, Squawk 2677.",
+				"{callsign}, {position}, {alt} Fuss, VFR nach {destName}, Squawk 2677."
+			],
+			"atc": "{callsign}, verstanden, Frequenzwechsel genehmigt."
+		},
+		"CH_RMZ": {
+			"title": "RMZ Blindmeldungen",
+			"v": [
+				"{station}, {callsign}, {position}, {alt} Fuss, fliege in RMZ ein zur Landung in {destName}.",
+				"{station}, {callsign}, {position}, {alt} Fuss, durchfliege RMZ ueber {route}.",
+				"{station}, {callsign}, {position}, steige auf {newAlt} Fuss, drehe nach {direction:n}."
+			]
+		},
+		"CH_HX": {
+			"title": "Luftraumstatus erbitten (HX)",
+			"v": [
+				"{callsign}, erbitte Status CTR {place}.",
+				"{callsign}, {position}, {alt} Fuss, erbitte Status CTR und TMA {place}, beabsichtige Durchflug ueber {route}.",
+				"{callsign}, {position}, {alt} Fuss, erbitte Status Beschraenkungsgebiet {word}."
+			],
+			"atc": "{callsign}, CTR {place} ist nicht aktiv, bleiben Sie hoerbereit auf dieser Frequenz."
+		},
+		"CH_FPL_CLOSE": {
+			"title": "Flugplan beim FIC schliessen (vor der Landung)",
+			"v": [
+				"{callsign}, schliesse meinen Flugplan.",
+				"{callsign}, Landung in {destName} in {minutes} Minuten, schliesse meinen Flugplan.",
+				"{callsign}, {position}, {alt} Fuss, zur Landung in {destName}, schliesse meinen Flugplan."
+			],
+			"atc": "{callsign}, Flugplan geschlossen um {time}."
+		}
+	},
+	"quick": {
+		"ROGER": {
+			"label": "Verstanden",
+			"phrase": "Verstanden, {callsign}.",
+			"means": "Ich habe Ihre letzte Meldung vollstaendig erhalten. Nie als Antwort auf eine Frage oder eine Freigabe verwenden."
+		},
+		"WILCO": {
+			"label": "Wilco",
+			"phrase": "Wilco, {callsign}.",
+			"means": "Ich habe Ihre Nachricht verstanden und werde entsprechend handeln."
+		},
+		"AFFIRM": {
+			"label": "Positiv",
+			"phrase": "Positiv, {callsign}.",
+			"means": "Ja."
+		},
+		"NEGATIVE": {
+			"label": "Negativ",
+			"phrase": "Negativ, {callsign}.",
+			"means": "Nein / Erlaubnis nicht erteilt / Das ist nicht richtig."
+		},
+		"STANDBY": {
+			"label": "Standby",
+			"phrase": "{callsign}, Standby.",
+			"means": "Warten Sie, ich rufe Sie. Keine Zustimmung und keine Ablehnung."
+		},
+		"SAYAGAIN": {
+			"label": "Wiederholen Sie",
+			"phrase": "{callsign}, wiederholen Sie.",
+			"means": "Wiederholen Sie alles oder den folgenden Teil Ihrer letzten Meldung."
+		},
+		"UNABLE": {
+			"label": "Nicht moeglich",
+			"phrase": "{callsign}, nicht moeglich.",
+			"means": "Ich kann Ihrer Anfrage, Anweisung oder Freigabe nicht folgen (meist mit Begruendung)."
+		},
+		"CORRECTION": {
+			"label": "Berichtigung",
+			"phrase": "{callsign}, Berichtigung, ",
+			"means": "Bei der Uebermittlung ist ein Fehler unterlaufen, es muss richtig heissen ..."
+		}
+	}
+}

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8"/>
+	<title>VFRaTc preview</title>
+	<!-- Browser preview of the EFB app with fake data. Not part of the package.
+	     Start: node tools/preview/serve.js  ->  http://127.0.0.1:8767/
+	     Settings are kept in the browser (localStorage). In SETUP > About you
+	     can switch the fake SayIntentions connection and ground / airborne. -->
+	<style>
+		body { margin: 0; padding: 16px; background: #3a3f47; font-family: sans-serif; }
+		.label { color: #ccc; font-size: 12px; margin-bottom: 6px; }
+		.tablet { width: 1280px; max-width: calc(100vw - 60px); height: 800px; border: 14px solid #111; border-radius: 22px;
+			box-shadow: 0 4px 20px rgba(0,0,0,.4); overflow: hidden; position: relative; }
+		.topbar { position: absolute; left: 0; top: 0; right: 0; height: 52px; background: rgba(20,24,28,.85); color: #889; font-size: 12px;
+			padding: 8px 16px; box-sizing: border-box; z-index: 20; pointer-events: none; }
+		.sizes { color: #ccc; font-size: 12px; margin-top: 8px; }
+		.sizes button { margin-right: 6px; }
+	</style>
+	<link rel="stylesheet" href="/src/ui/Vfrai.css"/>
+	<link rel="stylesheet" href="/src/efb/efb.css"/>
+	<script>
+		function GetStoredData(k) { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } }
+		function SetStoredData(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* ignore */ } }
+		function tabletSize(w, h) { var t = document.querySelector(".tablet"); t.style.width = w + "px"; t.style.height = h + "px"; window.vfrai && window.vfrai.render(); }
+	</script>
+	<script src="/preview-bundle.js"></script>
+</head>
+<body>
+	<div class="label">EFB app (tablet screen) - fake data: D-EABC, Dortmund (EDLW) to Paderborn (EDLP)</div>
+	<div class="tablet"><div class="topbar">EFB status bar (lies over the app)</div><div class="vf-efb"><section id="efb"></section></div></div>
+	<div class="sizes">Screen:
+		<button onclick="tabletSize(1280, 800)">1280 x 800</button>
+		<button onclick="tabletSize(1024, 700)">1024 x 700</button>
+		<button onclick="tabletSize(760, 700)">760 x 700</button>
+	</div>
+</body>
+</html>

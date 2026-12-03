@@ -1,0 +1,1038 @@
+{
+  "version": 1,
+  "note": "VFR patterns per country profile (COUNTRY page). diagram: side left|right, joins dw45|overhead|rp|straight|base, rp label, hold. steps: t = text, call = phrase template with {placeholders} (optional). Heights and directions are typical - the aerodrome chart / AIP always wins.",
+  "patterns": {
+    "EU": [
+      { "id": "EU_CIRCUIT", "title": "Standard traffic circuit",
+        "diagram": { "side": "left", "joins": ["dw45"] },
+        "steps": [
+          { "t": "Circuit direction left-hand unless the chart says right-hand. Circuit height as published (often 1000 ft above the aerodrome)." },
+          { "t": "Join downwind at 45 degrees, at circuit height, unless ATC / the station gives another join.", "call": "{callsign}, joining {side} downwind runway {runway}." },
+          { "t": "Report downwind with your intention.", "call": "{callsign}, {side} downwind runway {runway}, {landing}." },
+          { "t": "Report final.", "call": "{callsign}, final runway {runway}, {landing}." }
+        ],
+        "source": "ICAO / EASA SERA - details per aerodrome in the AIP" },
+      { "id": "EU_DIRECT", "title": "Straight-in or base join (only when approved)",
+        "diagram": { "side": "left", "joins": ["straight", "base"] },
+        "steps": [
+          { "t": "Ask for it on first contact - never assume it.", "call": "{callsign}, request straight-in approach runway {runway}." },
+          { "t": "Report long final / final.", "call": "{callsign}, {distance} miles final runway {runway}." }
+        ],
+        "source": "ICAO / EASA SERA" }
+    ],
+    "DE": [
+      { "id": "DE_CTR_ARR", "title": "Controlled aerodrome: CTR via reporting point",
+        "diagram": { "side": "left", "joins": ["rp"], "rp": "N", "hold": true },
+        "steps": [
+          { "t": "About 5 minutes before the CTR: ATIS, then first call to the tower (station + callsign only).", "call": "{destName} Tower, {callsign}." },
+          { "t": "After the answer: type, VFR, position, altitude, ATIS letter, for landing.", "call": "{callsign}, {type}, VFR from {depName}, {distance} miles {direction} of {place}, {alt} feet, information {atis}, for landing." },
+          { "t": "Enter the CTR only via the cleared reporting point. The CTR clearance is NOT a circuit clearance - without it, hold at the reporting point.", "call": "Enter control zone via {reportingPoint}, {newAlt} feet or below, runway {runway}, QNH {qnh}, {callsign}." },
+          { "t": "Report the reporting point and join the circuit as instructed.", "call": "{callsign}, {reportingPoint}, {alt} feet." }
+        ],
+        "source": "DFS NfL 1-1694-19, 2.7 (Einflug in die Kontrollzone / Platzrunde)" },
+      { "id": "DE_UNCONTROLLED", "title": "Uncontrolled airfield (Radio / Info)",
+        "diagram": { "side": "left", "joins": ["dw45"] },
+        "steps": [
+          { "t": "About 10 NM out: first call, then type, position, for landing - you get runway, wind, QNH and traffic.", "call": "{callsign}, {type}, {distance} miles {direction} of {place}, {alt} feet, for landing." },
+          { "t": "Fly the published circuit direction and height (aerodrome chart). Other directions only with approval of the station.", "call": "{callsign}, request {side} traffic circuit." },
+          { "t": "Announce your position: joining, downwind, final.", "call": "{callsign}, {side} downwind runway {runway}, {landing}." }
+        ],
+        "source": "DFS NfL 1-1694-19, 1.3 (Anflug, Flugplaetze ohne Flugverkehrskontrolle)" }
+    ],
+    "UK": [
+      { "id": "UK_OVERHEAD", "title": "Standard overhead join",
+        "diagram": { "side": "left", "joins": ["overhead"] },
+        "steps": [
+          { "t": "Arrive overhead the aerodrome above circuit height (typically 2000 ft above aerodrome level - check the chart).", "call": "{destName} Traffic, {callsign}, {distance} miles {direction}, joining overhead, {destName}." },
+          { "t": "Overhead: confirm the runway in use and circuit direction.", "call": "{destName} Traffic, {callsign}, overhead, joining for runway {runway}, {destName}." },
+          { "t": "Descend on the DEAD SIDE (away from the circuit) to circuit height.", "call": "{destName} Traffic, {callsign}, descending dead side, runway {runway}, {destName}." },
+          { "t": "Cross the upwind end at circuit height and join crosswind, then downwind.", "call": "{destName} Traffic, {callsign}, downwind {side}-hand, runway {runway}, {destName}." }
+        ],
+        "source": "CAA Safety Sense 22 (2026), unattended aerodrome calls; heights per aerodrome chart" },
+      { "id": "UK_ATZ_JOIN", "title": "Joining at an ATC / AFIS aerodrome",
+        "diagram": { "side": "right", "joins": ["dw45", "base"] },
+        "steps": [
+          { "t": "Call 15 NM or 5 minutes from the ATZ boundary (whichever is greater) with the ATIS letter.", "call": "{destName} Approach, {callsign}, information {atis}, request join." },
+          { "t": "After PASS YOUR MESSAGE: details of your flight.", "call": "{callsign}, {type}, {depName} to {destName}, {distance} miles {direction} of {place}, altitude {alt} feet, QNH {qnh}, VFR, request join." },
+          { "t": "Join as instructed (downwind, base or straight-in), usually with QFE. Report entering the ATZ.", "call": "Join {side}-hand downwind runway {runway}, QFE {qfe}, {callsign}." },
+          { "t": "Report downwind and final.", "call": "{callsign}, downwind." }
+        ],
+        "source": "CAA Safety Sense 22 (2026), ATC aerodrome arrival" }
+    ],
+    "FR": [
+      {
+        "id": "FR_AA_ARRIVAL",
+        "title": "Auto-information field (A/A): check overhead, join downwind",
+        "diagram": {
+          "side": "left",
+          "joins": ["dw45"]
+        },
+        "steps": [
+          {
+            "t": "No ATS: blind reports on the aerodrome A/A frequency (123.500 MHz if none is assigned). Nobody answers.",
+            "call": "{destName} traffic, {callsign}, {type}, {distance} miles {direction}, {alt} feet, for landing, {destName}."
+          },
+          {
+            "t": "If you do not know the runway in use, inspect the aerodrome first, ABOVE the highest circuit (verticale). This is a check, not a join."
+          },
+          {
+            "t": "Join at the BEGINNING of downwind at circuit height (default left-hand, 1000 ft above the aerodrome), giving way to traffic already in the circuit.",
+            "call": "{destName} traffic, {callsign}, joining {side}-hand downwind runway {runway}, {destName}."
+          },
+          {
+            "t": "Report downwind, base, final, runway vacated.",
+            "call": "{destName} traffic, {callsign}, final runway {runway}, {destName}."
+          }
+        ],
+        "source": "Arrete 12 July 2019 (Part B 3, 7.1, 8.2, 9); AIP France AD 1.1; DSAC 'Integration' 2024"
+      },
+      {
+        "id": "FR_CTR_ARR",
+        "title": "Controlled aerodrome: CTR via VFR reporting point",
+        "diagram": {
+          "side": "right",
+          "joins": ["rp"],
+          "rp": "E",
+          "hold": true
+        },
+        "steps": [
+          {
+            "t": "ATIS, then first call to the tower (station + callsign).",
+            "call": "{destName} Tower, {callsign}."
+          },
+          {
+            "t": "Message with the estimate for the entry point (letter on the VAC chart) and the ATIS letter.",
+            "call": "{callsign}, {type}, VFR from {depName} to {destName}, for {landing}, {alt} feet, estimating {reportingPoint} at {eta}, information {atis}, request joining instructions."
+          },
+          {
+            "t": "ATC usually answers 'report E'. Read back.",
+            "call": "Reporting {reportingPoint}, {callsign}."
+          },
+          {
+            "t": "At the point: report. You may be told to hold visual over the point.",
+            "call": "{callsign}, passing {reportingPoint}."
+          },
+          {
+            "t": "Join as cleared, e.g. right-hand downwind, and report.",
+            "call": "Reporting {side}-hand downwind runway {runway}, {callsign}."
+          }
+        ],
+        "source": "DSNA phraseology manual ed. 10 (2023), J.1 and J.2"
+      },
+      {
+        "id": "FR_AFIS_DIRECT",
+        "title": "AFIS aerodrome: direct base / final only when alone",
+        "diagram": {
+          "side": "left",
+          "joins": ["dw45", "base", "straight"]
+        },
+        "steps": [
+          {
+            "t": "First call to '<aerodrome> Information'. AFIS gives information, no clearances. AFIS fields are radio-only.",
+            "call": "{destName} Information, {callsign}."
+          },
+          {
+            "t": "Ask whether anyone is in the circuit.",
+            "call": "{callsign}, confirm no traffic in the circuit."
+          },
+          {
+            "t": "Alone in the circuit: you may join directly on base or final.",
+            "call": "{callsign}, joining {side}-hand base runway {runway}."
+          },
+          {
+            "t": "Other traffic: join at the beginning of downwind as usual.",
+            "call": "{callsign}, joining {side}-hand downwind runway {runway}."
+          }
+        ],
+        "source": "Arrete 12 July 2019, 7.1.2; DSAC 'Integration' 2024; AIP France GEN 3.3"
+      }
+    ],
+    "NL": [
+      {
+        "id": "NL_UNCONTROLLED",
+        "title": "Uncontrolled aerodrome (Radio) - standard circuit",
+        "diagram": {
+          "side": "left",
+          "joins": ["dw45"]
+        },
+        "steps": [
+          {
+            "t": "Call the aerodrome radio station (e.g. Teuge Radio) before arrival with your position - it gives information only.",
+            "call": "{destName} Radio, {callsign}, {type}, {distance} miles {direction} of {place}, {alt} feet, for landing."
+          },
+          {
+            "t": "Descend to circuit height (700 ft above the aerodrome) outside the circuit area. Overfly the circuit area only at 1000 ft above the aerodrome or higher."
+          },
+          {
+            "t": "Join half-way downwind at 90 degrees (Dutch standard circuit), unless the aerodrome chart shows other entries.",
+            "call": "{callsign}, joining {side} downwind runway {runway}."
+          },
+          {
+            "t": "Report final with your intention. No overtaking in the circuit.",
+            "call": "{callsign}, final runway {runway}, {landing}."
+          },
+          {
+            "t": "Departing: leave the circuit at 45 degrees half-way crosswind, climb outside the circuit area."
+          }
+        ],
+        "source": "AIP Netherlands ENR 1.2 9 (circuit procedures), EHHV/EHSE AD 2.22 radio procedures"
+      },
+      {
+        "id": "NL_SCHIPHOL_VFR",
+        "title": "Schiphol CTR VFR arrival via VICTOR",
+        "diagram": {
+          "side": "left",
+          "joins": ["rp"],
+          "rp": "V",
+          "hold": true
+        },
+        "steps": [
+          {
+            "t": "Flight plan and Mode S transponder required. Get the ATIS, then call Schiphol Tower 2 minutes before the CTR boundary.",
+            "call": "Schiphol Tower, {callsign}, {type}, VFR to Schiphol, estimating VICTOR at {eta}, information {atis}, for landing."
+          },
+          {
+            "t": "Enter only with clearance. Fly the VFR sector at 1000 ft or below and report VICTOR.",
+            "call": "{callsign}, VICTOR, 1000 feet."
+          },
+          {
+            "t": "VICTOR, ALPHA and BRAVO are visual holding points: expect orbits (left turns) there when traffic is busy.",
+            "call": "{callsign}, orbiting over VICTOR."
+          },
+          {
+            "t": "Fly a normal circuit, or a threshold base leg / midrunway base leg if ATC asks.",
+            "call": "{callsign}, downwind runway {runway}."
+          }
+        ],
+        "source": "AIP Netherlands EHAM AD 2.22 4.3.2 (VFR inbound, VICTOR Arrival)"
+      }
+    ],
+    "CH": [
+      {
+        "id": "CH_BLIND_ARR",
+        "title": "Aerodrome without ATS - blind calls",
+        "diagram": {
+          "side": "left",
+          "joins": ["dw45"]
+        },
+        "steps": [
+          {
+            "t": "About 5 minutes before the aerodrome: blind call with station (suffix AERODROME), callsign, position, altitude, intention. English is recommended.",
+            "call": "{destName} {unc}, {callsign}, {position}, {alt} feet, for landing at {destName}."
+          },
+          {
+            "t": "Over the field: announce that you join downwind for the runway in use.",
+            "call": "{callsign}, overhead, joining downwind runway {runway}."
+          },
+          {
+            "t": "Report downwind.",
+            "call": "{callsign}, downwind runway {runway}."
+          },
+          {
+            "t": "Report final. Blind calls do not replace the lookout.",
+            "call": "{callsign}, final runway {runway}."
+          }
+        ],
+        "source": "skyguide VFR Manual Switzerland COM-1 1.2 (Blinduebermittlung); AIP GEN 3.4 (suffix AERODROME)"
+      },
+      {
+        "id": "CH_CTR_ARR",
+        "title": "Controlled aerodrome: CTR entry per VAC",
+        "diagram": {
+          "side": "left",
+          "joins": ["rp"],
+          "rp": "E"
+        },
+        "steps": [
+          {
+            "t": "Listen to the ATIS. Call the tower in good time before the CTR (class D): clearance is required, with or without flight plan.",
+            "call": "{destName} Tower, {callsign}."
+          },
+          {
+            "t": "Give type, position, altitude, ATIS letter and intention.",
+            "call": "{callsign}, {type}, VFR from {depName}, {position}, {alt} feet, information {atis}, for landing."
+          },
+          {
+            "t": "Enter only via the cleared VAC route / reporting point. Radio failure before entry: do not enter, squawk 7600.",
+            "call": "{callsign}, {reportingPoint}, {alt} feet."
+          },
+          {
+            "t": "Join the circuit as instructed and report.",
+            "call": "{callsign}, downwind runway {runway}."
+          }
+        ],
+        "source": "skyguide VFR Manual Switzerland RAC 4-1 3 (VFR: procedures per VAC), RAC 4-3 1.3 and 6"
+      }
+    ],
+    "AT": [
+      {
+        "id": "AT_CTR_ARR",
+        "title": "Controlled aerodrome: CTR via VFR route",
+        "diagram": {
+          "side": "left",
+          "joins": ["rp"],
+          "rp": "N",
+          "hold": true
+        },
+        "steps": [
+          {
+            "t": "Monitor the ATIS before entering the CTR (HX CTRs: the ATIS says if it is not active).",
+            "call": "{destName} Tower, {callsign}."
+          },
+          {
+            "t": "Message: callsign, position (with time if not overhead), altitude, ATIS letter, reason.",
+            "call": "{callsign}, {position}, {alt} feet, information {atis}, for landing."
+          },
+          {
+            "t": "Read back the entry clearance, ending with your callsign.",
+            "call": "Enter control zone via {reportingPoint} at {newAlt} feet, runway {runway}, QNH {qnh}, {callsign}."
+          },
+          {
+            "t": "ATC may tell you to hold visual over a point or to orbit before joining.",
+            "call": "{callsign}, holding over {reportingPoint}."
+          },
+          {
+            "t": "Join as instructed and report the circuit positions.",
+            "call": "{callsign}, downwind runway {runway}."
+          }
+        ],
+        "source": "Austro Control AIC A 8/25 3.3.1.2.3, 5.3.2.2-5.3.2.6; AIC A 10/26 (CTR HX)"
+      },
+      {
+        "id": "AT_UNCONTROLLED",
+        "title": "Uncontrolled aerodrome (Radio)",
+        "diagram": {
+          "side": "left",
+          "joins": ["dw45"]
+        },
+        "steps": [
+          {
+            "t": "Call the aerodrome operator station (no ATS, no AFIS) with a position report and ask for landing information. Inside an RMZ this call is mandatory before entering.",
+            "call": "{destName} Radio, {callsign}, {position}, {alt} feet, VFR from {depName}, request landing information."
+          },
+          {
+            "t": "You get runway, wind, QNH and traffic: the decision is yours (LAND AT OWN DISCRETION)."
+          },
+          {
+            "t": "Report your circuit positions for the other traffic.",
+            "call": "{callsign}, {side} downwind runway {runway}, {landing}."
+          },
+          {
+            "t": "Report final.",
+            "call": "{callsign}, final runway {runway}."
+          }
+        ],
+        "source": "Austro Control AIC A 8/25 5.4 (aerodromes without ATC); AIP Austria ENR 2.2 3 (RMZ Voeslau / Wiener Neustadt)"
+      }
+    ],
+    "IT": [
+      {
+        "id": "IT_AFIS_RMZ",
+        "title": "AFIS aerodrome: ATZ is an RMZ",
+        "diagram": {
+          "side": "left",
+          "joins": ["dw45"]
+        },
+        "steps": [
+          {
+            "t": "Before entering the ATZ call the AFIS unit (callsign INFORMATION). During AFIS hours the ATZ is an RMZ: keep continuous two-way contact.",
+            "call": "{destName} Information, {callsign}."
+          },
+          {
+            "t": "After the answer: type, VFR, position, altitude, for landing. No flight plan? Say NO FLIGHT PLAN after type and flight rules.",
+            "call": "{callsign}, {type}, VFR, no flight plan, {distance} miles {direction} of {place}, {alt} feet, for landing."
+          },
+          {
+            "t": "AFIS gives information only (runway, wind, QNH, traffic). Join the published circuit and report your position.",
+            "call": "{callsign}, joining {side} downwind runway {runway}."
+          },
+          {
+            "t": "Report final with your intention.",
+            "call": "{callsign}, final runway {runway}, {landing}."
+          }
+        ],
+        "source": "ENAC Regole dell aria Italia Ed. 4 Rev. 4, RAIT.6005 b)1), RAIT.4001 g), RAIT.14052"
+      },
+      {
+        "id": "IT_TIBA_ATZ",
+        "title": "RMZ-TIBA ATZ (no ATS): blind calls",
+        "diagram": {
+          "side": "left",
+          "joins": ["dw45"]
+        },
+        "steps": [
+          {
+            "t": "Listen on the TIBA frequency from 10 minutes before entering. Call when entering the ATZ - no answer is expected.",
+            "call": "All stations, {callsign}, {type}, entering the ATZ from the {direction}, {alt} feet, for landing."
+          },
+          {
+            "t": "Joining the circuit: give the landing direction and your intention (full stop, touch and go, low pass).",
+            "call": "All stations, {callsign}, joining downwind runway {runway}, {landing}."
+          },
+          {
+            "t": "Call again when you start the declared manoeuvre and when you vacate the runway.",
+            "call": "All stations, {callsign}, runway {runway} vacated."
+          },
+          {
+            "t": "Departing: call before taxi (type, take-off direction, destination), before entering the runway and when leaving the ATZ.",
+            "call": "All stations, {callsign}, {type}, taxiing for runway {runway}, destination {destName}."
+          }
+        ],
+        "source": "ENAC Regole dell aria Italia Ed. 4 Rev. 4, RAIT.6005 b)2), Allegato D 2.2-2.4"
+      },
+      {
+        "id": "IT_CTR_AFPL",
+        "title": "CTR entry with abbreviated flight plan",
+        "diagram": {
+          "side": "left",
+          "joins": ["rp"],
+          "rp": "N"
+        },
+        "steps": [
+          {
+            "t": "No flight plan yet? File an abbreviated flight plan by radio with the first ATC unit, as early as possible before the CTR.",
+            "call": "{station}, {callsign}, {position}, {alt} feet, request file abbreviated flight plan."
+          },
+          {
+            "t": "After READY TO COPY: type, entry point with time and altitude, destination, persons on board.",
+            "call": "{callsign}, {type}, entering at {reportingPoint} at {eta}, {alt} feet, destination {destName}, {persons} persons on board."
+          },
+          {
+            "t": "Enter only via the cleared VFR reporting point and report it.",
+            "call": "{callsign}, over {reportingPoint}, {alt} feet."
+          },
+          {
+            "t": "Join the circuit as instructed by the Tower.",
+            "call": "{callsign}, {side} downwind runway {runway}."
+          }
+        ],
+        "source": "ENAC Regole dell aria Italia Ed. 4 Rev. 4, RAIT.4003 c), f), g); Allegato A 5.2"
+      }
+    ],
+    "ES": [
+      {
+        "id": "ES_CTR_ARR",
+        "title": "Controlled aerodrome: entry via VAC reporting point",
+        "diagram": {
+          "side": "left",
+          "joins": ["rp"],
+          "rp": "N",
+          "hold": true
+        },
+        "steps": [
+          {
+            "t": "Call the Tower before / over the VFR reporting point of the visual approach chart (station and callsign first).",
+            "call": "{destName} Tower, {callsign}."
+          },
+          {
+            "t": "Give your position and request entry to the control zone.",
+            "call": "{callsign}, {type}, VFR from {depName}, over {reportingPoint}, {alt} feet, information {atis}, request to enter control zone for landing."
+          },
+          {
+            "t": "The Tower may hold you over the reporting point before the final entry clearance. Inside the CTR max 1000 ft above ground or sea unless the chart says otherwise.",
+            "call": "{callsign}, holding over {reportingPoint}, {alt} feet."
+          },
+          {
+            "t": "Never cross the final approach areas without permission. Join the circuit as cleared.",
+            "call": "{callsign}, {side} downwind runway {runway}."
+          }
+        ],
+        "source": "ENAIRE Guia VFR digital, GEN - Zonas de control, Llegadas (2026)"
+      },
+      {
+        "id": "ES_AFIS_FIZ",
+        "title": "AFIS aerodrome: FIZ arrival",
+        "diagram": {
+          "side": "left",
+          "joins": ["rp"],
+          "rp": "E"
+        },
+        "steps": [
+          {
+            "t": "Flight plan and two-way radio are mandatory in the FIZ. Call the AFIS (INFORMATION) before the reporting points of the visual approach chart and give your intentions.",
+            "call": "{destName} Information, {callsign}, {type}, {distance} miles {direction} of {place}, {alt} feet, estimating {reportingPoint} at {eta}, for landing."
+          },
+          {
+            "t": "Enter the FIZ via the designated point and track to the circuit at the published maximum altitude. AFIS gives runway, weather and traffic - no circuit instructions, no landing order.",
+            "call": "{callsign}, entering the FIZ at {reportingPoint}, {alt} feet."
+          },
+          {
+            "t": "Report entering the circuit, base and final.",
+            "call": "{callsign}, base runway {runway}."
+          },
+          {
+            "t": "After landing: taxi intentions, request to enter the apron, report the flight plan finished.",
+            "call": "{callsign}, runway vacated, request to enter the apron."
+          }
+        ],
+        "source": "ENAIRE Guia VFR digital, GEN - Procedimientos en aerodromos AFIS (2026); AIP Espana AD 1.1 5.6"
+      }
+    ],
+    "SE": [
+      {
+        "id": "SE_TIZ_ARR",
+        "title": "AFIS aerodrome: arrival through the TIZ",
+        "diagram": {
+          "side": "left",
+          "joins": ["dw45"]
+        },
+        "steps": [
+          {
+            "t": "TIZ / TIA are RMZ: you need a filed flight plan and two-way radio. Call the AFIS unit (aerodrome INFORMATION) well before the TIZ boundary.",
+            "call": "{destName} Information, {callsign}."
+          },
+          {
+            "t": "First contact: position, level and intended route. Squawk 7000 unless given a code.",
+            "call": "{callsign}, {type}, {distance} miles {direction} of {destName}, {alt} feet, VFR from {depName}, entering the TIZ for landing."
+          },
+          {
+            "t": "AFIS gives runway in use, wind, QNH and traffic - information only, no clearance. Report your intended manoeuvres.",
+            "call": "{callsign}, joining {side} downwind runway {runway}."
+          },
+          {
+            "t": "A right turn or right-hand pattern only after telling the AFIS unit.",
+            "call": "{callsign}, request right-hand circuit runway {runway}."
+          },
+          {
+            "t": "Report final; the landing is your decision.",
+            "call": "{callsign}, final runway {runway}, {landing}."
+          }
+        ],
+        "source": "LFV AIP Sweden ENR 1.1 para 6.2, ENR 1.4, GEN 3.3, AD 1.1 para 8.2 (AMDT 7/2026)"
+      },
+      {
+        "id": "SE_CTR_ARR",
+        "title": "Controlled aerodrome: CTR entry and report",
+        "diagram": {
+          "side": "left",
+          "joins": ["rp"],
+          "rp": "E"
+        },
+        "steps": [
+          {
+            "t": "A VFR flight in a CTR needs a flight plan; an abbreviated flight plan can be given by radio before entering. Get the clearance before the boundary - no clearance, no entry.",
+            "call": "{destName} Tower, {callsign}."
+          },
+          {
+            "t": "Give type, position, altitude, ATIS and intentions.",
+            "call": "{callsign}, {type}, VFR from {depName}, {distance} miles {direction} of {place}, {alt} feet, information {atis}, for landing."
+          },
+          {
+            "t": "Report entering the CTR and every reporting point ATC asks for.",
+            "call": "{callsign}, entering control zone at {reportingPoint}, {alt} feet."
+          },
+          {
+            "t": "Join the circuit as instructed.",
+            "call": "{callsign}, {side} downwind runway {runway}."
+          }
+        ],
+        "source": "LFV AIP Sweden ENR 1.2 para 4.1 (AMDT 7/2026); LFV/NUAC Information till VFR-piloter (2019)"
+      },
+      {
+        "id": "SE_NO_ATS",
+        "title": "Aerodrome without ATS / AFIS closed: blind calls",
+        "diagram": {
+          "side": "left",
+          "joins": ["dw45"]
+        },
+        "steps": [
+          {
+            "t": "Listen on the published aerodrome frequency, or 123.450 if none is published. When an AFIS unit is closed, use its frequency.",
+            "call": "{callsign}, transmitting blind, {distance} miles {direction} of {destName}, {alt} feet, for landing runway {runway}."
+          },
+          {
+            "t": "Transmit position, altitude and intentions at suitable points, in the air and on the ground.",
+            "call": "{callsign}, transmitting blind, downwind runway {runway}, {destName}."
+          },
+          {
+            "t": "Final and runway vacated.",
+            "call": "{callsign}, transmitting blind, final runway {runway}, {destName}."
+          }
+        ],
+        "source": "LFV AIP Sweden ENR 1.1 para 1.4, AD 1.1 para 8.2.2 (AMDT 7/2026)"
+      }
+    ],
+    "NO": [
+      {
+        "id": "NO_TIZ_ARR",
+        "title": "AFIS aerodrome: arrival through the TIZ",
+        "diagram": {
+          "side": "left",
+          "joins": ["dw45"]
+        },
+        "steps": [
+          {
+            "t": "The TIZ is an RMZ. Call the AFIS unit (aerodrome INFORMATION) early enough to get traffic information before entering.",
+            "call": "{destName} Information, {callsign}."
+          },
+          {
+            "t": "Initial contact: position, level or altitude and intentions.",
+            "call": "{callsign}, {type}, {distance} miles {direction} of {destName}, {alt} feet, entering the TIZ for landing."
+          },
+          {
+            "t": "Read back runway availability, QNH, transition level and any squawk.",
+            "call": "Runway {runway}, QNH {qnh}, squawk {squawk}, {callsign}."
+          },
+          {
+            "t": "Join and report your positions. Tell the unit if you will not use the runway in use or want a right turn.",
+            "call": "{callsign}, {side} downwind runway {runway}."
+          },
+          {
+            "t": "NO REPORTED TRAFFIC RUNWAY xx = runway free. RUNWAY OCCUPIED = do not land.",
+            "call": "{callsign}, final runway {runway}."
+          }
+        ],
+        "source": "Avinor eAIP Norway GEN 3.3 para 4.1.3 - 4.1.5 (AIRAC 26 NOV 2026)"
+      },
+      {
+        "id": "NO_UNMANNED",
+        "title": "Outside opening hours / unmanned aerodrome",
+        "diagram": {
+          "side": "left",
+          "joins": ["dw45"]
+        },
+        "steps": [
+          {
+            "t": "Outside the opening hours of the TIZ unit transmit blind position reports on its frequency. (Avinor aerodromes outside hours: flight plan and PPR needed.)",
+            "call": "{callsign}, transmitting blind, {distance} miles {direction} of {destName}, {alt} feet, for landing."
+          },
+          {
+            "t": "Overfly the aerodrome first and check that the runway is clear of people and vehicles.",
+            "call": "{callsign}, transmitting blind, overhead {destName}, {alt} feet, checking the runway."
+          },
+          {
+            "t": "Join the circuit and keep reporting.",
+            "call": "{callsign}, transmitting blind, downwind runway {runway}, {destName}."
+          },
+          {
+            "t": "Final.",
+            "call": "{callsign}, transmitting blind, final runway {runway}, {destName}."
+          }
+        ],
+        "source": "Avinor eAIP Norway GEN 3.3 para 4.1.3.4, AD 1.1 para 1.2 (AIRAC 26 NOV 2026)"
+      }
+    ],
+    "DK": [
+      {
+        "id": "DK_FIZ_ARR",
+        "title": "AFIS aerodrome: arrival through the FIZ",
+        "diagram": {
+          "side": "left",
+          "joins": ["dw45"]
+        },
+        "steps": [
+          {
+            "t": "The FIZ is an RMZ: make contact before entering. First only station and callsign (Naviair VFR leaflet).",
+            "call": "{destName} Information, {callsign}."
+          },
+          {
+            "t": "After the reply: type, position, level and intentions (AIP ENR 1.1 para 3.2 b).",
+            "call": "{callsign}, {type}, {distance} miles {direction} of {destName}, {alt} feet, for landing at {destName}."
+          },
+          {
+            "t": "The AFIS unit gives runway in use, wind, QNH and traffic - information only.",
+            "call": "Runway {runway}, QNH {qnh}, {callsign}."
+          },
+          {
+            "t": "Report changes of level or track immediately.",
+            "call": "{callsign}, descending to {newAlt} feet."
+          },
+          {
+            "t": "Join and report your circuit positions.",
+            "call": "{callsign}, {side} downwind runway {runway}."
+          },
+          {
+            "t": "Report final.",
+            "call": "{callsign}, final runway {runway}, {landing}."
+          }
+        ],
+        "source": "Naviair AIP Denmark ENR 1.1 para 3.2, GEN 3.3, AD 2 EKOD"
+      },
+      {
+        "id": "DK_CTR_ARR",
+        "title": "Controlled aerodrome: CTR via entry point",
+        "diagram": {
+          "side": "left",
+          "joins": ["rp"],
+          "rp": "E"
+        },
+        "steps": [
+          {
+            "t": "Listen to the ATIS. A flight plan is mandatory - without a full ICAO plan give the abbreviated plan by radio before the TMA / CTR.",
+            "call": "{destName} Tower, {callsign}."
+          },
+          {
+            "t": "After the answer: confirm the ATIS and give your entry point.",
+            "call": "{callsign}, {type}, VFR from {depName}, {distance} miles {direction} of {place}, {alt} feet, information {atis}, entry {reportingPoint}, for landing."
+          },
+          {
+            "t": "Danish CTRs are class D, max 1500 ft unless ATC gives another altitude. Reporting entering the CTR is mandatory, even if not asked.",
+            "call": "{callsign}, entering control zone at {reportingPoint}, {alt} feet."
+          },
+          {
+            "t": "Follow the sequence ATC gives; if you lose the traffic to follow, ask.",
+            "call": "{callsign}, traffic in sight, number two."
+          }
+        ],
+        "source": "Naviair VFR-Pilot Info: Flying to and from controlled aerodromes (2018)"
+      }
+    ],
+    "FI": [
+      {
+        "id": "FI_FIZ_ARR",
+        "title": "AFIS aerodrome: arrival through the FIZ",
+        "diagram": {
+          "side": "left",
+          "joins": ["dw45"]
+        },
+        "steps": [
+          {
+            "t": "The FIZ is class G and an RMZ; a flight plan is required during AFIS hours. Listen to the ATIS and call the AFIS unit (aerodrome INFORMATION) early.",
+            "call": "{destName} Information, {callsign}."
+          },
+          {
+            "t": "Give position, altitude and ETA - at the latest at the FIZ border or the reporting point. Start with the ATIS letter.",
+            "call": "{callsign}, information {atis}, {type}, {distance} miles {direction} of {destName}, {alt} feet, estimating {destName} at {eta}."
+          },
+          {
+            "t": "Report the runway selected and any right-hand circuit.",
+            "call": "{callsign}, runway {runway}, request right-hand circuit."
+          },
+          {
+            "t": "Report entering the circuit and base or final.",
+            "call": "{callsign}, {side} downwind runway {runway}."
+          },
+          {
+            "t": "NO REPORTED TRAFFIC RWY xx = runway free for landing.",
+            "call": "{callsign}, final runway {runway}."
+          }
+        ],
+        "source": "Fintraffic eAIP Finland GEN 3.3 para 3.1.4.2, GEN 3.4, ENR 1.10 (AIRAC 006-2026)"
+      },
+      {
+        "id": "FI_FIZ_DEP",
+        "title": "AFIS aerodrome: departure and leaving the FIZ",
+        "diagram": {
+          "side": "left",
+          "joins": ["dw45"]
+        },
+        "steps": [
+          {
+            "t": "Report your intention to taxi, the runway and the planned route (and a right turn if wanted).",
+            "call": "{depName} Information, {callsign}."
+          },
+          {
+            "t": "Message after the answer.",
+            "call": "{callsign}, {type}, at {parking}, information {atis}, taxiing to runway {runway}, VFR to {destName}, departure to the {direction}."
+          },
+          {
+            "t": "Report ready; NO REPORTED TRAFFIC RWY xx = runway free for take-off.",
+            "call": "{callsign}, ready for departure runway {runway}."
+          },
+          {
+            "t": "Report leaving the FIZ.",
+            "call": "{callsign}, leaving the FIZ to the {direction}, {alt} feet."
+          }
+        ],
+        "source": "Fintraffic eAIP Finland GEN 3.3 para 3.1.4.1 (AIRAC 006-2026)"
+      }
+    ],
+    "BE": [
+      {
+        "id": "BE_LU_CROSSING",
+        "title": "Luxembourg: crossing controlled airspace via reporting points",
+        "diagram": {
+          "side": "left",
+          "joins": ["rp"],
+          "rp": "VRP"
+        },
+        "steps": [
+          {
+            "t": "Before the boundary call the controlling unit (station + callsign only).",
+            "call": "{station}, {callsign}."
+          },
+          {
+            "t": "No flight plan yet? Give an abbreviated flight plan by radio: callsign, type, entry point, exit point, level.",
+            "call": "{callsign}, {type}, request crossing, entry {reportingPoint}, exit {waypoint}, {alt} feet."
+          },
+          {
+            "t": "Enter only when cleared and fly via the cleared reporting points.",
+            "call": "Cleared to cross via {reportingPoint} and {waypoint}, {newAlt} feet, squawk {squawk}, {callsign}."
+          },
+          {
+            "t": "Report the exit point, then return to Brussels Information or the listening watch.",
+            "call": "{callsign}, {waypoint}, leaving controlled airspace."
+          }
+        ],
+        "source": "Luxembourg DAC Instruction 2023-01 Art. 3; AIP Belgium and Luxembourg ENR 1.2"
+      }
+    ],
+    "PL": [
+      {
+        "id": "PL_UNCONTROLLED",
+        "title": "Aerodrome without AFIS: check from above, join downwind",
+        "diagram": {
+          "side": "left",
+          "joins": ["dw45"]
+        },
+        "steps": [
+          {
+            "t": "Use the published traffic frequency; if there is none, the local FIS frequency (unless FIS gives another) and call (aerodrome) TRAFFIC. Send reports blind, without waiting for an answer.",
+            "call": "{destName} Traffic, {callsign}, {type}, {distance} miles {direction}, {alt} feet, for landing."
+          },
+          {
+            "t": "Without active AFIS: first overfly the field across the runway at least 500 ft above circuit height to check wind, landing direction and the field."
+          },
+          {
+            "t": "Descend to circuit height (recommended 1000 ft above the aerodrome) away from the circuit. Standard circuit: left-hand, four turns."
+          },
+          {
+            "t": "Join downwind abeam the middle of the runway at max 45 degrees, fitting in with traffic already in the circuit.",
+            "call": "{destName} Traffic, {callsign}, downwind runway {runway}."
+          },
+          {
+            "t": "Report base and final even if nobody answers.",
+            "call": "{destName} Traffic, {callsign}, final runway {runway}."
+          }
+        ],
+        "source": "ULC advisory circular 001/2010 Standard aerodrome traffic circuit, 3.6, 3.7, 4.3-4.6, 5.1-5.4"
+      },
+      {
+        "id": "PL_ATZ_ARR",
+        "title": "ATZ aerodrome (Radio / Information) from FIS",
+        "diagram": {
+          "side": "left",
+          "joins": ["dw45"]
+        },
+        "steps": [
+          {
+            "t": "Before the flight check AIP VFR ENR 2.1: call sign (RADIO or INFORMATION), frequency, languages. Many RADIO stations need 24 hours notice for English."
+          },
+          {
+            "t": "En route stay with the FIS sector, then change to the aerodrome frequency before the ATZ (at some ATZs, e.g. Babice, contact at the boundary is mandatory).",
+            "call": "{callsign}, request frequency change to {newStation}."
+          },
+          {
+            "t": "First call to the aerodrome station with position and intention.",
+            "call": "{destName} {unc}, {callsign}, {type}, {distance} miles {direction}, {alt} feet, for landing."
+          },
+          {
+            "t": "Inside an RMZ the circuit traffic uses the aerodrome frequency. Join and report downwind and final.",
+            "call": "{callsign}, downwind runway {runway}, {landing}."
+          }
+        ],
+        "source": "AIP VFR Poland ENR 2.1 (AIRAC VFR 12-26); AIP Poland ENR 2.2.1 para 2.4"
+      }
+    ],
+    "CZ": [
+      {
+        "id": "CZ_ATZ_ARRIVAL",
+        "title": "Uncontrolled aerodrome (Radio / Information): ATZ entry and circuit",
+        "diagram": {
+          "side": "left",
+          "joins": ["dw45"]
+        },
+        "steps": [
+          {
+            "t": "Check the VFR Manual AD page: is English published for this RADIO / INFORMATION station, and in which hours? If not, the frequency is Czech only - coordinate by phone in advance."
+          },
+          {
+            "t": "Before you enter the ATZ (3 NM, up to 4000 ft unless published otherwise) give one full report - even if nobody answers.",
+            "call": "{destName} {unc}, {callsign}, {type}, from {depName}, passing {position}, {alt} feet, entering the ATZ, will join {side} downwind runway {runway}, {landing}."
+          },
+          {
+            "t": "Fly the published circuit; where none is known, all turns to the left. Report the circuit entry.",
+            "call": "{destName} {unc}, {callsign}, joining {side} downwind runway {runway}."
+          },
+          {
+            "t": "Report downwind, base and final (leave out downwind and base if the station asks, or when straight-in).",
+            "call": "{destName} {unc}, {callsign}, final runway {runway}."
+          },
+          {
+            "t": "Report runway vacated at night or when other traffic is on final.",
+            "call": "{destName} {unc}, {callsign}, runway vacated."
+          }
+        ],
+        "source": "ANS CR VFR Manual VFR-ENR-2 2.4.1.3 (19 MAR 26), VFR-ENR-6 6.2.2 (15 JUN 23)"
+      },
+      {
+        "id": "CZ_CTR_ARR",
+        "title": "Controlled aerodrome: CTR via entry point",
+        "diagram": {
+          "side": "left",
+          "joins": ["rp"],
+          "rp": "N"
+        },
+        "steps": [
+          {
+            "t": "Listen to the ATIS. Leave FIC Praha yourself in time - you are usually not handed over."
+          },
+          {
+            "t": "At least 3 minutes before the CTR / TMA boundary: first call to the Tower (or Approach).",
+            "call": "{destName} Tower, {callsign}."
+          },
+          {
+            "t": "Message: type, from / to (or 'without flight plan'), position and altitude, entry point with estimate, ATIS letter with QNH.",
+            "call": "{callsign}, {type}, from {depName} without flight plan to {destName}, position {position}, {alt} feet, entry point {reportingPoint}, estimated time {eta}, information {atis}, QNH {qnh}, request clearance into CTR."
+          },
+          {
+            "t": "Stay outside until cleared. Enter only via the cleared entry point and report it.",
+            "call": "{callsign}, {reportingPoint}, {alt} feet."
+          },
+          {
+            "t": "Join the circuit as instructed and report.",
+            "call": "{callsign}, entering {side} downwind runway {runway}."
+          }
+        ],
+        "source": "AIP CR ENR 1.2.1.10; ANS CR VFR Manual VFR-ENR-2 2.3.4, VFR-ENR-6 6.2.3 b (example entry point NOVEMBER)"
+      }
+    ],
+    "GR": [
+      {
+        "id": "GR_AFIS_ARR",
+        "title": "AFIS aerodrome: information only",
+        "diagram": {
+          "side": "left",
+          "joins": ["dw45"]
+        },
+        "steps": [
+          {
+            "t": "Before the aerodrome call the AFIS unit; the FIC/ACC has passed your flight plan and ETA to them. Keep two-way contact from now on.",
+            "call": "{callsign}, {type}, {distance} miles {direction} of {destName}, {alt} feet, for landing."
+          },
+          {
+            "t": "AFIS gives wind, the PREFERRED runway, traffic pattern and known traffic - no clearances. You decide runway and separation.",
+            "call": "{callsign}, runway {runway}, QNH {qnh}."
+          },
+          {
+            "t": "Report every significant manoeuvre and your intention before you do it.",
+            "call": "{callsign}, joining {side} downwind runway {runway}."
+          },
+          {
+            "t": "Report final.",
+            "call": "{callsign}, final runway {runway}, {landing}."
+          }
+        ],
+        "source": "AIP Greece ENR 1.1.1.8.3.4 (AFIS), AIRAC AMDT 05/22"
+      }
+    ],
+    "PT": [
+      {
+        "id": "PT_SAFETYCOM",
+        "title": "Field without frequency: SAFETYCOM 122.505",
+        "diagram": {
+          "side": "left",
+          "joins": ["dw45"]
+        },
+        "steps": [
+          {
+            "t": "No assigned frequency at the aerodrome / UL strip: use SAFETYCOM 122.505 within 10 NM and at or below 2000 ft AGL. Blind calls, no ATS, no reply expected.",
+            "call": "{callsign}, transmitting blind for {destName}, {distance} miles {direction}, {alt} feet, heading {heading}, for landing runway {runway}."
+          },
+          {
+            "t": "Report entering the circuit (downwind).",
+            "call": "{callsign}, transmitting blind for {destName}, downwind runway {runway}, {landing}."
+          },
+          {
+            "t": "Report base and final.",
+            "call": "{callsign}, transmitting blind for {destName}, final runway {runway}."
+          },
+          {
+            "t": "Report when you have vacated the runway. Departures: call from engine start / taxi until 10 NM out.",
+            "call": "{callsign}, transmitting blind for {destName}, runway {runway} vacated."
+          }
+        ],
+        "source": "NAV Portugal eVFR Manual ENR 1.2 (SAFETYCOM), 26 NOV 2026"
+      },
+      {
+        "id": "PT_AFIS_FIZ",
+        "title": "AFIS aerodrome (FIZ), e.g. Viseu",
+        "diagram": {
+          "side": "left",
+          "joins": ["dw45"]
+        },
+        "steps": [
+          {
+            "t": "Flight plan and two-way radio are required in the FIZ. Call the AFIS (INFORMATION) for traffic information.",
+            "call": "{destName} Information, {callsign}."
+          },
+          {
+            "t": "After the answer: position, altitude, for landing.",
+            "call": "{callsign}, {type}, {distance} miles {direction} of {destName}, {alt} feet, for landing."
+          },
+          {
+            "t": "No answer from AFIS: overfly the aerodrome at circuit altitude to check the field and the wind direction, then join.",
+            "call": "{callsign}, overhead {destName}, joining {side} downwind runway {runway}."
+          },
+          {
+            "t": "Report final.",
+            "call": "{callsign}, final runway {runway}, {landing}."
+          }
+        ],
+        "source": "NAV Portugal eVFR Manual AD 2 LPVZ 2.17, 2.18, 2.22 (26 NOV 2026)"
+      }
+    ],
+    "IE": [
+      {
+        "id": "IE_DUBLIN_CTR",
+        "title": "Dublin CTR: entry via VFR route / VRP",
+        "diagram": {
+          "side": "left",
+          "joins": ["rp"],
+          "rp": "VRP",
+          "hold": true
+        },
+        "steps": [
+          {
+            "t": "File a flight plan (mandatory in the Dublin CTR / CTA). At least 10 minutes before the boundary call Dublin Tower (118.605 south, 124.680 north) or Dublin ACC Lower North / South.",
+            "call": "Dublin Tower, {callsign}."
+          },
+          {
+            "t": "Message with position, altitude and the entry point you want. Remain clear until you have a clearance.",
+            "call": "{callsign}, {type}, {depName} to {destName}, {distance} miles {direction} of {place}, {alt} feet, VFR, information {atis}, request entry via {reportingPoint}."
+          },
+          {
+            "t": "Expect the Skerries or Dunshaughlin VFR route or Naul Town VRP for arrivals from the north and west; from the south as instructed. Landing lights on in the CTR.",
+            "call": "{callsign}, {reportingPoint}, {alt} feet."
+          },
+          {
+            "t": "Category A aircraft may be held in a published visual holding pattern (e.g. Broad Meadow Bridge, left-hand, 1 minute outbound, minimum 1000 ft QNH).",
+            "call": "{callsign}, holding at {reportingPoint}, {alt} feet."
+          },
+          {
+            "t": "Join the circuit as cleared by the Tower.",
+            "call": "{callsign}, {side} downwind runway {runway}."
+          }
+        ],
+        "source": "AIP Ireland EIDW AD 2.22 para 10.1, 10.4, 10.6-10.8 (AIRAC 26 NOV 2026)"
+      },
+      {
+        "id": "IE_WESTON_OVERHEAD",
+        "title": "Weston from the west: overhead at 1500 ft, then circuit",
+        "diagram": {
+          "side": "right",
+          "joins": ["overhead"]
+        },
+        "steps": [
+          {
+            "t": "Route north of Maynooth towards Leixlip at 1500 ft QNH, staying clear of the Dublin CTR and R15 / R16. Call Weston Tower before the area of responsibility.",
+            "call": "Weston Tower, {callsign}, {type}, {position}, 1500 feet, for landing."
+          },
+          {
+            "t": "At the industrial complex turn right towards the airfield and enter the Weston area. Report overhead at 1500 ft QNH.",
+            "call": "{callsign}, overhead, 1500 feet."
+          },
+          {
+            "t": "Join the circuit in use but stay at 1500 ft until your position in the circuit is established, then descend to 1000 ft QNH. Normally runway 24 right-hand, runway 06 left-hand.",
+            "call": "{callsign}, {side} downwind runway {runway}."
+          },
+          {
+            "t": "Report final as instructed by the Tower.",
+            "call": "{callsign}, final runway {runway}."
+          }
+        ],
+        "source": "AIP Ireland EIWT AD 2.22 para 1.1.1 and 4.1 (AIRAC 26 NOV 2026)"
+      }
+    ]
+  }
+}

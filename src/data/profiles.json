@@ -1,0 +1,1650 @@
+{
+  "version": 1,
+  "default": "EU",
+  "profiles": {
+    "EU": {
+      "name": "Europe (ICAO / EASA SERA)", "icao": [],
+      "source": "ICAO / EASA SERA",
+      "vars": {"unc":"Radio"},
+      "phaseNotes": {
+
+      },
+      "override": {
+      },
+      "add": [
+      ],
+      "hide": []
+    },
+    "DE": {
+      "name": "Germany", "icao": ["ED","ET"],
+      "source": "DFS NfL 1-1694-19 Bekanntmachung ueber die Sprechfunkverfahren",
+      "vars": {"unc":"Radio","fis":"Langen Information"},
+      "phaseNotes": {
+        "GROUND": "Larger airports: ATIS - start-up - taxi. Small controlled airports: ATIS - taxi request. First call only station and callsign, the message after ATC answered.",
+        "AFIS": "Germany: RADIO = airfield without AFIS, INFORMATION = AFIS. They give information, not clearances. First call only station and callsign.",
+        "ARRIVAL": "Listen to the ATIS first. First call only station and callsign, then type, VFR, position, altitude, ATIS letter, for landing.",
+        "ENROUTE": "Entering or crossing an RMZ: report even if the station does not answer. Outside controlled airspace a climb or descent is reported, not requested."
+      },
+      "override": {
+      },
+      "add": [
+        { "id": "DE_RMZ_IN", "phase": "ENROUTE", "title": "Entering / Crossing RMZ", "at": "air", "after": "FIRST_FIS",
+          "call": "{station}, {callsign}.", "reply": "{callsign}, {station}.",
+          "v": [
+            "{callsign}, {type}, {position}, VFR, {alt} feet, will enter RMZ.",
+            "{callsign}, {type}, {distance} miles {direction} of {place}, VFR, {alt} feet, will cross RMZ via {route}.",
+            "{callsign}, {type}, {position}, VFR, {alt} feet, will enter RMZ for landing at {destName}."],
+          "atc": "{callsign}, roger.",
+          "note": "DFS 9.1: type, position, flight rules, altitude, WILL ENTER / WILL CROSS RMZ. Make the reports even if the station does not answer." },
+        { "id": "DE_RMZ_OUT", "phase": "ENROUTE", "title": "Leaving RMZ", "at": "air", "after": "DE_RMZ_IN",
+          "v": [
+            "{callsign}, leaving RMZ {position}, {alt} feet.",
+            "{callsign}, leaving RMZ {distance} miles {direction} of {place}, {alt} feet.",
+            "{callsign}, leaving RMZ to the {direction}, {alt} feet."],
+          "atc": "{callsign}, roger.",
+          "note": "DFS 9.2: LEAVING RMZ (position) (altitude)." },
+        { "id": "DE_FPL_CANCEL", "phase": "ENROUTE", "title": "Cancel Flight Plan", "at": "both", "after": "FPL_ACTIVATE",
+          "v": [
+            "{callsign}, cancelling my flight plan.",
+            "{callsign}, cancelling my VFR flight plan at {time}.",
+            "{callsign}, landed at {destName}, cancelling my flight plan."],
+          "atc": "{callsign}, flight plan cancelled at {time}.",
+          "note": "DFS 10.1: after cancelling no arrival report is needed." }
+      ],
+      "hide": []
+    },
+    "UK": {
+      "name": "United Kingdom", "icao": ["EG"],
+      "source": "CAA Safety Sense 22 Radiotelephony (July 2026), CAP 413",
+      "vars": {"unc":"Radio","fis":"London Information"},
+      "phaseNotes": {
+        "GROUND": "UK: the taxi request may be one call - type, parking position, flight details and persons on board (POB). With the ATIS letter also say the QNH. Say READY FOR DEPARTURE, never 'ready for take-off'.",
+        "ENROUTE": "UK: on first contact say the service you want (Basic Service; Traffic Service from radar units). London Information gives Basic Service only. Not talking to anyone? Use the frequency monitoring code (listening squawk) of the nearest unit.",
+        "CTR": "UK: request the zone transit about 10 minutes before the boundary. Remain clear of controlled airspace until you are cleared. A MATZ is not controlled airspace for civil aircraft, but calling is strongly recommended.",
+        "ARRIVAL": "UK: call 15 NM or 5 minutes from the ATZ boundary (whichever is greater), with the ATIS letter, and say REQUEST JOIN. Report entering and leaving an ATZ.",
+        "AFIS": "UK: RADIO = air/ground (information only), INFORMATION = AFIS ('take-off / land at your discretion'), TRAFFIC = unattended aerodrome (blind calls ending with the aerodrome name).",
+        "CIRCUIT": "UK: joins are often given with QFE. Standard overhead join where published."
+      },
+      "override": {
+        "FIRST_DEP": {
+          "title": "First Call - Taxi Request (VFR departure)",
+          "call": "",
+          "reply": "",
+          "v": [
+            "{depName} Tower, {callsign}, {type} at {parking}, information {atis}, QNH {qnh}, request taxi for VFR flight to {destName}, {persons} POB.",
+            "{depName} Tower, {callsign}, {type} at {parking}, request taxi for VFR flight to {destName}, {persons} POB.",
+            "{depName} Ground, {callsign}, {type} at {parking}, information {atis}, QNH {qnh}, request taxi for VFR departure to the {direction}, {persons} POB."],
+          "atc": "{callsign}, taxi holding point {holdingPoint} runway {runway} via taxiway {taxiway}, QNH {qnh}.",
+          "note": "UK (CAP 413): one call with type, parking position, flight details and POB. The clearance limit is normally the holding point." },
+        "FIRST_FIS": {
+          "title": "First Call - FIS (Basic Service)",
+          "call": "{fis}, {callsign}, request Basic Service.",
+          "reply": "{callsign}, {fis}, pass your message.",
+          "v": [
+            "{callsign}, {type}, {depName} to {destName}, {distance} miles {direction} of {place}, altitude {alt} feet, QNH {qnh}, VFR, tracking to {waypoint}.",
+            "{callsign}, {type}, {depName} to {destName}, overhead {position}, altitude {alt} feet, QNH {qnh}, VFR, routing via {route}.",
+            "{callsign}, {type}, {depName} to {destName}, {distance} miles {direction} of {place}, altitude {alt} feet, QNH {qnh}, VFR, tracking to {waypoint}, request Traffic Service."],
+          "atc": "{callsign}, roger, Basic Service, squawk {squawk}.",
+          "note": "UK order: callsign, type, departure, destination, position (a town ATC knows), altitude and QNH, VFR, routing / intentions." },
+        "FIRST_CTR": {
+          "title": "First Call - Zone Transit",
+          "call": "{station}, {callsign}, request Basic Service and zone transit.",
+          "reply": "{callsign}, {station}, pass your message.",
+          "v": [
+            "{callsign}, {type}, {depName} to {destName}, {distance} miles {direction} of {place}, altitude {alt} feet, QNH {qnh}, VFR, request transit via {route}.",
+            "{callsign}, {type}, {depName} to {destName}, overhead {position}, altitude {alt} feet, QNH {qnh}, VFR, request zone transit via {reportingPoint}, not above altitude {newAlt} feet.",
+            "{callsign}, {type}, {depName} to {destName}, {distance} miles {direction} of {place}, altitude {alt} feet, QNH {qnh}, VFR, request transit from {direction} to {dirTo}."],
+          "atc": "{callsign}, cleared to cross the zone, VFR, not above altitude {newAlt} feet, QNH {qnh}, report entering the zone at {reportingPoint}.",
+          "note": "UK: remain clear of controlled airspace until cleared. Read the clearance back in the order given." },
+        "FIRST_ARR": {
+          "title": "First Call - Join (ATC aerodrome)",
+          "call": "{destName} Approach, {callsign}, information {atis}, request join.",
+          "reply": "{callsign}, {destName} Approach, pass your message.",
+          "v": [
+            "{callsign}, {type}, {depName} to {destName}, {distance} miles {direction} of {place}, altitude {alt} feet, QNH {qnh}, VFR, request join.",
+            "{callsign}, {type}, {depName} to {destName}, overhead {position}, altitude {alt} feet, QNH {qnh}, VFR, request join for {landing}.",
+            "{callsign}, {type}, {distance} miles {direction} of {destName}, altitude {alt} feet, QNH {qnh}, VFR, request join, {persons} POB."],
+          "atc": "{callsign}, join {side}-hand downwind runway {runway}, QFE {qfe}.",
+          "note": "Call 15 NM or 5 minutes from the ATZ boundary (whichever is greater). Where there is no Approach, call the Tower." },
+        "FIRST_CIRCUIT": {
+          "call": "",
+          "reply": "",
+          "v": [
+            "{depName} Tower, {callsign}, {type} at {parking}, information {atis}, QNH {qnh}, request taxi for circuits, {persons} POB.",
+            "{depName} Tower, {callsign}, {type} at {parking}, request taxi for {side}-hand circuits runway {runway}, {persons} POB.",
+            "{depName} Tower, {callsign}, {type} at {parking}, information {atis}, QNH {qnh}, request taxi for three circuits, then full stop, {persons} POB."],
+          "atc": "{callsign}, taxi holding point {holdingPoint} runway {runway}, {side}-hand circuit, QFE {qfe}." },
+        "FIRST_AFIS_DEP": {
+          "title": "First Call - Departure (AFIS / Radio)",
+          "call": "",
+          "reply": "",
+          "v": [
+            "{depName} Information, {callsign}, {type} at {parking}, request taxi for VFR flight to {destName}, {persons} POB.",
+            "{depName} Radio, {callsign}, {type} at {parking}, request airfield information for VFR flight to {destName}, {persons} POB.",
+            "{depName} Information, {callsign}, {type} at {parking}, information {atis}, QNH {qnh}, request taxi for VFR flight to {destName}, {persons} POB."],
+          "atc": "{callsign}, {depName} Information, taxi holding point {holdingPoint} for runway {runway}, {side}-hand circuit, QNH {qnh}.",
+          "note": "AFIS gives taxi information; Radio (air/ground) gives information only. Afterwards: ready for departure - take-off at your discretion." },
+        "FIRST_AFIS_ARR": {
+          "title": "First Call - Join (AFIS / Radio)",
+          "call": "",
+          "reply": "",
+          "v": [
+            "{destName} Radio, {callsign}, {distance} miles {direction} of {destName}, request join.",
+            "{destName} Information, {callsign}, {distance} miles {direction}, altitude {alt} feet, information {atis}, request join.",
+            "{destName} Radio, {callsign}, {type}, {distance} miles {direction} of {destName}, altitude {alt} feet, request join, {landing}."],
+          "atc": "{callsign}, {destName} Radio, runway {runway} {side}-hand, QFE {qfe}, traffic is a PA28 reported {side} base.",
+          "note": "Traffic information from Radio is based on other pilots' reports - advisory only. AFIS may answer PASS YOUR MESSAGE first." },
+        "READY_DEP": {
+          "v": [
+            "{callsign}, ready for departure.",
+            "{callsign}, holding at {holdingPoint}, ready for departure.",
+            "{depName} Tower, {callsign}, holding at {holdingPoint}, ready for departure."],
+          "note": "Say READY FOR DEPARTURE - never 'ready for take-off'. Do not say 'take-off' until cleared." },
+        "AFIS_DEP": {
+          "title": "Taking Off (AFIS / Radio)",
+          "v": [
+            "Taking off runway {runway}, {callsign}.",
+            "{callsign}, taking off runway {runway}.",
+            "{callsign}, lining up and taking off runway {runway}."],
+          "atc": "{callsign}, no reported traffic, take-off at your discretion, surface wind 260 degrees 14 knots.",
+          "note": "TAKE-OFF AT YOUR DISCRETION: the decision is yours." },
+        "AFIS_FINAL": {
+          "atc": "{callsign}, runway {runway}, land at your discretion, surface wind 280 degrees 9 knots." }
+      },
+      "add": [
+        { "id": "UK_ATZ", "phase": "ARRIVAL", "title": "Entering / Leaving the ATZ", "at": "air", "after": "FIRST_ARR",
+          "v": [
+            "{callsign}, entering the ATZ, {alt} feet.",
+            "{callsign}, leaving the ATZ to the {direction}, {alt} feet.",
+            "{callsign}, {distance} miles {direction}, entering the ATZ, {alt} feet, joining downwind."],
+          "atc": "{callsign}, roger, report downwind.",
+          "note": "UK Rules of the Air, rule 11: report position and height when entering or leaving an ATZ." },
+        { "id": "UK_ZONE", "phase": "CTR", "title": "Entering / Leaving the Zone", "at": "air", "after": "FIRST_CTR",
+          "v": [
+            "{callsign}, entering the zone at {reportingPoint}.",
+            "{callsign}, leaving the zone at {reportingPoint}.",
+            "{callsign}, leaving the zone, request frequency change to {newStation}."],
+          "atc": "{callsign}, roger, report leaving the zone at {reportingPoint}." },
+        { "id": "UK_MATZ", "phase": "CTR", "title": "MATZ Penetration", "at": "air", "after": "UK_ZONE",
+          "call": "{station}, {callsign}, request Basic Service and MATZ penetration.", "reply": "{callsign}, {station}, pass your message.",
+          "v": [
+            "{callsign}, {type}, {depName} to {destName}, {distance} miles {direction} of {place}, altitude {alt} feet, QNH {qnh}, VFR, request MATZ penetration.",
+            "{callsign}, {type}, {depName} to {destName}, overhead {position}, altitude {alt} feet, QNH {qnh}, VFR, request MATZ penetration at {newAlt} feet.",
+            "{callsign}, {type}, {distance} miles {direction} of {place}, altitude {alt} feet, VFR, request MATZ penetration via {route}."],
+          "atc": "{callsign}, MATZ penetration approved at {newAlt} feet on QFE {qfe}, report entering the MATZ.",
+          "note": "MATZ callsigns usually end in ZONE (e.g. Boscombe Zone)." },
+        { "id": "UK_SERVICE", "phase": "ENROUTE", "title": "Request / Change Service", "at": "air", "after": "FIRST_FIS",
+          "v": [
+            "{callsign}, request Traffic Service.",
+            "{callsign}, request Basic Service.",
+            "{callsign}, request to leave your frequency for {newStation}, Basic Service terminated."],
+          "atc": "{callsign}, Traffic Service, squawk {squawk}.",
+          "note": "Traffic Service needs a radar unit; Deconfliction Service is limited for VFR." },
+        { "id": "UK_UNATTENDED", "phase": "AFIS", "title": "Unattended Aerodrome (blind calls)", "at": "air", "after": "FIRST_AFIS_ARR",
+          "v": [
+            "{destName} Traffic, {callsign}, {distance} miles {direction}, joining overhead, {destName}.",
+            "{destName} Traffic, {callsign}, downwind {side}-hand, runway {runway}, {destName}.",
+            "{destName} Traffic, {callsign}, final runway {runway}, {destName}."],
+          "atc": "",
+          "note": "No ground station: blind calls to TRAFFIC on the aerodrome frequency, ending with the aerodrome name." }
+      ],
+      "hide": []
+    },
+    "FR": {
+      "name": "France",
+      "icao": ["LF"],
+      "source": "SIA eAIP France AIRAC 26 NOV 2026 (GEN 3.3, GEN 3.4, ENR 1.1, ENR 1.2, ENR 1.4, AD 1.1); arrete 12 July 2019 (aerodrome traffic rules); DSNA phraseology manual ed. 10 (2023)",
+      "vars": {
+        "unc": "Information",
+        "fis": "Paris Information"
+      },
+      "phaseNotes": {
+        "GENERAL": "France: radio in French or English, except where FR ONLY / French only is printed on the charts (VAC): there only French is allowed. Read back take-off and landing clearances with TAKING-OFF and LANDING (e.g. 'Runway 27, taking-off').",
+        "ENROUTE": "France: FIS from Paris Information or Marseille Information (FIC) and from local flight information sectors (SIV) called '<name> Info' (e.g. Seine Info, Lyon Info, Nantes Info). Squawk 7000 unless assigned. Entering France VFR: two-way contact with the FIC or SIV at the border is mandatory. RMZ: initial call before entering.",
+        "CTR": "France: CTR entry, exit and transit via the published VFR reporting points on the VAC chart (letters such as E, N, S A, W H). Give your estimate for the entry point; ATC usually answers 'report E'. Holding over a point: 'hold visual over S A'.",
+        "ARRIVAL": "France: after the station answers, give full callsign, type, VFR from / to, intention (full stop or touch-and-go), altitude, estimate for the entry point and the ATIS letter, then request joining instructions.",
+        "AFIS": "France: AFIS = '<aerodrome> Information' (e.g. Le Puy Information), information only, no clearances; AFIS aerodromes are for radio-equipped aircraft only. No ATS (or ATS closed) = auto-information (A/A): blind reports on the aerodrome frequency, or 123.500 MHz if none is assigned. Nobody answers.",
+        "CIRCUIT": "France: at AFIS and A/A aerodromes join at the beginning of downwind at circuit height. Overhead (verticale) is only to inspect the aerodrome, above the highest circuit, not a join. Default circuit: left-hand, 1000 ft above the aerodrome."
+      },
+      "override": {
+        "FIRST_ARR": {
+          "v": [
+            "{callsign}, {type}, VFR from {depName} to {destName}, for {landing}, {alt} feet, estimating {reportingPoint} at {eta}, information {atis}, request joining instructions.",
+            "{callsign}, {type}, VFR from {depName}, {distance} miles {direction} of {place}, {alt} feet, estimating {reportingPoint} at {eta}, information {atis}, for landing.",
+            "{callsign}, {type}, VFR from {depName} to {destName}, for touch-and-go, {alt} feet, estimating {reportingPoint} at {eta}, information {atis}."
+          ],
+          "atc": "{callsign}, roger, report {reportingPoint}.",
+          "note": "France (DSNA phraseology manual J.1): full callsign, type, VFR from / to, intention, altitude, estimate for the VFR entry point, ATIS letter. The join clearance usually comes at the entry point."
+        }
+      },
+      "add": [
+        {
+          "id": "FR_BORDER",
+          "phase": "ENROUTE",
+          "title": "Entering France (border crossing)",
+          "at": "air",
+          "after": "FIRST_FIS",
+          "call": "{fis}, {callsign}.",
+          "reply": "{callsign}, {fis}, pass your message.",
+          "v": [
+            "{callsign}, {type}, VFR from {depName} to {destName}, crossing the French border at {position}, {alt} feet.",
+            "{callsign}, {type}, VFR from {depName} to {destName}, {distance} miles {direction} of {place}, {alt} feet, estimating the border at {waypoint} at {eta}.",
+            "{callsign}, {type}, VFR flight plan {depName} to {destName}, crossed the border at {position} at {time}, {alt} feet, squawk 7000."
+          ],
+          "atc": "{callsign}, roger, squawk {squawk}, report {waypoint}.",
+          "note": "France (AIP ENR 1.2, 1.2.11.1): powered VFR aircraft entering France need radio and must make two-way contact with the FIC or SIV at the border; if impossible, with the ATS unit of a border aerodrome (e.g. Bale Mulhouse, Calais)."
+        },
+        {
+          "id": "FR_RMZ",
+          "phase": "ENROUTE",
+          "title": "Entering an RMZ",
+          "at": "air",
+          "after": "FR_BORDER",
+          "call": "{station}, {callsign}.",
+          "reply": "{callsign}, {station}.",
+          "v": [
+            "{callsign}, {type}, {position}, {alt} feet, VFR to {destName}, entering the RMZ.",
+            "{callsign}, {type}, {distance} miles {direction} of {place}, {alt} feet, VFR, will cross the RMZ via {route}.",
+            "{callsign}, {type}, {position}, {alt} feet, VFR, entering the RMZ for landing at {destName}."
+          ],
+          "atc": "{callsign}, roger, squawk {squawk}, report leaving the RMZ.",
+          "note": "France (AIP ENR 1.4): before entering an RMZ call with station, callsign, type, position, level and intentions, then keep listening. TMZ: transponder Mode A+C or S."
+        },
+        {
+          "id": "FR_AFIS_ALONE",
+          "phase": "AFIS",
+          "title": "Direct Base / Final (AFIS, no traffic)",
+          "at": "air",
+          "after": "FIRST_AFIS_ARR",
+          "v": [
+            "{callsign}, aerodrome in sight, confirm no traffic in the circuit.",
+            "{callsign}, confirm no traffic in the circuit, request direct final runway {runway}.",
+            "{callsign}, confirm no traffic in the circuit, joining {side}-hand base runway {runway}."
+          ],
+          "atc": "{callsign}, affirm, no traffic in the aerodrome circuit.",
+          "note": "France (arrete 12 July 2019, 7.1.2; DSAC 2024): at an AFIS aerodrome a VFR may join directly on base or final only when no other aircraft is in the circuit, as the AFIS confirms. Otherwise join at the beginning of downwind."
+        },
+        {
+          "id": "FR_AA_ARR",
+          "phase": "AFIS",
+          "title": "Auto-information Arrival (A/A, blind)",
+          "at": "air",
+          "after": "FR_AFIS_ALONE",
+          "v": [
+            "{destName} traffic, {callsign}, {type}, {distance} miles {direction}, {alt} feet, joining {side}-hand downwind runway {runway}, {destName}.",
+            "{destName} traffic, {callsign}, {side}-hand downwind runway {runway}, for full stop, {destName}.",
+            "{destName} traffic, {callsign}, final runway {runway}, {destName}."
+          ],
+          "atc": "",
+          "note": "France (arrete 12 July 2019, Part B 8.2 and 9; AIP AD 1.1): no ATS = blind reports on the A/A frequency (123.500 MHz if none assigned): before joining, downwind, base, final, runway vacated, on the apron. The English wording ('<aerodrome> traffic ...') is not fixed by the French texts - common usage."
+        },
+        {
+          "id": "FR_AA_DEP",
+          "phase": "AFIS",
+          "title": "Auto-information Departure (A/A, blind)",
+          "at": "ground",
+          "after": "FR_AA_ARR",
+          "v": [
+            "{depName} traffic, {callsign}, at {parking}, taxiing to holding point runway {runway}, {depName}.",
+            "{depName} traffic, {callsign}, lining up and taking off runway {runway}, departing to the {direction}, {depName}.",
+            "{depName} traffic, {callsign}, leaving the circuit to the {direction}, {alt} feet, leaving the frequency, {depName}."
+          ],
+          "atc": "",
+          "note": "France (arrete 12 July 2019, Part B 8.2): report on the apron before moving, at the holding point before entering the runway, when lined up, and when leaving the aerodrome traffic. English wording not fixed by the French texts - common usage."
+        }
+      ],
+      "hide": []
+    },
+    "NL": {
+      "name": "Netherlands",
+      "icao": ["EH"],
+      "source": "LVNL eAIP Netherlands AIRAC AMDT 12-2026 (26 NOV 2026): GEN 3.4, ENR 1.2, ENR 1.6, ENR 2.2, EHAM/EHTE/EHTX/EHHV/EHSE AD 2",
+      "vars": {
+        "unc": "Radio",
+        "fis": "Amsterdam Information"
+      },
+      "phaseNotes": {
+        "GENERAL": "Netherlands: radio communication is in English (GEN 3.4). VFR flights with Mode S squawk 7000 from departure to touchdown unless told otherwise (ENR 1.6).",
+        "GROUND": "Netherlands: at Schiphol a VFR flight needs a flight plan and start-up from Schiphol Delivery: callsign and type, position, ATIS letter, VFR, destination, request start-up (EHAM AD 2.22).",
+        "ENROUTE": "Netherlands: FIS is Amsterdam Information (Amsterdam FIC, 124.300). In or below the Nieuw Milligen TMA call Dutch MIL Info (132.350) and give your position at first contact. TMZ Schiphol Area (500-1500 ft below Schiphol TMA 1): listening watch on 124.300 and squawk 7020 are mandatory. Below Rotterdam TMA 1/2 the same is strongly recommended; listening only on Rotterdam Approach 122.990 = squawk 7010. In two-way contact keep 7000 unless told otherwise.",
+        "CTR": "Netherlands: every CTR needs a clearance. Call 2 minutes before the boundary with REQUEST CROSSING: callsign and type, flight rules, departure and destination, position, route and altitude. Prefer routes along railways, canals or highways and name them. Keep clear of controlled airspace (TAKE 2: 200 ft below, 2 NM away).",
+        "ARRIVAL": "Netherlands: Schiphol CTR is class C, Mode S and a flight plan are required. Call Schiphol Tower 2 minutes before the CTR: callsign and type, VFR to Schiphol, estimating VICTOR at (time), ATIS letter, for landing.",
+        "AFIS": "Netherlands: uncontrolled aerodromes have an aerodrome radio station '<name> Radio' (e.g. Teuge Radio, Texel Radio, Hilversum Radio, Seppe Radio). It gives aerodrome information only, no clearances. Usual calls: initial call with position, joining downwind, final with intention. Check local rules in AD 2.22.",
+        "CIRCUIT": "Netherlands: standard circuit 700 ft AAL. Join half-way downwind at 90 degrees, leave at 45 degrees half-way crosswind, climb or descend outside the circuit area. At controlled aerodromes ATC may ask for a threshold base leg or a midrunway base leg."
+      },
+      "override": {
+        "FIRST_CTR": {
+          "title": "First Call - CTR Crossing (request crossing)",
+          "v": [
+            "{callsign}, {type}, VFR from {depName} to {destName}, {distance} miles {direction} of {place}, {alt} feet, request crossing control zone via {route}, {newAlt} feet.",
+            "{callsign}, {type}, VFR from {depName} to {destName}, overhead {position}, {alt} feet, request crossing control zone via {reportingPoint}, {newAlt} feet.",
+            "{callsign}, {type}, VFR from {depName} to {destName}, {position}, {alt} feet, request crossing control zone from {direction} to {dirTo} along {route}."
+          ],
+          "atc": "{callsign}, cleared to cross the control zone via {route}, {newAlt} feet or below, QNH {qnh}, squawk {squawk}.",
+          "note": "Netherlands ENR 1.2 3.2.5.3: request crossing 2 MIN before the CTR with identification and type, flight rules, departure and destination, position, route and altitude."
+        }
+      },
+      "add": [
+        {
+          "id": "NL_TMZ",
+          "phase": "ENROUTE",
+          "title": "TMZ Schiphol Area (listening squawk 7020)",
+          "at": "air",
+          "after": "FIRST_FIS",
+          "call": "{fis}, {callsign}.",
+          "reply": "{callsign}, {fis}.",
+          "v": [
+            "{callsign}, {type}, VFR from {depName} to {destName}, {position}, {alt} feet, squawking 7020, request flight information service.",
+            "{callsign}, {type}, {distance} miles {direction} of {place}, {alt} feet, in TMZ Schiphol Area, squawking 7020, request flight information service.",
+            "{callsign}, {position}, {alt} feet, VFR to {destName}, keeping squawk 7020."
+          ],
+          "atc": "{callsign}, Amsterdam Information, roger, keep squawk 7020, report leaving the TMZ.",
+          "note": "Netherlands ENR 1.2 4.2: in the TMZ Schiphol Area listen on 124.300 and squawk 7020 (mandatory). For FIS make two-way contact, the code stays 7020. Leaving the TMZ: change to the appropriate code."
+        },
+        {
+          "id": "NL_MIL_INFO",
+          "phase": "ENROUTE",
+          "title": "First Call - Dutch MIL Info",
+          "at": "air",
+          "after": "NL_TMZ",
+          "call": "Dutch MIL Info, {callsign}.",
+          "reply": "{callsign}, Dutch MIL Info.",
+          "v": [
+            "{callsign}, {distance} miles {direction} of {place}, {alt} feet, {type}, VFR from {depName} to {destName}, request flight information service.",
+            "{callsign}, overhead {position}, {alt} feet, {type}, VFR from {depName} to {destName}, request traffic information.",
+            "{callsign}, {distance} miles {direction} of {place}, {alt} feet, {type}, VFR to {destName}, request crossing {place} CTR."
+          ],
+          "atc": "{callsign}, Dutch MIL Info, squawk {squawk}, QNH {qnh}.",
+          "note": "Netherlands ENR 1.2 8.3 / GEN 3.4: VFR in or below the Nieuw Milligen TMA report your position at first contact with Dutch MIL Info (132.350), e.g. bearing and distance from a known town."
+        },
+        {
+          "id": "NL_SCHIPHOL_ARR",
+          "phase": "ARRIVAL",
+          "title": "Schiphol VFR Arrival (via VICTOR)",
+          "at": "air",
+          "after": "FIRST_ARR",
+          "v": [
+            "Schiphol Tower, {callsign}, {type}, VFR to Schiphol, estimating VICTOR at {eta}, information {atis}, for landing.",
+            "Schiphol Tower, {callsign}, {type}, VFR from {depName} to Schiphol, estimating VICTOR at {eta}, information {atis}, for landing.",
+            "{callsign}, over VICTOR, 1000 feet."
+          ],
+          "atc": "{callsign}, enter control zone via VICTOR, 1000 feet or below, report VICTOR, runway {runway}, QNH {qnh}.",
+          "note": "EHAM AD 2.22 4.3.2: call Schiphol Tower 2 MIN before the CTR (abbreviated phraseology). Arrive via the VFR sector at 1000 ft or below and report VICTOR. Flight plan and Mode S required."
+        }
+      ],
+      "hide": []
+    },
+    "CH": {
+      "name": "Switzerland",
+      "icao": ["LS"],
+      "source": "skyguide VFR Manual Switzerland AMDT 002/25 (20 FEB 2025): COM-1, RAC 1-0, RAC 4-1, RAC 4-3; AIP Switzerland GEN 3.4 (02 DEC 2021)",
+      "vars": {
+        "unc": "Aerodrome",
+        "fis": "Zurich Information"
+      },
+      "phaseNotes": {
+        "GENERAL": "Switzerland: ATS radio in English, French, German or Italian depending on the unit (AIP GEN 3.4); in class C and D airspace usually English. With a transponder on board: squawk 7000 with altitude reporting unless ATC says otherwise (RAC 4-3 10).",
+        "ENROUTE": "Switzerland: FIS is Zurich Information (124.700, German/English) and Geneva Information (126.350, French/English). TMZ North East: Mode S required; optional listening watch = squawk 2677 and monitor Alps Radar 119.925 with no initial call, leave without a call and go back to 7000. If you already talk to Zurich Information you may stay there and keep its code. In an RMZ inside E/G airspace make blind reports of your intentions and changes of altitude and direction.",
+        "CTR": "Switzerland: call the ATC unit in good time before entering class C or D airspace, with or without flight plan. HX airspace (CTR/TMA): ask its status (unit, frequency, phone or ATIS); if you cannot check it, treat it as active. When flying through a deactivated HX zone keep listening on the frequency where you asked. Geneva TMA class C: call Geneve Information 126.350 at least 10 minutes before entering.",
+        "AFIS": "Switzerland: uncontrolled aerodromes have non-ATS stations with the callsign suffix AERODROME (e.g. Langenthal Aerodrome). The operator may pass information only, no clearances. Without AFIS make blind calls about 5 minutes before arrival: station, callsign, position, altitude, intention, then overhead, downwind, final. English is recommended. Mountain landing sites: blind calls on 130.355. Where AFIS exists (e.g. Samedan Information) a FIZ is set up and radio contact is mandatory.",
+        "LANDING": "Switzerland: close your flight plan immediately after landing at an uncontrolled aerodrome (or before landing with the FIC: CLOSE MY FLIGHTPLAN). Overdue flights trigger search and rescue 30 minutes after ETA."
+      },
+      "override": {
+        "FIRST_AFIS_DEP": {
+          "title": "Departure Blind Calls (Aerodrome / AFIS)",
+          "call": "",
+          "reply": "",
+          "v": [
+            "{depName} {unc}, {callsign}, taxiing to holding point runway {runway}.",
+            "{depName} {unc}, {callsign}, ready for departure runway {runway}.",
+            "{depName} {unc}, {callsign}, {type}, at {parking}, VFR to {destName}, taxiing to runway {runway}."
+          ],
+          "atc": "",
+          "note": "Switzerland VFR Manual COM-1 1.2: check the frequency is free, announce taxiing and ready for departure. If nobody calls and the approach is clear, line up and take off. An AFIS unit (Information) answers, an Aerodrome station may give information only."
+        },
+        "FIRST_AFIS_ARR": {
+          "title": "Arrival Blind Call (Aerodrome / AFIS)",
+          "call": "",
+          "reply": "",
+          "v": [
+            "{destName} {unc}, {callsign}, {position}, {alt} feet, for landing at {destName}.",
+            "{destName} {unc}, {callsign}, {distance} miles {direction} of {destName}, {alt} feet, for landing at {destName}.",
+            "{destName} {unc}, {callsign}, overhead, joining downwind runway {runway}."
+          ],
+          "atc": "",
+          "note": "Switzerland VFR Manual COM-1 1.2: about 5 minutes before the aerodrome report station, callsign, position, altitude, intention. Then overhead / joining downwind, downwind, final."
+        },
+        "AFIS_DEP": {
+          "title": "Taking Off (blind call)",
+          "v": [
+            "{callsign}, taking off runway {runway}, direction {place}.",
+            "{callsign}, taking off runway {runway}.",
+            "{depName} {unc}, {callsign}, taking off runway {runway}, departing to the {direction}."
+          ],
+          "atc": "",
+          "note": "Switzerland VFR Manual COM-1 1.2 example: TAKING OFF RUNWAY 05 DIRECTION (place). Blind calls do not relieve you from looking out."
+        },
+        "FPL_ACTIVATE": {
+          "note": "Switzerland RAC 4-1 3.2.4: departing from an aerodrome without ATS, pass your actual departure time on the first contact with the ATS unit (or ask the aerodrome manager to activate the flight plan)."
+        }
+      },
+      "add": [
+        {
+          "id": "CH_TMZ_NE",
+          "phase": "ENROUTE",
+          "title": "TMZ North East (listening watch 2677)",
+          "at": "air",
+          "after": "FIRST_FIS",
+          "v": [
+            "{callsign}, {position}, {alt} feet, will cross TMZ North East via {route}, staying on your frequency.",
+            "{callsign}, leaving your frequency for Alps Radar listening watch, squawk 2677.",
+            "{callsign}, {position}, {alt} feet, VFR to {destName}, squawking 2677."
+          ],
+          "atc": "{callsign}, roger, frequency change approved.",
+          "note": "Switzerland VFR Manual RAC 1-0 2: listening watch = squawk 2677 and monitor Alps Radar 119.925, no radio check and no initial call. From Zurich Information log off first. Line 3 = answer if Alps Radar calls you."
+        },
+        {
+          "id": "CH_RMZ",
+          "phase": "ENROUTE",
+          "title": "RMZ Blind Reports",
+          "at": "air",
+          "after": "CH_TMZ_NE",
+          "v": [
+            "{station}, {callsign}, {position}, {alt} feet, entering RMZ, for landing at {destName}.",
+            "{station}, {callsign}, {position}, {alt} feet, crossing RMZ via {route}.",
+            "{station}, {callsign}, {position}, climbing to {newAlt} feet, turning to the {direction}."
+          ],
+          "atc": "",
+          "note": "Switzerland VFR Manual RAC 1-0 1.5/1.6: in an RMZ make blind reports of intentions and changes of altitude and direction on the published channel (e.g. Grenchen RMZ)."
+        },
+        {
+          "id": "CH_HX",
+          "phase": "CTR",
+          "title": "Request Airspace Status (HX)",
+          "at": "air",
+          "after": "FIRST_CTR",
+          "v": [
+            "{callsign}, request status of {place} CTR.",
+            "{callsign}, {position}, {alt} feet, request status of {place} CTR and TMA, intending to cross via {route}.",
+            "{callsign}, {position}, {alt} feet, request status of restricted area {word}."
+          ],
+          "atc": "{callsign}, {place} CTR is not active, maintain listening watch on this frequency.",
+          "note": "Switzerland VFR Manual RAC 4-3 1.2/1.3: if the status cannot be checked, the HX airspace counts as active. Through a deactivated HX zone keep listening on the frequency used for the status request. Pass callsign, position, altitude AMSL and intention."
+        },
+        {
+          "id": "CH_FPL_CLOSE",
+          "phase": "LANDING",
+          "title": "Close Flight Plan with FIC (before landing)",
+          "at": "air",
+          "after": "FPL_CLOSE",
+          "v": [
+            "{callsign}, close my flightplan.",
+            "{callsign}, landing at {destName} in {minutes} minutes, close my flightplan.",
+            "{callsign}, {position}, {alt} feet, for landing at {destName}, close my flightplan."
+          ],
+          "atc": "{callsign}, flight plan closed at {time}.",
+          "note": "Switzerland VFR Manual RAC 4-1 3.2.4 note 1: before landing at an uncontrolled aerodrome the flight plan may be closed with the FIC (CLOSE MY FLIGHTPLAN). Alerting service then ends."
+        }
+      ],
+      "hide": []
+    },
+    "AT": {
+      "name": "Austria",
+      "icao": ["LO"],
+      "source": "Austro Control AIC A 8/25 Radio communication procedures (01 MAY 2025); AIC A 20/23 Wien Information; AIC A 10/26 CTR (HX); eAIP Austria 27 NOV 2026: GEN 3.4, ENR 1.1, ENR 1.2, ENR 1.6, ENR 2.2, LOAN AD 2",
+      "vars": {
+        "unc": "Radio",
+        "fis": "Wien Information"
+      },
+      "phaseNotes": {
+        "GENERAL": "Austria: English is preferred; German only where the ATS unit approves it (Wien Information takes German or English). VFR squawk 7000 unless told otherwise. When you read back a clearance, end with your callsign (AIC A 8/25 3.2.3).",
+        "ENROUTE": "Austria: FIS is Wien Information (FIC Wien North 134.625, South 124.400, TFI Wien 118.525). Without a filed flight plan say NEGATIVE FLIGHT PLAN in the first call. Then the extended position report: callsign and type, flight rules, departure and destination (route), position, altitude, squawk if not 7000. Leaving: say LEAVING FREQUENCY and wait for the acknowledgement, otherwise alerting may start. In valleys and mountains radio contact can be lost.",
+        "CTR": "Austria: tell Wien Information early with REQUEST ... if you want to enter C or D airspace; they coordinate and hand you over, sometimes 'callsign only'. The CTRs of Graz, Innsbruck, Klagenfurt, Linz and Salzburg are HX: check the ATIS; outside tower hours treat the CTR as active unless the ATIS says it is not; in a deactivated CTR monitor the tower frequency.",
+        "ARRIVAL": "Austria: listen to the ATIS before entering a CTR. After the first call give callsign, position (with time if not overhead), altitude, ATIS letter and reason, e.g. FOR LANDING.",
+        "AFIS": "Austria: uncontrolled aerodromes have an aerodrome operator station '<name> RADIO' (e.g. Voeslau Radio, Wiener Neustadt/Ost Radio): no ATS and no AFIS, the frequency is mainly for position reports. Typical calls: REQUEST TAXI INFORMATION, REQUEST DEPARTURE INFORMATION, (position) REQUEST LANDING INFORMATION; the answer ends with TAKE OFF / LAND AT OWN DISCRETION.",
+        "LANDING": "Austria: closing the flight plan in the air (CLOSING MY FLIGHT PLAN, or SHORT BEFORE LANDING AT ... REQUEST TO CLOSE MY FLIGHT PLAN) ends the alerting service."
+      },
+      "override": {
+        "FIRST_FIS": {
+          "title": "First Call - Wien Information (extended position report)",
+          "v": [
+            "{callsign}, {type}, VFR from {depName} to {destName}, {distance} miles {direction} of {place}, {alt} feet.",
+            "{callsign}, {type}, VFR from {depName} to {destName} via {route}, overhead {position}, {alt} feet.",
+            "{callsign}, {type}, VFR from {depName} to {destName}, {position}, {alt} feet, squawk {squawk}."
+          ],
+          "atc": "{callsign}, Wien Information, identified, QNH {qnh}.",
+          "note": "Austria AIC A 8/25 3.3.1.2.2: callsign and type, flight rules, departure and destination (route), position, altitude, SSR code if other than 7000. FIS starts when WIEN INFORMATION acknowledges."
+        },
+        "FIS_END": {
+          "title": "Leaving Frequency (Wien Information)",
+          "v": [
+            "{callsign}, leaving frequency.",
+            "{callsign}, leaving frequency to {newStation}.",
+            "{callsign}, {position}, {alt} feet, leaving frequency for landing at {destName}."
+          ],
+          "atc": "{callsign}, roger.",
+          "note": "Austria AIC A 20/23 3.3.5: in class E and G you may leave at any time, but inform WIEN INFORMATION and wait for the acknowledgement so no alerting is started."
+        },
+        "FIRST_ARR": {
+          "v": [
+            "{callsign}, {position}, {alt} feet, information {atis}, for landing.",
+            "{callsign}, {type}, VFR, {position}, {alt} feet, information {atis}, for landing.",
+            "{callsign}, {position} in {minutes} minutes, {alt} feet, information {atis}, for {landing}."
+          ],
+          "atc": "{callsign}, enter control zone via {reportingPoint} at {newAlt} feet, runway {runway}, QNH {qnh}.",
+          "note": "Austria AIC A 8/25 3.3.1.2.3 and 5.3.2.2: callsign, position (time if not overhead), altitude, ATIS letter, reason of call. Monitor the ATIS before entering the CTR."
+        },
+        "FIRST_CTR": {
+          "v": [
+            "{callsign}, {type}, VFR, {position}, {alt} feet, request crossing control zone via {route}.",
+            "{callsign}, {type}, VFR, {distance} miles {direction} of {place}, {alt} feet, request crossing control zone via {reportingPoint} at {newAlt} feet.",
+            "{callsign}, {type}, VFR, {position}, {alt} feet, request entering controlled airspace via {route} at {newAlt} feet."
+          ],
+          "atc": "{callsign}, cross control zone VFR via {route} at {newAlt} feet, QNH {qnh}, squawk {squawk}.",
+          "note": "Austria AIC A 8/25 5.3.2.2: (type) (VFR) (position) (level) REQUEST CROSSING / ENTERING CONTROL ZONE / CONTROLLED AIRSPACE VIA (route) (level)."
+        },
+        "FIRST_AFIS_DEP": {
+          "title": "First Call - Departure (Radio, uncontrolled)",
+          "v": [
+            "{callsign}, {type}, at {parking}, VFR to {destName}, request taxi information.",
+            "{callsign}, request departure information.",
+            "{callsign}, ready for departure runway {runway}."
+          ],
+          "atc": "{callsign}, taxi at own discretion via {taxiway}, runway {runway}, QNH {qnh}.",
+          "note": "Austria AIC A 8/25 5.4.1: REQUEST TAXI INFORMATION / REQUEST DEPARTURE INFORMATION / READY FOR DEPARTURE RUNWAY (number). Answer: TAKE OFF AT OWN DISCRETION."
+        },
+        "FIRST_AFIS_ARR": {
+          "title": "First Call - Arrival (Radio, uncontrolled)",
+          "v": [
+            "{callsign}, {position}, {alt} feet, VFR from {depName}, request landing information.",
+            "{callsign}, {type}, {distance} miles {direction} of {destName}, {alt} feet, request landing information.",
+            "{callsign}, {position}, {alt} feet, VFR from {depName}, for landing, request landing information."
+          ],
+          "atc": "{callsign}, runway {runway}, QNH {qnh}, traffic is a Cessna in the circuit, land at own discretion.",
+          "note": "Austria AIC A 8/25 5.4.1.5: (position report) (VFR FROM departure) REQUEST LANDING INFORMATION. The station gives runway, wind, QNH and traffic only."
+        }
+      },
+      "add": [
+        {
+          "id": "AT_FIS_NOFPL",
+          "phase": "ENROUTE",
+          "title": "First Call - Wien Information (no flight plan)",
+          "at": "air",
+          "after": "FIRST_FIS",
+          "call": "{fis}, {callsign}, negative flight plan.",
+          "reply": "{callsign}, {fis}, pass your message.",
+          "v": [
+            "{callsign}, {type}, VFR from {depName} to {destName}, {distance} miles {direction} of {place}, {alt} feet.",
+            "{callsign}, {type}, VFR local flight from {depName}, overhead {position}, {alt} feet.",
+            "{callsign}, {type}, VFR from {depName} to {destName} via {route}, {position}, {alt} feet."
+          ],
+          "atc": "{callsign}, Wien Information, roger, QNH {qnh}.",
+          "note": "Austria AIC A 20/23 5.3: correct first call without a filed flight plan is WIEN INFORMATION, (callsign), NEGATIVE FLIGHT PLAN. Not needed when changing between Wien Information frequencies."
+        },
+        {
+          "id": "AT_CALLSIGN_ONLY",
+          "phase": "CTR",
+          "title": "Frequency Change 'callsign only'",
+          "at": "air",
+          "after": "FIRST_CTR",
+          "v": ["{newStation}, {callsign}.", "{destName} Tower, {callsign}.", "Wien Radar, {callsign}."],
+          "atc": "{callsign}, {newStation}, enter control zone via {reportingPoint} at {newAlt} feet.",
+          "note": "Austria AIC A 20/23 6: Wien Information may relay the clearance and transfer you with 'callsign only' - then call with the station called plus your callsign only."
+        },
+        {
+          "id": "AT_RMZ_IN",
+          "phase": "ENROUTE",
+          "title": "Entering / Crossing RMZ",
+          "at": "air",
+          "after": "AT_FIS_NOFPL",
+          "call": "{station}, {callsign}.",
+          "reply": "",
+          "v": [
+            "{callsign}, {type}, {position}, VFR, {alt} feet, will enter RMZ for landing at {destName}.",
+            "{callsign}, {type}, {distance} miles {direction} of {place}, VFR, {alt} feet, will cross RMZ via {route}.",
+            "{callsign}, {type}, {position}, VFR, {alt} feet, will enter RMZ."
+          ],
+          "atc": "",
+          "note": "Austria ENR 2.2 3.1.2 / AIC A 8/25 5.6.7: before entering an RMZ give station, callsign, type, position, level, intentions. Always transmit, even if the station does not answer (e.g. Voeslau Radio)."
+        },
+        {
+          "id": "AT_RMZ_OUT",
+          "phase": "ENROUTE",
+          "title": "Leaving RMZ",
+          "at": "air",
+          "after": "AT_RMZ_IN",
+          "v": [
+            "{callsign}, leaving RMZ {position}, {alt} feet.",
+            "{callsign}, leaving RMZ {distance} miles {direction} of {place}, {alt} feet.",
+            "{callsign}, leaving RMZ to the {direction}, {alt} feet."
+          ],
+          "atc": "",
+          "note": "Austria AIC A 8/25 5.6.7.2: LEAVING RMZ (position) (altitude). Transmit even without answer."
+        },
+        {
+          "id": "AT_FPL_CLOSE_AIR",
+          "phase": "LANDING",
+          "title": "Close Flight Plan in the Air",
+          "at": "air",
+          "after": "FPL_CLOSE",
+          "v": [
+            "{callsign}, short before landing at {destName}, request to close my flight plan.",
+            "{callsign}, short before landing at {destName}, request to close my flight plan, landing time {time}.",
+            "{callsign}, closing my flight plan."
+          ],
+          "atc": "{callsign}, flight plan closed at {time}.",
+          "note": "Austria AIC A 8/25 5.6.6.2: recommended if the plan may not be closable at the destination. Both phrases end the alerting service."
+        },
+        {
+          "id": "AT_HX",
+          "phase": "CTR",
+          "title": "CTR (HX) Status",
+          "at": "air",
+          "after": "AT_CALLSIGN_ONLY",
+          "v": [
+            "{callsign}, request status of {place} control zone.",
+            "{callsign}, {position}, {alt} feet, request status of {place} control zone, intending to cross via {route}.",
+            "{callsign}, monitoring {place} Tower in the inactive control zone, {position}, {alt} feet."
+          ],
+          "atc": "{callsign}, {place} control zone not active, active again at {time}.",
+          "note": "Austria AIC A 10/26: LOWG, LOWI, LOWK, LOWL, LOWS CTRs are HX. Check ATIS or any ATS unit before entering; in a deactivated CTR monitor the TWR frequency; in doubt treat it as active."
+        }
+      ],
+      "hide": []
+    },
+    "IT": {
+      "name": "Italy",
+      "icao": ["LI"],
+      "source": "ENAC Regolamento Regole dell'aria Italia (RAIT) Ed. 4 Rev. 4 (2026), incl. Allegato A phraseology and Allegato D TIBA; ENAC 8.33 kHz notice (FIC units)",
+      "vars": {
+        "unc": "Information",
+        "fis": "Milano Information"
+      },
+      "phaseNotes": {
+        "GENERAL": "Italy: VFR at or below FL195 may talk Italian or English; ENAC designates aerodromes where English is mandatory even for VFR. Station names: FIS and AFIS are both INFORMATION (e.g. Milano / Roma / Padova / Brindisi Information).",
+        "ENROUTE": "Italy: the whole Milano, Roma and Brindisi FIRs are a TMZ (TMZ Italia) - aeroplanes need a working Mode A/C or S transponder in every airspace class. Coming from abroad, call the responsible ATS unit before crossing the FIR boundary. Calling FIS without a flight plan: say NO FLIGHT PLAN after type and flight rules.",
+        "CTR": "Italy: VFR through a CTR, controlled ATZ or TMA/CTA may file an abbreviated flight plan by radio (to the first ATC unit, or to the FIC before a TMA/CTA, at least 10 minutes before entry). Close it when leaving controlled airspace.",
+        "AFIS": "Italy: an ATZ with AFIS (and a class G ATZ of a controlled aerodrome) is an RMZ during ATS hours - keep continuous two-way contact. At aerodromes without ATS the local procedures in AIP AD 2 apply; ENAC may make the ATZ an RMZ-TIBA with ALL STATIONS blind calls."
+      },
+      "override": {
+        "FIRST_FIS": {
+          "v": [
+            "{callsign}, {type}, VFR, no flight plan, from {depName} to {destName}, {distance} miles {direction} of {place}, {alt} feet, request flight information service.",
+            "{callsign}, {type}, VFR, from {depName} to {destName}, {position}, {alt} feet, estimating {waypoint} at {eta}.",
+            "{callsign}, {type}, VFR, no flight plan, {position}, {alt} feet, proceeding to {destName}, request QNH and traffic information."
+          ],
+          "note": "Italy RAIT.4001 g): VFR without a flight plan calling a FIC or AFIU says NO FLIGHT PLAN after aircraft type and flight rules; then only reduced alerting service."
+        }
+      },
+      "add": [
+        {
+          "id": "IT_FIR_ENTRY",
+          "phase": "ENROUTE",
+          "title": "Entering Italy from abroad",
+          "at": "air",
+          "after": "FIRST_FIS",
+          "call": "{fis}, {callsign}.",
+          "reply": "{callsign}, {fis}, go ahead.",
+          "v": [
+            "{callsign}, {type}, VFR from {depName} to {destName}, {position}, {alt} feet, estimating FIR boundary at {reportingPoint} at {eta}.",
+            "{callsign}, {type}, VFR, {distance} miles {direction} of {place}, {alt} feet, will cross the FIR boundary at {eta}, destination {destName}.",
+            "{callsign}, {type}, VFR flight plan {depName} to {destName}, {position}, {alt} feet, estimating {reportingPoint} at {eta}, {persons} persons on board."
+          ],
+          "atc": "{callsign}, squawk {squawk}, QNH {qnh}, report crossing the FIR boundary.",
+          "note": "Italy RAIT.6005 a): VFR and IFR flights entering the Brindisi, Milano or Roma FIR from abroad must establish two-way contact with the responsible ATS unit before crossing the FIR boundary."
+        },
+        {
+          "id": "IT_OPS_NORMAL",
+          "phase": "ENROUTE",
+          "title": "Operations Normal (with flight plan)",
+          "at": "air",
+          "after": "POS_REPORT",
+          "v": [
+            "{callsign}, {position}, operations normal.",
+            "{callsign}, {distance} miles {direction} of {place}, {alt} feet, operations normal.",
+            "{callsign}, overhead {reportingPoint}, {alt} feet, operations normal, estimating {waypoint} at {eta}."
+          ],
+          "atc": "{callsign}, roger.",
+          "note": "Italy RAIT.10001 c): with a flight plan, outside controlled airspace report every 30 minutes (from take-off or last contact): callsign, position and OPERATIONS NORMAL."
+        },
+        {
+          "id": "IT_AFPL_OPEN",
+          "phase": "CTR",
+          "title": "File Abbreviated Flight Plan (in flight)",
+          "at": "air",
+          "after": "FIRST_CTR",
+          "call": "{station}, {callsign}, {position}, {alt} feet, request file abbreviated flight plan.",
+          "reply": "{callsign}, ready to copy.",
+          "v": [
+            "{callsign}, {type}, entering at {reportingPoint} at {eta}, {alt} feet, exit at {waypoint}, {persons} persons on board.",
+            "{callsign}, {type}, entering at {reportingPoint} at {eta}, {alt} feet, destination {destName}, {persons} persons on board.",
+            "{callsign}, {type}, departure {depName}, exit at {reportingPoint} at {eta}, {alt} feet, then {waypoint}, {persons} persons on board."
+          ],
+          "atc": "{callsign}, abbreviated flight plan received, cleared to enter control zone via {reportingPoint}, {alt} feet, squawk {squawk}.",
+          "note": "Italy RAIT.4003 + Allegato A 5.2: content = ident, type, entry point/time/level (or departure aerodrome), exit point/time/level (or destination), persons on board. File at least 10 min before a TMA/CTA, as early as possible for a CTR/ATZ."
+        },
+        {
+          "id": "IT_AFPL_CLOSE",
+          "phase": "CTR",
+          "title": "Close Abbreviated Flight Plan",
+          "at": "air",
+          "after": "CLEAR_CAS",
+          "v": [
+            "{callsign}, {position}, {alt} feet, closing abbreviated flight plan.",
+            "{callsign}, leaving controlled airspace at {reportingPoint}, {alt} feet, closing abbreviated flight plan.",
+            "{callsign}, {distance} miles {direction} of {place}, {alt} feet, closing abbreviated flight plan, request frequency change to {newStation}."
+          ],
+          "atc": "{callsign}, abbreviated flight plan closed at {time}, frequency change approved.",
+          "note": "Italy RAIT.4003 i): the abbreviated flight plan is closed when the pilot reports it on leaving controlled airspace; after that there is no alerting service."
+        },
+        {
+          "id": "IT_TIBA_ATZ",
+          "phase": "AFIS",
+          "title": "RMZ-TIBA ATZ (blind calls)",
+          "at": "both",
+          "after": "FIRST_AFIS_ARR",
+          "v": [
+            "All stations, {callsign}, {type}, entering the ATZ from the {direction}, {alt} feet, for landing.",
+            "All stations, {callsign}, joining downwind runway {runway}, {landing}.",
+            "All stations, {callsign}, {type}, taxiing for departure runway {runway}, destination {destName}."
+          ],
+          "atc": "",
+          "note": "Italy RAIT Allegato D 2.3: call entering/leaving the ATZ; arrivals also on joining the circuit (landing direction and intention: full stop, touch and go, low pass) and when vacating; departures before taxi (callsign, type, take-off direction, destination), before entering the runway and leaving the ATZ. No reply expected."
+        },
+        {
+          "id": "IT_AIR_TO_AIR",
+          "phase": "ENROUTE",
+          "title": "No ATS coverage - air-to-air calls 130.005",
+          "at": "air",
+          "after": "IT_OPS_NORMAL",
+          "v": [
+            "All stations, {callsign}, {type}, {position}, {alt} feet, proceeding to {destName}.",
+            "All stations, {callsign}, {distance} miles {direction} of {place}, {alt} feet, estimating {waypoint} at {eta}.",
+            "All stations, {callsign}, {position}, leaving {alt} feet for {newAlt} feet."
+          ],
+          "atc": "",
+          "note": "Italy RAIT.6005 d): in areas without radio coverage from ATS and without TIBA, tune 130.005 (from 1 Jan 2026; before 130.000) and make periodic calls to avoid traffic conflicts."
+        }
+      ],
+      "hide": []
+    },
+    "ES": {
+      "name": "Spain",
+      "icao": ["LE", "GC"],
+      "source": "AIP Espana GEN 3.3/3.4, ENR 1.2, ENR 2.1, AD 1.1 5.6, AD 2 GCGM (AIRAC 2026); ENAIRE Guia VFR digital, part GEN (2026)",
+      "vars": {
+        "unc": "Information",
+        "fis": "Madrid Control"
+      },
+      "phaseNotes": {
+        "GENERAL": "Spain: ATC, FIS and AFIS work in Spanish and English (ES/EN). FIS is given by the area control centres, so the FIS callsign is CONTROL: Madrid Control, Barcelona Control, Sevilla Control, Canarias Control.",
+        "ARRIVAL": "Spain: call the Tower over (or before) the VFR reporting points of the visual approach chart, give position and request entry to the control zone. Inside the CTR max 1000 ft above ground or sea unless the chart says otherwise. Never cross the final approach areas without Tower permission.",
+        "CTR": "Spain: to cross a CTR or controlled ATZ call APP/TWR at least 5 minutes before the first VFR reporting point and say you want to cross. Report entering and leaving and keep listening. In TMAs VFR traffic normally uses the published VFR corridors and maximum altitudes.",
+        "DEPARTURE": "Spain: tell the Tower which VFR departure (exit point) you want; report when leaving the CTR.",
+        "AFIS": "Spain: AFIS callsign is INFORMATION (e.g. La Gomera Information). An AFIS aerodrome has a FIZ (RMZ and flight plan mandatory zone): flight plan and two-way radio required. AFIS gives no circuit instructions and no landing order - report entering the circuit, base and final. Apron movements need AFIS permission.",
+        "ENROUTE": "Spain: frequencies for general aviation air-to-air use: light aviation / aeroclubs 123.325 and 123.500, gliders and balloons 122.600 and 123.375, microlights 129.975 and 130.125. 8.33 kHz radio required for VFR in the Madrid and Barcelona FIRs."
+      },
+      "override": {
+        "FIRST_FIS": {
+          "note": "Spain (ENR 2.1, GEN 3.3): FIS is provided by Madrid ACC, Barcelona ACC, Sevilla ACC (delegated) and Canarias ACC/FIC - call them by their CONTROL callsign."
+        },
+        "FIRST_ARR": {
+          "v": [
+            "{callsign}, {type}, VFR from {depName}, over {reportingPoint}, {alt} feet, information {atis}, request to enter control zone for landing.",
+            "{callsign}, {type}, VFR from {depName}, {distance} miles {direction} of {place}, {alt} feet, estimating {reportingPoint} at {eta}, for landing.",
+            "{callsign}, {type}, VFR, over {reportingPoint}, {alt} feet, information {atis}, request to enter control zone, {intentions}."
+          ],
+          "atc": "{callsign}, enter control zone via {reportingPoint}, maximum 1000 feet, QNH {qnh}, report {waypoint}.",
+          "note": "Spain (Guia VFR GEN, arrivals): call the Tower on the reporting points of the visual approach chart, report position and request entry; Tower may hold you over the point."
+        }
+      },
+      "add": [
+        {
+          "id": "ES_CTR_IN_OUT",
+          "phase": "CTR",
+          "title": "Entering / Leaving CTR or ATZ",
+          "at": "air",
+          "after": "FIRST_CTR",
+          "v": [
+            "{callsign}, entering control zone at {reportingPoint}, {alt} feet.",
+            "{callsign}, leaving control zone at {reportingPoint}, {alt} feet.",
+            "{callsign}, over {reportingPoint}, leaving control zone, request frequency change to {newStation}."
+          ],
+          "atc": "{callsign}, roger, report leaving control zone at {reportingPoint}.",
+          "note": "Spain (Guia VFR GEN, crossing and departures): report entering and leaving the CTR/ATZ and keep listening on frequency while inside."
+        },
+        {
+          "id": "ES_AFIL",
+          "phase": "ENROUTE",
+          "title": "Flight Plan Filed in Flight (AFIL)",
+          "at": "air",
+          "after": "FPL_ACTIVATE",
+          "call": "{fis}, {callsign}, request to file a VFR flight plan.",
+          "reply": "{callsign}, {fis}, go ahead.",
+          "v": [
+            "{callsign}, {type}, departure {depName}, entry point {reportingPoint} at {eta}, {alt} feet, destination {destName}, alternate {place}, endurance {minutes} minutes, {persons} persons on board.",
+            "{callsign}, {type}, from {depName}, over {reportingPoint} at {time}, {alt} feet, to {destName}, alternate {place}, endurance {minutes} minutes, {persons} persons on board.",
+            "{callsign}, {type}, departure {depName}, estimating {reportingPoint} at {eta}, {alt} feet, destination {destName}, no alternate, endurance {minutes} minutes, {persons} persons on board."
+          ],
+          "atc": "{callsign}, flight plan received.",
+          "note": "Spain (Guia VFR GEN, flight plan content): minimum for a VFR plan filed in flight = ident, type, departure, entry point with ETA and level, destination, alternate, estimated time, endurance, persons on board. Only in exceptional cases."
+        },
+        {
+          "id": "ES_AFIS_CIRCUIT",
+          "phase": "AFIS",
+          "title": "AFIS: Circuit Reports (entry, base, final)",
+          "at": "air",
+          "after": "AFIS_JOIN",
+          "v": [
+            "{callsign}, entering the FIZ at {reportingPoint}, {alt} feet, joining {side} downwind runway {runway}.",
+            "{callsign}, base runway {runway}.",
+            "{callsign}, final runway {runway}, {landing}."
+          ],
+          "atc": "{callsign}, roger, runway {runway}, wind 270 degrees 8 knots, no reported traffic.",
+          "note": "Spain (Guia VFR GEN, AFIS arrivals): enter the FIZ via the designated points; report entering the circuit, base and final. AFIS gives no circuit instructions and no landing sequence."
+        },
+        {
+          "id": "ES_AFIS_APRON",
+          "phase": "AFIS",
+          "title": "AFIS: After Landing (apron, close plan)",
+          "at": "ground",
+          "after": "AFIS_VACATED",
+          "v": [
+            "{callsign}, runway vacated, taxiing to the apron, request to enter the apron.",
+            "{callsign}, request taxi to {parking} on the apron.",
+            "{callsign}, on stand {parking}, flight plan finished."
+          ],
+          "atc": "{callsign}, enter the apron, stand {parking}.",
+          "note": "Spain (Guia VFR GEN + AD 1.1 5.6): after landing report taxi intentions, request permission to enter the apron (apron movement needs AFIS permission) and report when the flight plan is finished. Where there is no ARO, AFIS can file and close flight plans."
+        },
+        {
+          "id": "ES_FIZ_LEAVE",
+          "phase": "AFIS",
+          "title": "AFIS: Leaving the FIZ",
+          "at": "air",
+          "after": "AFIS_DEP",
+          "v": [
+            "{callsign}, leaving the FIZ at {reportingPoint}, {alt} feet.",
+            "{callsign}, over {reportingPoint}, leaving the FIZ, request frequency change to {newStation}.",
+            "{callsign}, leaving the FIZ to the {direction} via {reportingPoint}, {alt} feet."
+          ],
+          "atc": "{callsign}, roger, frequency change approved.",
+          "note": "Spain (Guia VFR GEN, AFIS departures): leave the FIZ via the designated points, tell AFIS which point you use and report leaving the FIZ there."
+        }
+      ],
+      "hide": []
+    },
+    "SE": {
+      "name": "Sweden",
+      "icao": ["ES"],
+      "source": "LFV AIP Sweden GEN 3.3, ENR 1.1, ENR 1.2, ENR 1.4, ENR 2.1, AD 1.1 (AIRAC AIP AMDT 7/2026, 26 NOV 2026); LFV/NUAC Information till VFR-piloter (2019)",
+      "vars": {
+        "unc": "Information",
+        "fis": "Sweden Information"
+      },
+      "phaseNotes": {
+        "AFIS": "Sweden: AFIS units are called (aerodrome) INFORMATION. Most AFIS aerodromes have a TIZ (some also a TIA). TIZ and TIA are RMZ: you need a flight plan and two-way radio with the ATS unit, and you report your intended manoeuvres. First contact: position, level and intended route. A right turn after take-off or on approach is allowed only after telling the AFIS unit.",
+        "ENROUTE": "Sweden: FIS comes from the ACCs (Malmo / Stockholm) under the call sign SWEDEN INFORMATION (SWEDEN CONTROL for control in class C). Below a TMA or TIA the local ATS unit gives FIS during its opening hours. No code from ATC: squawk 7000 with Mode C.",
+        "CTR": "Sweden: controlled airspace is class C (classes A, B, D and F are not used). A VFR flight in a CTR needs a flight plan; an abbreviated flight plan by radio before entering is accepted. Report position and level at the points ATC gives and when entering and leaving the CTR.",
+        "ARRIVAL": "Sweden: no clearance, no entry - wait outside controlled airspace if needed. A missing answer does not mean the unit is closed.",
+        "CIRCUIT": "Sweden: at an aerodrome without ATS listen on the published frequency (or 123.450 if none) and transmit blind position, altitude and intentions. Same on the AFIS frequency when the AFIS unit is closed."
+      },
+      "override": {
+        "AFIS_DEP": {
+          "atc": "{callsign}, no reported traffic, wind 240 degrees 6 knots, QNH {qnh}.",
+          "note": "Sweden: AFIS gives information only; you report what you do (AD 1.1 para 8)."
+        }
+      },
+      "add": [
+        {
+          "id": "SE_TIZ",
+          "phase": "AFIS",
+          "title": "Entering / Crossing TIZ or TIA",
+          "at": "air",
+          "after": "FIRST_AFIS_ARR",
+          "call": "{station}, {callsign}.",
+          "reply": "{callsign}, {station}.",
+          "v": [
+            "{callsign}, {type}, {distance} miles {direction} of {place}, {alt} feet, VFR from {depName} to {destName}, will cross the TIZ via {route}.",
+            "{callsign}, {type}, {position}, {alt} feet, VFR, routing {route}, will enter the TIA at {newAlt} feet.",
+            "{callsign}, {type}, {distance} miles {direction} of {destName}, {alt} feet, VFR from {depName}, entering the TIZ for landing."
+          ],
+          "atc": "{callsign}, runway {runway} in use, QNH {qnh}, traffic is a PA28 in the circuit, report leaving the TIZ.",
+          "note": "Sweden ENR 1.1 para 6.2 / ENR 1.4: TIZ and TIA are RMZ. Flight plan and two-way radio required; VFR first contact gives position, level and intended route. Squawk 7000 unless told otherwise."
+        },
+        {
+          "id": "SE_TIZ_OUT",
+          "phase": "AFIS",
+          "title": "Manoeuvre / Leaving TIZ",
+          "at": "air",
+          "after": "SE_TIZ",
+          "v": [
+            "{callsign}, leaving the TIZ to the {direction}, {alt} feet.",
+            "{callsign}, climbing to {newAlt} feet, then routing {route}.",
+            "{callsign}, request right-hand turn after departure runway {runway}."
+          ],
+          "atc": "{callsign}, roger, no reported traffic.",
+          "note": "Sweden ENR 1.4: intended manoeuvres in a TIZ / TIA must be reported to ATS. AD 1.1 8.2.1: right turns only after informing the AFIS unit."
+        },
+        {
+          "id": "SE_CTR_IN",
+          "phase": "CTR",
+          "title": "Entering Control Zone (report)",
+          "at": "air",
+          "after": "FIRST_CTR",
+          "v": [
+            "{callsign}, entering control zone at {reportingPoint}, {alt} feet.",
+            "{callsign}, {reportingPoint}, {alt} feet, entering control zone.",
+            "{callsign}, entering control zone, {distance} miles {direction} of {place}, {alt} feet."
+          ],
+          "atc": "{callsign}, roger, report {reportingPoint}.",
+          "note": "Sweden ENR 1.2 para 4.1 d: report position and level when entering and leaving the CTR and at the points ATC gives."
+        },
+        {
+          "id": "SE_BLIND",
+          "phase": "AFIS",
+          "title": "No ATS / AFIS Closed (blind calls)",
+          "at": "air",
+          "after": "AFIS_VACATED",
+          "v": [
+            "{callsign}, transmitting blind, {distance} miles {direction} of {destName}, {alt} feet, for landing runway {runway}.",
+            "{callsign}, transmitting blind, downwind runway {runway}, {destName}.",
+            "{callsign}, transmitting blind, departing runway {runway} to the {direction}, {destName}."
+          ],
+          "atc": "",
+          "note": "Sweden ENR 1.1 para 1.4 / AD 1.1 8.2.2: AFIS closed - blind calls on its frequency. No ATS - published frequency, otherwise 123.450. Give position, altitude and intentions."
+        }
+      ],
+      "hide": []
+    },
+    "NO": {
+      "name": "Norway",
+      "icao": ["EN"],
+      "source": "Avinor eAIP Norway GEN 3.3, GEN 3.4, ENR 1.4, ENR 2.1, ENR 2.2, AD 1.1 (AIRAC 26 NOV 2026)",
+      "vars": {
+        "unc": "Information",
+        "fis": "Polaris Control"
+      },
+      "phaseNotes": {
+        "GENERAL": "Norway: radio with ATS is in English. Norwegian only in emergencies or when specially required.",
+        "AFIS": "Norway: AFIS units are called (aerodrome) INFORMATION. Their TIZ is an RMZ: call early enough to get traffic information before you enter, with position, level and intentions. Always read back runway availability, QNH, transition level, squawk and relayed ATC clearances. NO REPORTED TRAFFIC RUNWAY xx = runway free; RUNWAY OCCUPIED = do not use it. Tell the unit if you will not use the runway in use, or before a right turn.",
+        "ENROUTE": "Norway: FIS in Polaris FIR comes from the ACCs (Bodo, Oslo, Stavanger) as POLARIS CONTROL; below a TMA the TWR/APP gives it during opening hours. TIA, TIZ and a CTR outside tower hours are RMZ. A few RMZs (Geiteryggen, Kjeller, Oslo) have a TRAFFIC frequency: blind call before entering.",
+        "CIRCUIT": "Norway: outside the opening hours of a TIZ unit, transmit blind position reports on its frequency. At an unmanned Avinor aerodrome transmit blind and overfly before landing."
+      },
+      "override": {
+        "AFIS_DEP": {
+          "atc": "{callsign}, no reported traffic runway {runway}, wind 240 degrees 6 knots.",
+          "note": "Norway GEN 3.3 4.1.5: NO REPORTED TRAFFIC RUNWAY (number) = no aircraft, vehicles or people on it. Read it back."
+        },
+        "AFIS_FINAL": {
+          "atc": "{callsign}, no reported traffic runway {runway}, wind 240 degrees 6 knots.",
+          "note": "Norway GEN 3.3 4.1.5: if told RUNWAY OCCUPIED, do not land unless the unit and other traffic were told and there is no risk."
+        }
+      },
+      "add": [
+        {
+          "id": "NO_TIZ",
+          "phase": "AFIS",
+          "title": "Entering / Crossing TIZ",
+          "at": "air",
+          "after": "FIRST_AFIS_ARR",
+          "call": "{station}, {callsign}.",
+          "reply": "{callsign}, {station}.",
+          "v": [
+            "{callsign}, {type}, {distance} miles {direction} of {place}, {alt} feet, VFR, will cross the TIZ via {route}.",
+            "{callsign}, {type}, {position}, {alt} feet, VFR from {depName} to {destName}, entering the TIZ, {intentions}.",
+            "{callsign}, {type}, {distance} miles {direction} of {destName}, {alt} feet, entering the TIZ for landing."
+          ],
+          "atc": "{callsign}, runway {runway} in use, QNH {qnh}, transition level 70, no reported traffic.",
+          "note": "Norway GEN 3.3 4.1.3: TIZ is an RMZ. Call before entering; initial contact gives position, level or altitude and intentions."
+        },
+        {
+          "id": "NO_READBACK",
+          "phase": "AFIS",
+          "title": "AFIS Read-back (runway, QNH, squawk)",
+          "at": "both",
+          "after": "NO_TIZ",
+          "v": [
+            "No reported traffic runway {runway}, {callsign}.",
+            "Runway occupied, {callsign}.",
+            "Runway {runway}, QNH {qnh}, squawk {squawk}, {callsign}."
+          ],
+          "atc": "{callsign}, correct.",
+          "note": "Norway GEN 3.3 4.1.5 (BSL F 1-1 23c): read back runway availability, QNH and transition level, SSR code and relayed ATC clearances."
+        },
+        {
+          "id": "NO_TRAFFIC_RMZ",
+          "phase": "ENROUTE",
+          "title": "RMZ with TRAFFIC frequency (blind)",
+          "at": "air",
+          "after": "FIRST_FIS",
+          "v": [
+            "{station}, {callsign}, {type}, {position}, {alt} feet, entering the RMZ, {intentions}.",
+            "{station}, {callsign}, {type}, {distance} miles {direction} of {place}, {alt} feet, crossing the RMZ via {route}.",
+            "{station}, {callsign}, {type}, {position}, {alt} feet, entering the RMZ for landing at {destName}."
+          ],
+          "atc": "",
+          "note": "Norway ENR 2.2 para 8: Geiteryggen Traffic, Kjeller Traffic, Oslo Traffic - give callsign, type, position and intentions before entering. Kjeller / Oslo are also TMZ."
+        },
+        {
+          "id": "NO_BLIND",
+          "phase": "AFIS",
+          "title": "Unit Closed / Unmanned (blind calls)",
+          "at": "air",
+          "after": "AFIS_VACATED",
+          "v": [
+            "{callsign}, transmitting blind, {distance} miles {direction} of {destName}, {alt} feet, for landing runway {runway}.",
+            "{callsign}, transmitting blind, overhead {destName}, {alt} feet, joining downwind runway {runway}.",
+            "{callsign}, transmitting blind, departing runway {runway} to the {direction}, {destName}."
+          ],
+          "atc": "",
+          "note": "Norway GEN 3.3 4.1.3.4: blind position reports on the unit frequency outside opening hours. AD 1.1 1.2.7: at unmanned Avinor aerodromes transmit blind and overfly first."
+        }
+      ],
+      "hide": []
+    },
+    "DK": {
+      "name": "Denmark",
+      "icao": ["EK"],
+      "source": "Naviair AIP Denmark GEN 3.3, GEN 3.4, ENR 1.1 (FIZ), ENR 1.4 (RMZ), ENR 2.1, AD 2 EKOD (2025); Naviair VFR-Pilot Info: Flying to and from controlled aerodromes (2018)",
+      "vars": {
+        "unc": "Information",
+        "fis": "Copenhagen Information"
+      },
+      "phaseNotes": {
+        "AFIS": "Denmark: AFIS units are called (aerodrome) INFORMATION, e.g. Odense Information. Around them is a FIZ, which is also an RMZ. Make contact before entering: first only station and callsign, after the reply type, position, level and intentions. Report changes of level or track at once. For take-off: contact the AFIS unit before taxiing.",
+        "ENROUTE": "Denmark: FIS is COPENHAGEN INFORMATION (English / Danish, H24). Class E and G above FL 95 are RMZ.",
+        "GROUND": "Denmark: listen to the ATIS first. First call only 'Tower, callsign'; after the reply confirm the ATIS and ask for taxi or the en-route clearance. The en-route clearance lets you fly in the CTR - it is not a taxi or take-off clearance.",
+        "CTR": "Denmark: all CTRs are class D, max 1500 ft unless ATC gives another altitude (above is TMA, separate clearance). A flight plan is mandatory to or from a controlled aerodrome - full ICAO or abbreviated. Report entering the CTR (even if not asked) and leaving the CTR.",
+        "ARRIVAL": "Denmark: without a full ICAO flight plan, give the abbreviated flight plan by radio before entering the TMA or CTR. Confirm the ATIS and give your entry point."
+      },
+      "override": {
+        "FIRST_AFIS_ARR": {
+          "title": "First Call - Entering FIZ (AFIS)",
+          "v": [
+            "{callsign}, {type}, {distance} miles {direction} of {place}, {alt} feet, for landing at {destName}.",
+            "{callsign}, {type}, overhead {position}, {alt} feet, VFR from {depName}, entering the FIZ for landing.",
+            "{callsign}, {type}, {distance} miles {direction} of {destName}, {alt} feet, for {landing}."
+          ],
+          "atc": "{callsign}, runway {runway} in use, wind 240 degrees 6 knots, QNH {qnh}, no reported traffic.",
+          "note": "Denmark ENR 1.1 para 3.2 b: before entering a FIZ the initial call gives AFIS unit, callsign, type, position, level and intentions. Naviair VFR leaflet (2018): call only station and callsign first, the details after the reply."
+        }
+      },
+      "add": [
+        {
+          "id": "DK_FIZ_CROSS",
+          "phase": "AFIS",
+          "title": "Crossing a FIZ",
+          "at": "air",
+          "after": "FIRST_AFIS_ARR",
+          "v": [
+            "{station}, {callsign}, {type}, {distance} miles {direction} of {place}, {alt} feet, VFR, crossing the FIZ via {route}.",
+            "{station}, {callsign}, {type}, {position}, {alt} feet, crossing the FIZ from {direction} to {dirTo}.",
+            "{station}, {callsign}, {type}, {position}, {alt} feet, will operate locally in the FIZ, {intentions}."
+          ],
+          "atc": "{callsign}, roger, no reported traffic, report leaving the FIZ.",
+          "note": "Denmark ENR 1.1 para 3.2: crossing or local flying needs two-way contact before entering. Report changes of level and track immediately."
+        },
+        {
+          "id": "DK_FIZ_CHANGE",
+          "phase": "AFIS",
+          "title": "Change of Level / Track in FIZ",
+          "at": "air",
+          "after": "DK_FIZ_CROSS",
+          "v": [
+            "{callsign}, climbing to {newAlt} feet.",
+            "{callsign}, turning towards {place}, {alt} feet.",
+            "{callsign}, leaving the FIZ to the {direction}, {alt} feet."
+          ],
+          "atc": "{callsign}, roger.",
+          "note": "Denmark ENR 1.1 para 3.2 b: changes to level and track shall be reported immediately to the AFIS unit."
+        },
+        {
+          "id": "DK_ABBR_FPL",
+          "phase": "ARRIVAL",
+          "title": "Abbreviated Flight Plan by Radio",
+          "at": "air",
+          "after": "FIRST_ARR",
+          "v": [
+            "{callsign}, {type}, VFR from {depName} to {destName}, entry point {reportingPoint}, {alt} feet, estimating {destName} at {eta}, {persons} persons on board.",
+            "{callsign}, {type}, VFR, local flight from {depName}, exit point {reportingPoint}, {persons} persons on board.",
+            "{callsign}, {type}, VFR to {destName}, entry {reportingPoint}, request {newAlt} feet, {persons} persons on board."
+          ],
+          "atc": "{callsign}, enter control zone via {reportingPoint}, 1500 feet or below, QNH {qnh}, report {reportingPoint}.",
+          "note": "Naviair VFR info (2018): abbreviated flight plan = callsign, type, flight rules, entry / exit point, altitude, ETA for arrivals, persons on board."
+        },
+        {
+          "id": "DK_CTR_IN",
+          "phase": "ARRIVAL",
+          "title": "Entering Control Zone (report)",
+          "at": "air",
+          "after": "DK_ABBR_FPL",
+          "v": [
+            "{callsign}, entering control zone at {reportingPoint}, {alt} feet.",
+            "{callsign}, {reportingPoint}, entering control zone, {alt} feet.",
+            "{callsign}, entering control zone, {distance} miles {direction} of {destName}, {alt} feet."
+          ],
+          "atc": "{callsign}, roger, number two, follow the Cessna on base.",
+          "note": "Naviair VFR info (2018): reporting entering the CTR is mandatory, whether instructed or not. After the boundary report leaving CTR."
+        }
+      ],
+      "hide": []
+    },
+    "FI": {
+      "name": "Finland",
+      "icao": ["EF"],
+      "source": "Fintraffic ANS eAIP Finland GEN 3.3 para 3.1, GEN 3.4, ENR 1.4, ENR 1.10, ENR 2.1 (AIRAC 006-2026, 26 NOV 2026)",
+      "vars": {
+        "unc": "Information",
+        "fis": "Helsinki Control"
+      },
+      "phaseNotes": {
+        "GENERAL": "Finland: radio in Finnish and / or English. Listen to the ATIS before entering a FIZ, TMA or CTR and give the letter at the start of the first call.",
+        "AFIS": "Finland: AFIS units are called (aerodrome) INFORMATION, e.g. Kajaani Information. The FIZ around them is class G and an RMZ, and a flight plan is required for a flight into a FIZ during AFIS hours. Arriving: report position, altitude and ETA at the latest at the FIZ border. Departing: report taxi, runway, planned route (right turn), ready, and leaving the FIZ. NO REPORTED TRAFFIC RUNWAY xx = runway free.",
+        "ENROUTE": "Finland: the FIR unit is Helsinki ACC, call sign HELSINKI CONTROL (AIP ENR 2.1 para 2.1.1, below FL 95 Finnish or English, H24). There is no separate 'Information' FIS call sign - INFORMATION is only used by the AFIS units. In class G VFR needs no radio outside an RMZ, and FIS is given on request (ENR 1.4). Squawk as instructed by ATS.",
+        "LANDING": "Finland: flight plan from or to an aerodrome without ATS in operation: activate it just before departure and close it right after landing by telephone to ACC VFR Control."
+      },
+      "override": {
+        "AFIS_DEP": {
+          "atc": "{callsign}, no reported traffic runway {runway}, wind 240 degrees 6 knots.",
+          "note": "Finland GEN 3.3 3.1.4.1: NO REPORTED TRAFFIC RWY xx = runway free for take-off. Also report leaving the FIZ."
+        },
+        "AFIS_FINAL": {
+          "atc": "{callsign}, no reported traffic runway {runway}, wind 240 degrees 6 knots.",
+          "note": "Finland GEN 3.3 3.1.4.2: report entering the circuit, base or final; NO REPORTED TRAFFIC RWY xx = runway free for landing."
+        }
+      },
+      "add": [
+        {
+          "id": "FI_FIZ_ARR",
+          "phase": "AFIS",
+          "title": "Arrival Report (FIZ border)",
+          "at": "air",
+          "after": "FIRST_AFIS_ARR",
+          "v": [
+            "{callsign}, {distance} miles {direction} of {destName}, {alt} feet, entering the FIZ, estimating {destName} at {eta}.",
+            "{callsign}, {reportingPoint}, {alt} feet, estimating {destName} at {eta}, runway {runway}, joining {side} downwind.",
+            "{callsign}, entering the FIZ at {reportingPoint}, {alt} feet, request right-hand circuit runway {runway}."
+          ],
+          "atc": "{callsign}, runway {runway} in use, QNH {qnh}, no reported traffic.",
+          "note": "Finland GEN 3.3 3.1.4.2: position, altitude and ETA at the latest at the FIZ border or the reporting point; then runway, right-hand circuit, circuit entry, base or final."
+        },
+        {
+          "id": "FI_FIZ_CROSS",
+          "phase": "AFIS",
+          "title": "Crossing a FIZ",
+          "at": "air",
+          "after": "FI_FIZ_ARR",
+          "call": "{station}, {callsign}.",
+          "reply": "{callsign}, {station}.",
+          "v": [
+            "{callsign}, {type}, {position}, {alt} feet, VFR, will cross the FIZ via {route}, estimating {waypoint} at {eta}.",
+            "{callsign}, {type}, {distance} miles {direction} of {place}, {alt} feet, crossing the FIZ overhead the aerodrome, estimating overhead at {eta}.",
+            "{callsign}, {type}, {position}, {alt} feet, entering the FIZ at {time}, {intentions}."
+          ],
+          "atc": "{callsign}, roger, no reported traffic, report leaving the FIZ.",
+          "note": "Finland GEN 3.3 3.1.4.3: position, altitude, route and intentions, estimate for entering / overhead, actual times, and time of leaving the FIZ."
+        },
+        {
+          "id": "FI_FIZ_OUT",
+          "phase": "AFIS",
+          "title": "Leaving the FIZ",
+          "at": "air",
+          "after": "FI_FIZ_CROSS",
+          "v": [
+            "{callsign}, leaving the FIZ to the {direction}, {alt} feet.",
+            "{callsign}, leaving the FIZ at {reportingPoint}, {alt} feet.",
+            "{callsign}, leaving the FIZ at {time}, changing to {newStation}."
+          ],
+          "atc": "{callsign}, roger, frequency change approved.",
+          "note": "Finland GEN 3.3 3.1.4.1 / 3.1.4.3: departing and crossing aircraft report leaving the FIZ."
+        }
+      ],
+      "hide": []
+    },
+    "BE": {
+      "name": "Belgium / Luxembourg",
+      "icao": ["EB", "EL"],
+      "source": "AIP Belgium and Luxembourg (skeyes) ENR 1.2, AIRAC 26 NOV 2026; eAIC 2023/005 (FMC); Luxembourg DAC Instruction 2023-01",
+      "vars": {
+        "unc": "Radio",
+        "fis": "Brussels Information"
+      },
+      "phaseNotes": {
+        "GENERAL": "Belgium / Luxembourg: one joint AIP; rules apply in both countries unless stated otherwise. Luxembourg: VFR at night only in controlled airspace and with a full flight plan.",
+        "ENROUTE": "Belgium / Luxembourg: FIS = Brussels Information (Brussels FIC, 126.900). Air-to-air chat between pilots only on 123.065 or 123.135.",
+        "CTR": "Luxembourg: to cross controlled airspace you may file an abbreviated flight plan by radio: callsign, type, entry point, exit point, level. Domestic VFR plans name the reporting point for leaving the CTR."
+      },
+      "override": {},
+      "add": [
+        {
+          "id": "BE_LU_AFPL",
+          "phase": "CTR",
+          "title": "Luxembourg: Abbreviated Flight Plan by Radio",
+          "at": "air",
+          "after": "FIRST_CTR",
+          "call": "{station}, {callsign}.",
+          "reply": "{callsign}, {station}.",
+          "v": [
+            "{callsign}, {type}, request crossing, entry {reportingPoint}, exit {waypoint}, {alt} feet.",
+            "{callsign}, {type}, {distance} miles {direction} of {place}, request crossing controlled airspace, entry {reportingPoint}, exit {waypoint}, {alt} feet.",
+            "{callsign}, {type}, VFR from {depName} to {destName}, request crossing, entry {reportingPoint}, exit {waypoint}, {alt} feet."
+          ],
+          "atc": "{callsign}, cleared to cross via {reportingPoint} and {waypoint}, {newAlt} feet, squawk {squawk}.",
+          "note": "Luxembourg (DAC Instruction 2023-01, Art. 3(3)): an abbreviated flight plan for crossing controlled airspace may be given by radio in flight: callsign, aircraft type, entry point, exit point, level."
+        }
+      ],
+      "hide": []
+    },
+    "PL": {
+      "name": "Poland",
+      "icao": ["EP"],
+      "source": "PANSA AIP Poland (AIRAC 12-26, 26 NOV 2026): GEN 3.4, ENR 1.1, ENR 1.6, ENR 2.2.1; AIP VFR (AIRAC VFR 12-26): VFR ENR 1.2, ENR 1.5, ENR 2.1, GEN 4.1; ULC advisory circular 001/2010 Standard aerodrome traffic circuit",
+      "vars": {
+        "unc": "Radio",
+        "fis": "Warszawa Information"
+      },
+      "phaseNotes": {
+        "GENERAL": "Poland: radio is in Polish or English. English is available on request at all stations serving controlled airspace and at designated aerodromes. Many aero club RADIO stations speak English only after arrangement 24 hours in advance (AIP VFR ENR 2.1).",
+        "ENROUTE": "Poland: FIS has four sectors - WARSZAWA, KRAKOW, POZNAN and GDANSK INFORMATION (Polish or English, radar FIS for identified aircraft). No code from ATS: squawk 7000. In the ADIZ (AIP ENR 5.2.3) a VFR flight needs a flight plan and two-way radio with ATS; in class G tell FIS before take-off that you will enter the ADIZ.",
+        "CTR": "Poland: below FL095 controlled airspace is CTR / TMA (class C or D); military aerodromes have MCTR / MTMA instead of a MATZ. A Mode A+C transponder is required in the main CTRs and TMAs (AIP ENR 1.6).",
+        "AFIS": "Poland: aero club aerodromes in an ATZ use (name) RADIO; AFIS units are (name) INFORMATION (e.g. Babice, Bydgoszcz, Mielec). Some ATZs need radio contact at the boundary (e.g. Babice). Aerodromes without a published frequency: use the local FIS frequency (unless FIS gives another) and call (name) TRAFFIC.",
+        "CIRCUIT": "Poland (ULC circular 001/2010): without AFIS, first overfly the field 500 ft above circuit height across the runway to check wind and runway, descend to circuit height and join. Report downwind, base and final even if nobody answers."
+      },
+      "override": {
+        "FPL_ACTIVATE": {
+          "note": "Poland (AIP VFR ENR 1.5 3.2): from an aerodrome without ATS the flight plan must be opened with the FIS sector (radio or phone) or via ARO - otherwise no alerting service."
+        }
+      },
+      "add": [
+        {
+          "id": "PL_RMZ",
+          "phase": "ENROUTE",
+          "title": "Entering an RMZ",
+          "at": "air",
+          "after": "FIRST_FIS",
+          "call": "{station}, {callsign}.",
+          "reply": "{callsign}, {station}.",
+          "v": [
+            "{callsign}, {type}, {position}, {alt} feet, VFR to {destName}, will enter the RMZ.",
+            "{callsign}, {type}, {distance} miles {direction} of {place}, {alt} feet, VFR from {depName} to {destName}, will cross the RMZ via {route}.",
+            "{callsign}, {type}, {position}, {alt} feet, local flight, will enter the RMZ for landing at {destName}."
+          ],
+          "atc": "{callsign}, roger, squawk {squawk}, report leaving the RMZ.",
+          "note": "Poland (AIP ENR 2.2.1 para 2): before entering an RMZ call the FIS / AFIS with callsign, type, position (town or landmark), level and purpose of the flight, then keep listening. Warszawa RMZ above 1000 ft AMSL only after two-way contact with FIS."
+        },
+        {
+          "id": "PL_TRAFFIC",
+          "phase": "AFIS",
+          "title": "Aerodrome without Frequency (blind calls)",
+          "at": "air",
+          "after": "FIRST_AFIS_ARR",
+          "v": [
+            "{destName} Traffic, {callsign}, downwind runway {runway}.",
+            "{destName} Traffic, {callsign}, base runway {runway}.",
+            "{destName} Traffic, {callsign}, final runway {runway}."
+          ],
+          "atc": "",
+          "note": "Poland (ULC circular 001/2010, 3.6, 3.7, 5.4): no traffic frequency published - use the local FIS frequency unless FIS gives another, call (aerodrome) TRAFFIC ('ruch') and send position reports blind without waiting for an answer."
+        }
+      ],
+      "hide": []
+    },
+    "CZ": {
+      "name": "Czech Republic",
+      "icao": ["LK"],
+      "source": "ANS CR VFR Manual Czech Republic: VFR-ENR-2 Visual flight rules (19 MAR 26), VFR-ENR-4 Transponder (26 JAN 23), VFR-ENR-6 Phraseology (15 JUN 23); AIP CR ENR 1.2 and ENR 2.1 (eAIP, Nov 2026)",
+      "vars": {
+        "unc": "Radio",
+        "fis": "Praha Information"
+      },
+      "phaseNotes": {
+        "GENERAL": "Czech Republic: at AFIS (INFORMATION) and RADIO aerodromes English is available only where the VFR Manual / AIP AD publishes it, and only in the published hours. Otherwise the frequency is Czech only, and a pilot calling in English is treated as a non-radio aircraft (must coordinate with the aerodrome in advance).",
+        "AFIS": "Czech Republic: AFIS aerodrome = (name) INFORMATION; non-AFIS aerodrome with information to known traffic = (name) RADIO. Never call them TOWER. Radio contact is mandatory when you start taxiing and before you enter the ATZ (3 NM radius, up to 4000 ft unless published otherwise). Report type, position, altitude and intentions whether or not anyone answers.",
+        "CIRCUIT": "Czech Republic: at uncontrolled aerodromes report the point where you join the circuit, downwind, base, final, go-around and any runway crossing or backtrack. Leave out downwind and base if AFIS / RADIO asks you to, or when you fly a straight-in approach.",
+        "CTR": "Czech Republic: CTR and TMA are class D (TMA Praha class C). Ask for the clearance at least 3 minutes before entering a CTR or TMA: type, departure and destination (or 'without flight plan'), position and level, entry point (and exit point), and the ATIS letter with the QNH. FIC Praha normally does not hand you over - change to the Tower / Approach frequency yourself in time.",
+        "ENROUTE": "Czech Republic: FIS call sign is PRAHA INFORMATION. Squawk 2000 when you receive or intend to receive an ATS (also from FIC); select 7000 only when you decide not to use any ATS in class E or G. Set the registration (or FPL callsign) as Mode S identification. Coming from abroad: contact the ATS unit before entering FIR Praha.",
+        "LANDING": "Czech Republic: with a flight plan, report the arrival at an uncontrolled aerodrome to FIC Praha or ATC. In class E/G (or in C/D at or below 1000 ft AGL) you may instead say CLOSING MY FLIGHT PLAN in flight - then there is no more alerting service."
+      },
+      "override": {
+        "FIRST_DEP": {
+          "title": "First Call - ATC Clearance Request (VFR departure)",
+          "v": [
+            "{callsign}, {type}, at {parking}, without flight plan to {destName}, exit point {reportingPoint}, information {atis}, QNH {qnh}, request ATC clearance.",
+            "{callsign}, {type}, at {parking}, without flight plan to {destName}, exit point {reportingPoint}, up to {newAlt} feet, information {atis}, QNH {qnh}, request ATC clearance.",
+            "{callsign}, at {parking}, flight plan filed, exit point {reportingPoint}, information {atis}, QNH {qnh}, request ATC clearance."
+          ],
+          "atc": "{callsign}, taxi to holding point runway {runway}, after departure leave the CTR via {reportingPoint}, squawk {squawk}.",
+          "note": "Czech Republic (VFR-ENR-2 2.3.4, ENR-6 6.2.3 a): ident, type, stand, destination, exit point, ATIS letter with QNH. Type and destination are left out if a flight plan was filed. Call before you start to taxi."
+        },
+        "FIRST_CTR": {
+          "title": "First Call - CTR Transit (clearance request)",
+          "v": [
+            "{callsign}, {type}, from {depName} to {destName} without flight plan, position {position}, {alt} feet, entry point {reportingPoint}, estimated time {eta}, exit point {waypoint}, information {atis}, QNH {qnh}, request transit through the CTR.",
+            "{callsign}, {type}, from {depName} to {destName} without flight plan, {distance} miles {direction} of {place}, {alt} feet, entry point {reportingPoint}, estimated time {eta}, exit point {waypoint}, information {atis}, QNH {qnh}, request transit through the CTR.",
+            "{callsign}, flight plan filed, position {position}, {alt} feet, entry point {reportingPoint}, estimated time {eta}, information {atis}, QNH {qnh}, request transit through the CTR."
+          ],
+          "atc": "{callsign}, cleared to cross the CTR via {reportingPoint}, not above {newAlt} feet, squawk {squawk}, report {reportingPoint}.",
+          "note": "Czech Republic (AIP ENR 1.2.1.10, VFR-ENR-6 6.2.3 c): request at least 3 minutes before entering the CTR / TMA. Remain outside until cleared."
+        },
+        "FIRST_ARR": {
+          "v": [
+            "{callsign}, {type}, from {depName} without flight plan to {destName}, position {position}, {alt} feet, entry point {reportingPoint}, estimated time {eta}, information {atis}, QNH {qnh}, request clearance into CTR.",
+            "{callsign}, {type}, from {depName} without flight plan to {destName}, {distance} miles {direction} of {place}, {alt} feet, entry point {reportingPoint}, estimated time {eta}, information {atis}, QNH {qnh}, request clearance into CTR.",
+            "{callsign}, flight plan filed, position {position}, {alt} feet, entry point {reportingPoint}, estimated time {eta}, information {atis}, QNH {qnh}, request clearance into CTR."
+          ],
+          "note": "Czech Republic (AIP ENR 1.2.1.10, VFR-ENR-6 6.2.3 b): call at least 3 minutes before the CTR / TMA boundary; give entry point with estimate and the ATIS letter with QNH."
+        },
+        "FIRST_AFIS_DEP": {
+          "title": "First Call - Taxiing (AFIS / Radio)",
+          "call": "",
+          "reply": "",
+          "v": [
+            "{depName} {unc}, {callsign}, {type} at {parking}, VFR flight to {destName}, taxiing to holding point runway {runway}.",
+            "{depName} {unc}, {callsign}, {type} at {parking}, training flight, {side} circuits runway {runway}, taxiing to holding point runway {runway}.",
+            "{depName} {unc}, {callsign}, {type} at {parking}, VFR flight to the {direction}, taxiing to holding point runway {runway}."
+          ],
+          "atc": "{callsign}, runway {runway} in use, wind 240 degrees 8 knots, QNH {qnh}.",
+          "note": "Czech Republic (VFR-ENR-6 6.2.2, ENR-2 2.4.1.3 e): one call when you start taxiing - type, position and intended activity - also if nobody answers."
+        },
+        "FIRST_AFIS_ARR": {
+          "title": "First Call - Entering the ATZ (AFIS / Radio)",
+          "call": "",
+          "reply": "",
+          "v": [
+            "{destName} {unc}, {callsign}, {type}, from {depName}, passing {position}, {alt} feet, entering the ATZ, will join {side} downwind runway {runway}, {landing}.",
+            "{destName} {unc}, {callsign}, {type}, from {depName}, {distance} miles {direction}, {alt} feet, entering the ATZ, will join {side} downwind runway {runway}, full stop landing.",
+            "{destName} {unc}, {callsign}, {type}, from {depName}, {distance} miles {direction}, {alt} feet, entering the ATZ, straight-in approach runway {runway}."
+          ],
+          "atc": "{callsign}, runway {runway} in use, {side} circuit, wind 260 degrees 10 knots, QNH {qnh}.",
+          "note": "Czech Republic (VFR-ENR-2 2.4.1.3 e 2, ENR-6 6.2.2 f): before entering the ATZ report departure aerodrome, position, altitude and where you will join the circuit - even if nobody answers."
+        },
+        "AFIS_DEP": {
+          "title": "Ready / Taking Off (AFIS / Radio)",
+          "v": [
+            "{callsign}, at holding point, ready for departure runway {runway}, after departure {side} turn to {place}, {newAlt} feet, QNH {qnh}.",
+            "{callsign}, lining up runway {runway}.",
+            "{callsign}, taking off runway {runway}."
+          ],
+          "atc": "{callsign}, roger, no reported traffic, wind 240 degrees 8 knots.",
+          "note": "Czech Republic (VFR-ENR-6 6.2.2 c, d): report entering the runway, the take-off and your turn or direction after departure. AFIS and RADIO give information only."
+        }
+      },
+      "add": [
+        {
+          "id": "CZ_ATZ_TRANSIT",
+          "phase": "AFIS",
+          "title": "Crossing an ATZ",
+          "at": "air",
+          "after": "FIRST_AFIS_ARR",
+          "v": [
+            "{station}, {callsign}, {type}, {position}, {alt} feet, will enter the ATZ at {reportingPoint} and leave to the {direction}.",
+            "{station}, {callsign}, {type}, {distance} miles {direction} of the aerodrome, {alt} feet, crossing the ATZ via {route}.",
+            "{station}, {callsign}, {type}, {position}, {alt} feet, crossing the ATZ from {direction} to {dirTo}, will report leaving."
+          ],
+          "atc": "{callsign}, roger, runway {runway} in use, traffic in the circuit.",
+          "note": "Czech Republic (VFR-ENR-2 2.4.1.3 e 3): transit reports - position and altitude of entry and exit, or distance and direction from the aerodrome, track and altitude in the ATZ."
+        },
+        {
+          "id": "CZ_ATZ_LEAVE",
+          "phase": "AFIS",
+          "title": "Leaving the Circuit / ATZ",
+          "at": "air",
+          "after": "AFIS_DEP",
+          "v": [
+            "{depName} {unc}, {callsign}, leaving traffic circuit to the {direction}, {alt} feet.",
+            "{depName} {unc}, {callsign}, leaving the ATZ, {position}, {alt} feet.",
+            "{depName} {unc}, {callsign}, leaving the ATZ to the {direction}, {alt} feet, changing to {newStation}."
+          ],
+          "atc": "{callsign}, roger.",
+          "note": "Czech Republic (VFR-ENR-2 2.4.1.3 e 1, ENR-6 6.2.2 e): departing aircraft report the point where they leave the circuit and the ATZ."
+        },
+        {
+          "id": "CZ_DEP_REPORT",
+          "phase": "ENROUTE",
+          "title": "Report of Departure (no ATS at departure)",
+          "at": "air",
+          "after": "FPL_ACTIVATE",
+          "call": "{fis}, {callsign}.",
+          "reply": "{callsign}, {fis}.",
+          "v": [
+            "{callsign}, departure from {depName} to {destName} at {time}.",
+            "{callsign}, departure from {depName} to {destName} at {time}, {position}, {alt} feet.",
+            "{callsign}, departure from {depName} to {destName} at {time}, request flight information service."
+          ],
+          "atc": "{callsign}, departure time {time} received, squawk 2000.",
+          "note": "Czech Republic (VFR-ENR-2 2.3.2): with a flight plan from an aerodrome without TWR / AFIS, pass the report of departure to FIC Praha as soon as possible - otherwise no alerting service."
+        },
+        {
+          "id": "CZ_FPL_CLOSE_AIR",
+          "phase": "ENROUTE",
+          "title": "Closing Flight Plan in Flight",
+          "at": "air",
+          "after": "CZ_DEP_REPORT",
+          "v": [
+            "{callsign}, closing my flight plan.",
+            "{callsign}, {position}, {alt} feet, closing my flight plan.",
+            "{callsign}, closing my flight plan, landing at {destName}."
+          ],
+          "atc": "{callsign}, flight plan closed at {time}.",
+          "note": "Czech Republic (AIP ENR 1.2.2.1, VFR-ENR-2 2.3.6): allowed in class E/G, or in C/D at or below 1000 ft AGL. Not allowed when the flight leaves FIR Praha. After closing: no alerting service."
+        },
+        {
+          "id": "CZ_ARR_REPORT",
+          "phase": "CIRCUIT",
+          "title": "Arrival Report in the Circuit",
+          "at": "air",
+          "after": "FINAL",
+          "call": "{fis}, {callsign}.",
+          "reply": "{callsign}, {fis}.",
+          "v": [
+            "{callsign}, from {depName} landing at {destName} will be at {time}.",
+            "{callsign}, from {depName} to {place}, landing at {destName} will be at {time}.",
+            "{callsign}, in the circuit, from {depName} landing at {destName} will be at {time}."
+          ],
+          "atc": "{callsign}, landing time {time} received, flight plan closed.",
+          "note": "Czech Republic (VFR-ENR-2 2.3.6.2): only when arrival reporting on the ground is impossible - send it in the circuit when a safe landing is assured. The second form is for landing at an alternate."
+        }
+      ],
+      "hide": []
+    },
+    "GR": {
+      "name": "Greece",
+      "icao": ["LG"],
+      "source": "AIP Greece ENR 1.1 (AIRAC AMDT 05/22, copy via AOPA Hellas); AOPA Hellas 'General Aviation Flying in Greece' v3.1.3 (July 2025)",
+      "vars": {
+        "fis": "Athens Information"
+      },
+      "phaseNotes": {
+        "GENERAL": "Greece: a flight plan is required for ALL flights in the Athinai FIR, including VFR and local flights. ATIS is broadcast in English only. VFR flights get no radar service; position reports are the official reports.",
+        "ENROUTE": "Greece: Athens Information gives non-radar FIS to VFR flights all over the country (North sector 130.925, South sector 119.750 / 130.700; Athens TMA FIS 124.025). Low down the contact may be lost - continue as filed and call again; keep contact about every 30 minutes. VFR squawk 7000 unless a code is assigned.",
+        "CTR": "Greece: TMAs and MTMAs start at 1000 ft AGL and need two-way contact; many have published VFR routes and altitudes. Want to leave the VFR route? Ask FIS early with entry point and time, route, altitude and exit point and time.",
+        "AFIS": "Greece: AFIS gives information only, no clearances (clearances from the FIC/ACC are relayed). Keep two-way contact and report position, level, all significant manoeuvres and intentions; do not change a reported level or route until AFIS has acknowledged it (circuit excepted)."
+      },
+      "override": {},
+      "add": [
+        {
+          "id": "GR_AFIS_REPORT",
+          "phase": "AFIS",
+          "title": "AFIS: Report Manoeuvres / Intentions",
+          "at": "air",
+          "after": "FIRST_AFIS_ARR",
+          "v": [
+            "{callsign}, {position}, {alt} feet, will descend to {newAlt} feet for the circuit.",
+            "{callsign}, {distance} miles {direction}, {alt} feet, intend to join {side} downwind runway {runway}.",
+            "{callsign}, {position}, {alt} feet, will change route to {waypoint}, {intentions}."
+          ],
+          "atc": "{callsign}, roger, preferred runway {runway}, wind 330 degrees 12 knots, QNH {qnh}, no reported traffic.",
+          "note": "Greece AIP ENR 1.1.1.8.3.4.3.1 / .5.1: report positions, levels, all significant manoeuvres and intentions; a reported level or route may be changed only after AFIS has acknowledged (not for the traffic circuit)."
+        },
+        {
+          "id": "GR_TMA_TRANSIT",
+          "phase": "CTR",
+          "title": "TMA Transit off the VFR Route",
+          "at": "air",
+          "after": "FIRST_CTR",
+          "v": [
+            "{callsign}, request to transit the TMA direct, entry {reportingPoint} at {eta}, {newAlt} feet, exit {waypoint} at {time}.",
+            "{callsign}, due to weather request transit via {route} at {newAlt} feet, entry {reportingPoint} at {eta}, exit {waypoint} at {time}.",
+            "{callsign}, request VFR direct {waypoint} at {newAlt} feet through the TMA, entry {reportingPoint} at {eta}."
+          ],
+          "atc": "{callsign}, transit approved via {route}, maintain {newAlt} feet, report {waypoint}.",
+          "note": "Greece (AOPA Hellas guide 3.1, 5.1.1): TMAs have VFR routes flown without entry clearance; a different route or altitude may be given on request - ask FIS early with entry point/ETA, route, altitude and exit point/ETA."
+        }
+      ],
+      "hide": []
+    },
+    "PT": {
+      "name": "Portugal",
+      "icao": ["LP"],
+      "source": "NAV Portugal eAIP GEN 3.3/3.4, ENR 1.2, ENR 2.1 (26 NOV 2026); NAV Portugal eVFR Manual ENR 1.2, ENR 1.10, AD 2 LPVZ (26 NOV 2026)",
+      "vars": {
+        "unc": "Information",
+        "fis": "Lisboa Information"
+      },
+      "phaseNotes": {
+        "GENERAL": "Portugal: English is the normal language, Portuguese is also used on the radio (EN, PT). A flight plan is required for VFR in controlled airspace and for any VFR flight that wants FIS.",
+        "ENROUTE": "Portugal: Lisboa Information (FIS) on 123.755 below FL055 over the mainland by day, except the Porto and Faro TMAs and 30 NM around Lisboa; elsewhere the Lisboa Control sectors give FIS. Flights wanting FIS keep a listening watch and report position when needed. An airborne flight plan (AFIL) can be filed on 132.075 (Santa Maria Radio).",
+        "CTR": "Portugal: Lisboa, Porto and Faro have VFR tunnels under the TMA - flight plan, Mode C transponder and local QNH required; report entering and exiting the tunnel and monitor the Approach frequency. Some VFR reporting points around Porto and Faro CTR are compulsory.",
+        "AFIS": "Portugal: AFIS callsign is INFORMATION (e.g. Viseu Information). In a FIZ two-way radio and a flight plan are required. No answer from AFIS: overfly at circuit altitude to check the field and the wind. Aerodromes without an assigned frequency: SAFETYCOM 122.505, blind calls.",
+        "LANDING": "Portugal: no ATS unit at the destination? Report the arrival as soon as possible - by radio to the last ATS unit, via the FPL and Briefing website or to ARO Portugal."
+      },
+      "override": {},
+      "add": [
+        {
+          "id": "PT_BORDER",
+          "phase": "ENROUTE",
+          "title": "Border Crossing Report",
+          "at": "air",
+          "after": "FIRST_FIS",
+          "v": [
+            "{callsign}, from {depName}, {position}, crossing the border at {time}, {alt} feet, destination {destName}, estimating {eta}.",
+            "{callsign}, from {depName}, over {reportingPoint}, crossed the border at {time}, {alt} feet, to {destName}, estimating {eta}.",
+            "{callsign}, {type}, from {depName}, {distance} miles {direction} of {place}, crossing the border at {time}, {alt} feet, destination {destName}, estimating {eta}."
+          ],
+          "atc": "{callsign}, roger, squawk {squawk}, QNH {qnh}.",
+          "note": "Portugal (eVFR ENR 1.2): VFR entering or leaving Portuguese airspace needs a flight plan and must report the crossing by radio: callsign and registration, origin, position, time of crossing, level, destination with ETA."
+        },
+        {
+          "id": "PT_TUNNEL",
+          "phase": "CTR",
+          "title": "VFR Tunnel (Lisboa / Porto / Faro)",
+          "at": "air",
+          "after": "FIRST_CTR",
+          "v": [
+            "{callsign}, entering the {route} tunnel at {reportingPoint}, {alt} feet.",
+            "{callsign}, exiting the {route} tunnel at {reportingPoint}, {alt} feet.",
+            "{callsign}, exiting the tunnel at {reportingPoint}, changing to {newStation}."
+          ],
+          "atc": "{callsign}, roger, QNH {qnh}.",
+          "note": "Portugal (AIP ENR 1.2 sections 3-5): in the Porto and Faro tunnels report entering and exiting and monitor Approach. Lisboa tunnel: monitor Lisboa APP, then call Cascais TWR (exit Bugio) or Lisboa Information 123.755 (exit Carvalhal / Venda Nova)."
+        },
+        {
+          "id": "PT_SAFETYCOM",
+          "phase": "AFIS",
+          "title": "SAFETYCOM 122.505 (blind calls)",
+          "at": "both",
+          "after": "FIRST_AFIS_ARR",
+          "v": [
+            "{callsign}, transmitting blind for {destName}, abeam {reportingPoint}, {alt} feet, heading {heading}, approaching runway {runway}, for landing.",
+            "{callsign}, transmitting blind for {destName}, downwind runway {runway}, {landing}.",
+            "{callsign}, transmitting blind for {depName}, taxiing to runway {runway}, departing to the {direction}."
+          ],
+          "atc": "",
+          "note": "Portugal (eVFR ENR 1.2): at aerodromes / UL strips without an assigned frequency use 122.505 SAFETYCOM: within 10 NM and at or below 2000 ft AGL, on downwind, base, final and after vacating; departures from engine start until 10 NM. Give ident, position, level, heading, intentions. No reply expected; no ATS on SAFETYCOM."
+        },
+        {
+          "id": "PT_ARR_REPORT",
+          "phase": "LANDING",
+          "title": "Arrival Report (no ATS at destination)",
+          "at": "both",
+          "after": "FPL_CLOSE",
+          "call": "{fis}, {callsign}.",
+          "reply": "{callsign}, {fis}, go ahead.",
+          "v": [
+            "{callsign}, landed at {destName} at {time}, request to close my flight plan.",
+            "{callsign}, {distance} miles {direction} of {destName}, landing in {minutes} minutes, please close my flight plan at {time}.",
+            "{callsign}, arrived {destName} at {time}, {persons} persons on board, closing flight plan."
+          ],
+          "atc": "{callsign}, flight plan closed at {time}.",
+          "note": "Portugal (eVFR ENR 1.10): if there is no ATS unit at the destination the pilot must report arrival as soon as possible by radio to the last ATS unit contacted, via fplbriefing.nav.pt or to ARO Portugal."
+        }
+      ],
+      "hide": []
+    },
+    "IE": {
+      "name": "Ireland",
+      "icao": ["EI"],
+      "source": "AirNav Ireland AIP Ireland (AIRAC 26 NOV 2026): GEN 3.3, GEN 3.4, ENR 1.4, ENR 1.6, ENR 2.1, ENR 2.2, AD 2 EIDW / EISG / EIWF / EIWT; AIC 008/2026 (VFR flights in classes C and G)",
+      "vars": {
+        "unc": "Information",
+        "fis": "Shannon Information"
+      },
+      "phaseNotes": {
+        "ENROUTE": "Ireland: FIS in class G is SHANNON INFORMATION (127.500 below FL075); under the Dublin CTA call DUBLIN INFORMATION (Shannon relays if no contact). Without a flight plan the unit only knows you while you talk to it: tell them when you leave the frequency or the flight is complete. Radio coverage is poor at low level (e.g. below 2500 ft in SW Kerry, W Cork, NE Donegal, Cavan / Monaghan).",
+        "CTR": "Ireland: controlled airspace is class C (class A above, no D or E) and all class C is a TMZ. Request entry at least 10 minutes before the boundary; no clearance - stay out. A VFR flight in the Dublin CTR / CTA needs a flight plan (an abbreviated one by radio is enough for a crossing). Non-State airports (Donegal, Sligo, Knock, Kerry, Waterford) have a CTR only in their hours, otherwise class G with Shannon FIS.",
+        "AFIS": "Ireland: AFIS units are called (aerodrome) INFORMATION, e.g. Sligo or Waterford when their airspace reverts to class G. During AFIS hours that airspace is an RMZ and TMZ: call before entering and keep listening. If told STAND BY before you passed your message, remain outside.",
+        "GENERAL": "Ireland: all ATS frequencies are English. International VFR flights need a flight plan; from an aerodrome outside controlled airspace advise ATS of the departure (phone before or radio after take-off).",
+        "LANDING": "Ireland: an activated flight plan must be closed, otherwise alerting action (up to a SAR helicopter) starts. Intermediate stop: tell ATS; resume by phone before and by radio after take-off."
+      },
+      "override": {
+        "FIRST_CTR": {
+          "note": "Ireland (AIP EIDW AD 2.22 10.6, AIC 008/2026): request at least 10 minutes before the CTR / CTA boundary. Dublin: Tower 118.605 (south) / 124.680 (north), Dublin ACC Lower North 132.580 / Lower South 120.755."
+        },
+        "FIRST_ARR": {
+          "note": "Ireland (AIP EIDW AD 2.22 10.6-10.7): call at least 10 minutes before the boundary. Dublin arrivals normally via Skerries or Dunshaughlin VFR routes or Naul Town VRP."
+        },
+        "FPL_ACTIVATE": {
+          "note": "Ireland (AIC 008/2026 para 7, 9): a flight plan can be activated by R/T once airborne on the ATS / FIS frequency. International VFR from outside controlled airspace: the departure must be passed to ATS."
+        }
+      },
+      "add": [
+        {
+          "id": "IE_FIS_LEAVE",
+          "phase": "ENROUTE",
+          "title": "Leaving FIS / Flight Complete",
+          "at": "air",
+          "after": "FIS_END",
+          "v": [
+            "{callsign}, leaving your frequency, changing to {newStation}.",
+            "{callsign}, {position}, {alt} feet, flight complete, leaving your frequency.",
+            "{callsign}, landing {destName} in {minutes} minutes, leaving your frequency."
+          ],
+          "atc": "{callsign}, roger, frequency change approved.",
+          "note": "Ireland (AIC 008/2026 para 4): without a flight plan tell the unit when you leave the frequency or the flight is complete. Leaving without a call = 'operating normally' - no alerting."
+        },
+        {
+          "id": "IE_FPL_STOP",
+          "phase": "ENROUTE",
+          "title": "Intermediate Stop / Flight Recommenced",
+          "at": "both",
+          "after": "FPL_ACTIVATE",
+          "v": [
+            "{callsign}, landing at {place} for an intermediate stop, flight plan to {destName} to be resumed.",
+            "{callsign}, flight recommenced, airborne {place} at {time}, VFR to {destName}.",
+            "{callsign}, airborne {place} at {time}, resuming flight plan to {destName}, {alt} feet."
+          ],
+          "atc": "{callsign}, roger, flight plan resumed, report {reportingPoint}.",
+          "note": "Ireland (AIC 008/2026 para 7): after an intermediate stop ATS resumes only when told - by phone that the flight is about to recommence, by R/T that it has recommenced."
+        },
+        {
+          "id": "IE_RMZ",
+          "phase": "AFIS",
+          "title": "Entering RMZ (Sligo / Waterford AFIS)",
+          "at": "air",
+          "after": "FIRST_AFIS_ARR",
+          "call": "{destName} Information, {callsign}.",
+          "reply": "{callsign}, {destName} Information, pass your message.",
+          "v": [
+            "{callsign}, {type}, {distance} miles {direction} of {destName}, {alt} feet, VFR from {depName}, for landing.",
+            "{callsign}, {type}, {position}, {alt} feet, VFR, crossing the RMZ via {route}.",
+            "{callsign}, {type}, {distance} miles {direction} of {destName}, {alt} feet, VFR, request to enter the RMZ for {landing}."
+          ],
+          "atc": "{callsign}, roger, runway {runway} in use, QNH {qnh}, report entering the RMZ.",
+          "note": "Ireland (AIP EISG / EIWF AD 2.17, 2.20): RMZ and TMZ during AFIS hours. Enter only after AFIS has acknowledged your call; if told STAND BY remain outside. Keep listening inside."
+        }
+      ],
+      "hide": []
+    }
+  }
+}
