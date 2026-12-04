@@ -1,0 +1,928 @@
+/* VFRaTc - clean layout (loaded after Vfrai.css and flight.css, overrides them).
+   Head in one line, value tiles, one COMMS block, phase pills, fewer frames, more air.
+   Sim rules (Coherent GT): no flex gap, no grid, no flex-wrap. */
+
+.vf-main {
+	--bg: #121519;
+	--card: #1a1e23;
+	--card-line: #2a3037;
+	--note: #171b1f;
+	--btn: #262b31;
+	--btn-hover: #2e343b;
+	--btn-text: #c3c9d0;
+	--text-hi: #e6e8ec;
+	--text: #c3c9d0;
+	--muted: #7d8690;
+	--accent: #6aa7e0;
+	--sel: #24527f;
+	--sel-text: #cfe4fa;
+	background: var(--bg);
+}
+
+/* ---- head: one line ---- */
+.vf-head {
+	display: flex;
+	align-items: center;
+	height: 2.6em;
+	margin-bottom: 0.7em;
+}
+
+.vf-logo {
+	flex: 0 0 auto;
+	font-size: 1.3em;
+	font-weight: bold;
+	color: var(--text-hi);
+	margin-right: 1.4em;
+}
+
+.vf-logo span {
+	color: var(--accent);
+}
+
+.vf-ptabs {
+	flex: 0 0 auto;
+	display: flex;
+}
+
+.vf-ptabs button {
+	height: 2.5em;
+	padding: 0 1em;
+	margin: 0;
+	font-family: inherit;
+	font-size: 0.92em;
+	font-weight: bold;
+	color: var(--muted);
+	background: none;
+	border: none;
+	border-bottom: 2px solid transparent;
+	cursor: pointer;
+}
+
+.vf-ptabs button.on {
+	color: var(--text-hi);
+	border-bottom-color: var(--accent);
+}
+
+.vf-hright {
+	flex: 1 1 auto;
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	min-width: 0;
+}
+
+.vf-st {
+	display: flex;
+	align-items: center;
+	font-size: 0.75em;
+	color: var(--muted);
+	margin-left: 1em;
+	white-space: nowrap;
+}
+
+.vf-st i {
+	display: block;
+	width: 0.6em;
+	height: 0.6em;
+	border-radius: 50%;
+	background: #4a525a;
+	margin-right: 0.45em;
+}
+
+.vf-st i.on {
+	background: #46c28a;
+}
+
+.vf-icon {
+	height: 2.2em;
+	padding: 0 0.8em;
+	margin: 0 0 0 0.6em;
+	font-family: inherit;
+	font-size: 0.8em;
+	font-weight: bold;
+	color: var(--btn-text);
+	background: var(--btn);
+	border: none;
+	border-radius: 6px;
+	cursor: pointer;
+}
+
+.vf-icon.on {
+	background: var(--sel);
+	color: var(--sel-text);
+}
+
+.vf-icon.vf-refresh.wait {
+	color: var(--muted);
+}
+
+/* ---- display options (Aa) ---- */
+.vf-opts {
+	display: flex;
+	align-items: center;
+	background: var(--card);
+	border-radius: 8px;
+	padding: 0.5em 0.8em;
+	margin-bottom: 0.7em;
+}
+
+.vf-ogrp {
+	display: flex;
+	align-items: center;
+	margin-right: 1.4em;
+}
+
+.vf-olabel {
+	font-size: 0.7em;
+	font-weight: bold;
+	color: var(--muted);
+	margin-right: 0.6em;
+}
+
+.vf-oseg button {
+	height: 2em;
+	font-size: 0.78em;
+}
+
+/* ---- value tiles ---- */
+.vf-tiles {
+	display: flex;
+	margin-bottom: 0.8em;
+}
+
+.vf-tile {
+	flex: 1 1 0;
+	min-width: 0;
+	background: var(--card);
+	border-radius: 6px;
+	padding: 0.4em 0.7em 0.45em;
+	margin-right: 0.45em;
+	cursor: pointer;
+}
+
+.vf-tile:last-child {
+	margin-right: 0;
+}
+
+.vf-tile.wide {
+	flex: 1.5 1 0;
+}
+
+.vf-tile.nolink {
+	cursor: default;
+}
+
+.vf-tk {
+	font-size: 0.66em;
+	color: var(--muted);
+	letter-spacing: 0.04em;
+}
+
+.vf-tv {
+	font-size: 1.12em;
+	font-weight: bold;
+	color: var(--text-hi);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	margin-top: 0.05em;
+}
+
+.vf-tvv {
+	color: var(--text-hi);
+}
+
+.vf-tvv.small {
+	font-size: 0.82em;
+}
+
+.vf-tvv.miss {
+	color: #6a727a;
+}
+
+.vf-tvv.man {
+	color: #9cc8f4;
+}
+
+.vf-tile.atc .vf-tvv {
+	color: #46c28a;
+}
+
+.vf-tile.bad .vf-tvv {
+	color: #e06a5a;
+}
+
+.vf-ts {
+	font-size: 0.62em;
+	font-weight: bold;
+	letter-spacing: 0.04em;
+	white-space: nowrap;
+}
+
+.vf-ts.atc { color: #46c28a; }
+.vf-ts.bad { color: #e06a5a; }
+.vf-ts.man { color: #9cc8f4; }
+
+/* ---- COMMS: warnings, last ATC message (or the log), READBACK, NEXT ---- */
+.vf-comms {
+	background: var(--card);
+	border-radius: 8px;
+	padding: 0.6em 0.9em 0.3em;
+	margin-bottom: 0.8em;
+}
+
+.vf-chead {
+	display: flex;
+	align-items: center;
+	margin-bottom: 0.3em;
+}
+
+.vf-ctl {
+	flex: 0 0 auto;
+	font-size: 0.72em;
+	font-weight: bold;
+	color: var(--muted);
+	letter-spacing: 0.06em;
+	margin-right: 0.9em;
+}
+
+.vf-chips {
+	flex: 1 1 auto;
+	min-width: 0;
+	display: flex;
+	align-items: center;
+	overflow: hidden;
+}
+
+.vf-wchip {
+	flex: 0 0 auto;
+	display: flex;
+	align-items: center;
+	background: #3a1c1c;
+	color: #f2c4bc;
+	border-radius: 1em;
+	padding: 0.15em 0.25em 0.15em 0.75em;
+	font-size: 0.75em;
+	margin-right: 0.4em;
+	white-space: nowrap;
+}
+
+.vf-fix {
+	margin-left: 0.6em;
+	height: 1.7em;
+	padding: 0 0.7em;
+	font-family: inherit;
+	font-size: 0.9em;
+	font-weight: bold;
+	color: #08130e;
+	background: #46c28a;
+	border: none;
+	border-radius: 0.85em;
+	cursor: pointer;
+}
+
+.vf-fix.all {
+	margin-left: 0;
+	font-size: 0.72em;
+}
+
+.vf-cline {
+	display: flex;
+	align-items: center;
+	padding: 0.5em 0;
+	border-top: 1px solid var(--card-line);
+}
+
+.vf-chead + .vf-cline {
+	border-top: none;
+}
+
+.vf-clk {
+	flex: 0 0 6.2em;
+	font-size: 0.7em;
+	font-weight: bold;
+	color: var(--muted);
+	letter-spacing: 0.03em;
+}
+
+.vf-clk.atc { color: #9fd0ff; }
+.vf-clk.nx { color: #46c28a; }
+
+.vf-clt {
+	flex: 1 1 auto;
+	min-width: 0;
+	color: var(--text-hi);
+	line-height: 1.5;
+}
+
+.vf-clt.atc {
+	color: #9fd0ff;
+}
+
+.vf-clt small {
+	display: block;
+	font-size: 0.68em;
+	font-weight: bold;
+	color: var(--muted);
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+.vf-nxmiss {
+	color: #f0c890;
+	cursor: pointer;
+}
+
+.vf-acts {
+	flex: 0 0 auto;
+	display: flex;
+	align-items: center;
+	margin-left: 0.6em;
+}
+
+.vf-act {
+	display: flex;
+	align-items: center;
+	height: 2.1em;
+	padding: 0 0.85em;
+	margin-left: 0.35em;
+	font-size: 0.75em;
+	font-weight: bold;
+	color: var(--btn-text);
+	background: var(--btn);
+	border-radius: 6px;
+	cursor: pointer;
+	min-width: 0;
+}
+
+.vf-act.send {
+	background: #46c28a;
+	color: #08130e;
+}
+
+.vf-act.send.armed {
+	background: #e06a5a;
+	color: #1a0a08;
+}
+
+.vf-act.ghost {
+	background: none;
+	color: var(--muted);
+}
+
+.vf-logbox {
+	max-height: 15em;
+	overflow-y: auto;
+	margin-bottom: 0.3em;
+}
+
+.vf-hl {
+	background: rgba(255, 255, 255, 0.08);
+	color: #ffffff;
+	font-weight: bold;
+}
+
+/* ---- cheat sheet: phase pills + tools ---- */
+.vf-phbar {
+	display: flex;
+	align-items: center;
+	margin-bottom: 0.6em;
+}
+
+.vf-pills {
+	flex: 0 0 auto;
+	display: flex;
+}
+
+.vf-pills button {
+	position: relative;
+	height: 2.3em;
+	padding: 0 0.95em;
+	margin: 0 0.25em 0 0;
+	font-family: inherit;
+	font-size: 0.85em;
+	font-weight: bold;
+	color: var(--muted);
+	background: none;
+	border: none;
+	border-radius: 1.15em;
+	cursor: pointer;
+}
+
+.vf-pills button.on {
+	background: var(--sel);
+	color: var(--sel-text);
+}
+
+.vf-pills button.em {
+	color: #e06a5a;
+}
+
+.vf-pills button.em.on {
+	background: #5a2222;
+	color: #ffd6cf;
+}
+
+.vf-hdot {
+	position: absolute;
+	right: 0.35em;
+	top: 0.35em;
+	width: 0.45em;
+	height: 0.45em;
+	border-radius: 50%;
+	background: #46c28a;
+}
+
+.vf-phinfo {
+	flex: 1 1 auto;
+	min-width: 0;
+	text-align: right;
+	font-size: 0.75em;
+	color: var(--muted);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	margin: 0 0.6em;
+	cursor: pointer;
+}
+
+.vf-tool {
+	flex: 0 0 auto;
+	height: 2em;
+	padding: 0 0.75em;
+	margin-left: 0.35em;
+	font-family: inherit;
+	font-size: 0.72em;
+	font-weight: bold;
+	color: var(--btn-text);
+	background: var(--btn);
+	border: none;
+	border-radius: 6px;
+	cursor: pointer;
+}
+
+.vf-tool.on {
+	background: var(--sel);
+	color: var(--sel-text);
+}
+
+.vf-phnote {
+	font-size: 0.78em;
+	color: var(--muted);
+	line-height: 1.5;
+	margin: -0.2em 0 0.7em 0.2em;
+}
+
+.vf-qrow {
+	margin-bottom: 0.6em;
+}
+
+/* ---- cards: no frames, a little air ---- */
+.vf-card {
+	background: var(--card);
+	border: none;
+	border-radius: 6px;
+	padding: 0.8em 1em;
+	margin-bottom: 0.4em;
+}
+
+.vf-card.closed {
+	padding: 0.65em 1em;
+	margin-bottom: 0.4em;
+}
+
+.vf-card.open {
+	background: #1e2328;
+}
+
+.vf-card.first,
+.vf-card.emerg {
+	border-left: none;
+}
+
+.vf-card.done {
+	background: #16191d;
+}
+
+.vf-card .vf-ctitle,
+.vf-card.closed .vf-ctitle,
+.vf-card.open .vf-ctitle {
+	font-size: 0.95em;
+	font-weight: bold;
+	text-transform: none;
+	letter-spacing: 0;
+	color: var(--text-hi);
+}
+
+.vf-card.done .vf-ctitle {
+	color: #59616a;
+}
+
+.vf-num {
+	color: #59616a;
+	font-weight: bold;
+}
+
+.vf-check {
+	border-color: #59616a;
+	border-radius: 4px;
+}
+
+.vf-check.on {
+	background: #46c28a;
+	border-color: #46c28a;
+	color: #08130e;
+}
+
+.vf-tag {
+	background: none;
+	color: var(--accent);
+	padding: 0;
+	margin-left: 0.8em;
+	text-transform: lowercase;
+	font-weight: normal;
+}
+
+.vf-tag.first {
+	color: var(--accent);
+}
+
+.vf-info {
+	background: none;
+	color: var(--muted);
+}
+
+.vf-caret {
+	color: #59616a;
+}
+
+.vf-var {
+	border-left: 2px solid transparent;
+	background: none;
+}
+
+.vf-var.on {
+	border-left-color: var(--accent);
+	background: rgba(106, 167, 224, 0.06);
+}
+
+.vf-label {
+	text-transform: none;
+	letter-spacing: 0.03em;
+}
+
+/* ---- FLIGHT page ---- */
+.vf-prog {
+	display: flex;
+	margin: 0.2em 0 0.9em;
+}
+
+.vf-pstep {
+	flex: 1 1 0;
+	position: relative;
+	height: 3.1em;
+	padding: 1.5em 0 0;
+	margin: 0;
+	font-family: inherit;
+	font-size: 0.72em;
+	color: #59616a;
+	background: none;
+	border: none;
+	cursor: pointer;
+	text-align: center;
+	white-space: nowrap;
+}
+
+.vf-pstep i {
+	position: absolute;
+	left: 50%;
+	top: 0.15em;
+	width: 1.1em;
+	height: 1.1em;
+	margin-left: -0.55em;
+	border-radius: 50%;
+	background: var(--bg);
+	border: 2px solid #4a525a;
+	z-index: 2;
+}
+
+.vf-pstep:before {
+	content: "";
+	position: absolute;
+	left: 50%;
+	right: -50%;
+	top: 0.65em;
+	height: 2px;
+	background: var(--card-line);
+	z-index: 1;
+}
+
+.vf-pstep:last-child:before {
+	display: none;
+}
+
+.vf-pstep.done { color: var(--muted); }
+.vf-pstep.done i { background: #46c28a; border-color: #46c28a; }
+.vf-pstep.done:before { background: #2c6a4c; }
+.vf-pstep.skip i { border-style: dashed; }
+.vf-pstep.now { color: var(--text-hi); font-weight: bold; }
+.vf-pstep.now i { background: var(--accent); border-color: var(--accent); }
+.vf-pstep.sel span { border-bottom: 2px solid var(--accent); }
+
+.vf-fnow {
+	background: var(--card);
+	border-radius: 8px;
+	padding: 0.9em 1.2em;
+	margin-bottom: 0.8em;
+}
+
+.vf-fk {
+	font-size: 0.7em;
+	font-weight: bold;
+	color: var(--accent);
+	letter-spacing: 0.06em;
+}
+
+.vf-fh {
+	font-size: 1.45em;
+	font-weight: bold;
+	color: var(--text-hi);
+	margin: 0.2em 0 0.35em;
+}
+
+.vf-fh.small {
+	font-size: 1.1em;
+}
+
+.vf-fw {
+	font-size: 0.85em;
+	color: var(--muted);
+	line-height: 1.55;
+}
+
+.vf-fauto {
+	font-size: 0.8em;
+	color: #46c28a;
+	margin-top: 0.4em;
+}
+
+.vf-flist {
+	margin: 0.4em 0 0.6em;
+}
+
+.vf-flk {
+	font-size: 0.7em;
+	font-weight: bold;
+	color: var(--muted);
+	letter-spacing: 0.06em;
+	margin: 0 0 0.4em 0.2em;
+}
+
+.vf-factions {
+	display: flex;
+	align-items: center;
+	margin-bottom: 0.9em;
+}
+
+.vf-factions .vf-btn {
+	margin-right: 0.6em;
+}
+
+.vf-fpair {
+	display: flex;
+	margin-bottom: 0.8em;
+}
+
+.vf-fap {
+	flex: 1 1 0;
+	min-width: 0;
+	background: var(--card);
+	border-radius: 8px;
+	padding: 0.8em 1em;
+	margin-right: 0.6em;
+}
+
+.vf-fap:last-child {
+	margin-right: 0;
+}
+
+.vf-fap .vf-flseg {
+	margin-top: 0.5em;
+	display: flex;
+}
+
+/* values in a phrase: soft chips without a frame */
+.vf-chip {
+	border: none;
+	border-radius: 4px;
+	padding: 0.05em 0.35em;
+	background: #16352a;
+	color: #b6ecd2;
+}
+
+.vf-chip.man {
+	background: #1b3350;
+	color: #cfe4fa;
+}
+
+.vf-chip.miss {
+	background: #3a2c14;
+	color: #f0c890;
+}
+
+/* progress line: the name centred under its dot */
+.vf-pstep span {
+	display: block;
+	text-align: center;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.vf-pills button {
+	white-space: nowrap;
+}
+
+/* ---- RESQ look (the same clean style as RESQaTc): head bar, upper-case tabs and labels,
+   bold tile labels, rounder cards. VFRaTc keeps its blue accent. Sim rules as above. ---- */
+.vf-head {
+	border-bottom: 1px solid #22282e;
+	padding-bottom: 0.15em;
+	margin-bottom: 0.8em;
+}
+
+.vf-ptabs button {
+	text-transform: uppercase;
+	letter-spacing: 0.03em;
+	font-size: 0.82em;
+	padding: 0 0.62em;
+}
+
+/* more tabs (FREQ, MAP, RESQ): the status names give way */
+.vf-hright .vf-st {
+	margin-left: 0.6em;
+}
+
+.vf-tile {
+	border-radius: 8px;
+	padding: 0.5em 0.8em 0.5em;
+}
+
+.vf-tk {
+	font-size: 0.68em;
+	font-weight: bold;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+}
+
+.vf-tv {
+	font-size: 1.18em;
+}
+
+.vf-card,
+.vf-card.closed,
+.vf-comms {
+	border-radius: 8px;
+}
+
+.vf-card {
+	margin-bottom: 0.5em;
+}
+
+.vf-label {
+	font-size: 0.74em;
+	font-weight: bold;
+	text-transform: uppercase;
+	letter-spacing: 0.07em;
+	color: var(--muted);
+}
+
+.vf-pills button {
+	border-radius: 1.2em;
+}
+
+/* ---- FREQ page: one row per frequency, tap = COM1 ---- */
+.vf-frq {
+	display: flex;
+	align-items: center;
+	border-top: 1px solid var(--card-line);
+}
+
+.vf-frq:first-of-type {
+	border-top: none;
+}
+
+.vf-frqbtn {
+	flex: 1 1 auto;
+	display: flex;
+	align-items: center;
+	min-width: 0;
+	padding: 0.55em 0.3em;
+	margin: 0;
+	font-family: inherit;
+	font-size: 1em;
+	text-align: left;
+	color: var(--text);
+	background: none;
+	border: none;
+	cursor: pointer;
+}
+
+.vf-frqtag {
+	flex: 0 0 4.6em;
+	font-size: 0.78em;
+	font-weight: bold;
+	color: var(--muted);
+}
+
+.vf-frqmhz {
+	flex: 0 0 8.4em;
+	font-weight: bold;
+	color: var(--text-hi);
+	font-size: 1.08em;
+}
+
+.vf-frqname {
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.vf-frqsub {
+	color: var(--muted);
+	font-size: 0.85em;
+}
+
+/* suggested: the text stays white, only the arrows are red */
+.vf-arr {
+	color: #ff5a4a;
+	font-weight: bold;
+}
+
+.vf-frqcom {
+	flex: 0 0 auto;
+	margin-left: 0.5em;
+	padding: 0.1em 0.45em;
+	border-radius: 4px;
+	font-size: 0.75em;
+	font-weight: bold;
+	color: #08130e;
+	background: #46c28a;
+}
+
+.vf-frqnow .vf-frq {
+	border-top: none;
+}
+
+.vf-frqnow .vf-btn {
+	flex: 0 0 auto;
+	width: auto;
+	margin-left: 0.6em;
+}
+
+/* FREQ: ACTIVE (green) and SUGGESTED (red) */
+.vf-frq.on {
+	background: rgba(70, 194, 138, 0.10);
+	border-left: 3px solid #46c28a;
+}
+
+.vf-frq.on .vf-frqmhz {
+	color: #6fe0a8;
+}
+
+.vf-frq.on .vf-frqtag {
+	color: #6fe0a8;
+}
+
+.vf-frqkind {
+	flex: 0 0 9.5em;
+	font-size: 0.75em;
+	font-weight: bold;
+	letter-spacing: 0.04em;
+}
+
+.vf-frqkind.act {
+	color: #46c28a;
+}
+
+.vf-frqkind.sug {
+	color: var(--text-hi);
+}
+
+.vf-frqsug {
+	flex: 0 0 auto;
+	margin-left: 0.5em;
+	padding: 0.1em 0.45em;
+	border-radius: 4px;
+	font-size: 0.72em;
+	font-weight: bold;
+	color: #ffffff;
+	background: #a8332a;
+}
+
+.vf-frqok {
+	color: #46c28a;
+	font-size: 0.85em;
+	margin-left: 0.4em;
+}

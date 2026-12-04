@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="theme-color" content="#121519"/>
+<title>RESQaTc - mission map</title>
+<!-- RESQaTc prototype: the active SayIntentions SkyOps mission on a VFR map, for the PC or a tablet.
+     Served by VFRaTc Link (VFRaTc-Link.exe --web <this folder>): the tablet gets everything from the
+     Link - SayIntentions flight data (/api/si), obstacles (/api/obst), the sim's airports and helipads
+     (/api/apt), METARs (/api/wx/metar), terrain heights (/api/tiles/dem), VFR chart (/api/tiles/ofm).
+     The mission itself comes from the SayIntentions API (getCommsHistory, "mission" object). -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
+<link rel="stylesheet" href="resq.css"/>
+<style>
+:root { --bg: #121519; --panel: #1a1e23; --panel2: #22272d; --line: #2a3037; --hi: #e6e8ec; --text: #c3c9d0; --muted: #7d8690; --resq: #e8553f; --green: #46c28a; --accent: #6aa7e0; --warn: #f0c890; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font-family: Consolas, "Roboto Mono", "SF Mono", monospace; font-size: 14px; }
+#app { display: flex; flex-direction: column; height: 100%; }
+#pages { flex: 1 1 auto; position: relative; min-height: 0; }
+.page { position: absolute; inset: 0; display: none; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.page.on { display: block; }
+#pg-map.on { display: flex; }
+#wrap { display: flex; height: 100%; width: 100%; }
+#mapbox { position: relative; flex: 1 1 auto; height: 100%; }
+#map { position: absolute; inset: 0; background: #0f1b27; }
+#side { flex: 0 0 420px; height: 100%; overflow-y: auto; padding: 12px 14px 30px; -webkit-overflow-scrolling: touch; }
+@media (max-width: 900px), (orientation: portrait) {
+	#wrap, #pg-map.on { flex-direction: column; }
+	#mapbox { flex: 0 0 58%; height: 58%; }
+	#side { flex: 1 1 auto; height: auto; }
+}
+.logo { font-size: 19px; font-weight: bold; color: var(--hi); } .logo span { color: var(--resq); }
+.state { font-size: 11px; color: var(--muted); margin: 2px 0 10px; }
+.state.bad { color: var(--warn); }
+.panel { background: var(--panel); border-radius: 8px; padding: 11px 13px; margin-bottom: 9px; }
+.pk { font-size: 11px; font-weight: bold; color: var(--muted); letter-spacing: 0.06em; margin-bottom: 6px; display: flex; align-items: center; }
+.pk .r { margin-left: auto; color: var(--resq); }
+.h1 { font-size: 17px; font-weight: bold; color: var(--hi); line-height: 1.3; }
+.mut { color: var(--muted); font-size: 12.5px; line-height: 1.55; }
+.kv { display: flex; padding: 6px 0; border-top: 1px solid var(--line); }
+.kv .k { flex: 0 0 104px; font-size: 10.5px; font-weight: bold; color: var(--muted); padding-top: 3px; }
+.kv .v { flex: 1 1 auto; color: var(--hi); line-height: 1.5; }
+.big { font-size: 24px; font-weight: bold; color: #fff; }
+.row3 { display: flex; margin-top: 8px; }
+.row3 div { flex: 1 1 0; background: var(--panel2); border-radius: 6px; padding: 6px 8px; margin-right: 6px; }
+.row3 div:last-child { margin-right: 0; }
+.row3 small { display: block; font-size: 10px; color: var(--muted); font-weight: bold; }
+.row3 b { color: #fff; font-size: 15px; }
+.copy { display: inline-block; background: var(--panel2); border-radius: 5px; padding: 3px 8px; margin: 2px 4px 2px 0; color: #fff; font-weight: bold; cursor: pointer; }
+.copy:active { background: #34404b; }
+.step { padding: 4px 0 4px 22px; position: relative; font-size: 12.5px; line-height: 1.5; }
+.step b { color: #fff; }
+.step::before { content: attr(data-n); position: absolute; left: 0; top: 5px; width: 16px; height: 16px; border-radius: 50%; background: var(--panel2); color: var(--accent); font-size: 10px; text-align: center; line-height: 16px; }
+.warn { color: var(--warn); font-size: 11.5px; margin-top: 6px; line-height: 1.45; }
+.tabs { display: flex; margin-bottom: 8px; flex-wrap: wrap; }
+.tabs b { padding: 6px 11px; border-radius: 14px; font-size: 12px; color: var(--muted); cursor: pointer; margin: 0 4px 4px 0; background: var(--panel2); }
+.tabs b.on { background: #24527f; color: #cfe4fa; }
+.ob { display: flex; padding: 5px 0; border-top: 1px solid var(--line); font-size: 12.5px; }
+.ob .n { flex: 1 1 auto; } .ob .d { color: var(--hi); font-weight: bold; }
+.sw { display: inline-block; width: 18px; height: 0; border-top: 3px solid; vertical-align: middle; margin-right: 8px; }
+.dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; vertical-align: middle; margin-right: 8px; }
+details summary { cursor: pointer; list-style: none; }
+details summary::-webkit-details-marker { display: none; }
+.toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: #16352a; color: #b6ecd2; padding: 9px 15px; border-radius: 6px; display: none; z-index: 3000; }
+/* map buttons and floating panels */
+.mbtns { position: absolute; right: 10px; top: 10px; z-index: 1000; display: flex; flex-direction: column; }
+.mbtns b { background: rgba(18,21,25,0.92); color: var(--hi); border-radius: 6px; padding: 9px 12px; margin-bottom: 6px; font-size: 12px; cursor: pointer; text-align: center; border: 1px solid #2f363e; }
+.mbtns b.on { background: #24527f; color: #fff; border-color: #24527f; }
+.float { position: absolute; z-index: 1001; background: rgba(18,21,25,0.95); border: 1px solid #2f363e; border-radius: 8px; padding: 10px 12px; font-size: 12.5px; color: var(--text); max-height: calc(100% - 20px); overflow-y: auto; display: none; }
+#legend { left: 10px; bottom: 26px; width: 250px; }
+#filters { right: 92px; top: 10px; width: 270px; }
+.float h4 { margin: 8px 0 5px; font-size: 10.5px; color: var(--muted); letter-spacing: 0.06em; }
+.float h4:first-child { margin-top: 0; }
+.lg { padding: 3px 0; display: flex; align-items: center; }
+.tg { display: flex; align-items: center; padding: 6px 0; cursor: pointer; border-top: 1px solid var(--line); }
+.tg:first-of-type { border-top: none; }
+.tg i { flex: 0 0 34px; height: 18px; border-radius: 9px; background: #39414a; position: relative; margin-right: 10px; font-style: normal; }
+.tg i::after { content: ""; position: absolute; left: 2px; top: 2px; width: 14px; height: 14px; border-radius: 50%; background: #9aa3ad; }
+.tg.on i { background: #24527f; } .tg.on i::after { left: 18px; background: #fff; }
+.sel { width: 100%; background: var(--panel2); color: var(--hi); border: 1px solid #2f363e; border-radius: 5px; padding: 6px; font-family: inherit; font-size: 12.5px; margin: 3px 0 6px; }
+.leaflet-container { background: #0f1b27; font-family: Consolas, monospace; }
+.lbl { background: rgba(18,21,25,0.85); color: #fff; border: none; border-radius: 4px; font-family: Consolas, monospace; font-weight: bold; box-shadow: none; padding: 2px 6px; }
+.lbl::before { display: none; }
+.lbls { background: rgba(18,21,25,0.7); color: #dfe6ee; border: none; border-radius: 3px; font-family: Consolas, monospace; font-size: 10.5px; box-shadow: none; padding: 1px 4px; }
+.lbls::before { display: none; }
+.leaflet-popup-content-wrapper, .leaflet-popup-tip { background: #1a1e23; color: #e6e8ec; }
+.leaflet-popup-content { font-family: Consolas, monospace; font-size: 12.5px; line-height: 1.5; }
+.heli { width: 18px; height: 18px; border-radius: 4px; background: #c0392b; color: #fff; font: bold 12px/18px Arial, sans-serif; text-align: center; border: 1.5px solid #fff; }
+.relief { }
+.mx-tfc { width: 32px; height: 32px; }
+.mx-tfc.sel svg { filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 6px #ffcf80); }
+.leaflet-tooltip.mx-tfclbl { line-height: 1.25; }
+.mx-tfclbl { background: rgba(18,21,25,0.82); color: #ffd9a8; border: none; box-shadow: none; border-radius: 3px; font-family: Consolas, monospace; font-size: 10px; padding: 0 4px; }
+.mx-tfclbl::before { display: none; }
+.heli.pad { background: #7a2a22; width: 15px; height: 15px; font-size: 10px; line-height: 15px; border-radius: 50%; }
+</style>
+</head>
+<body>
+<div id="app">
+<div id="hdr"></div>
+<div id="pages">
+<div class="page" id="pg-mission"></div>
+<div class="page" id="pg-map">
+<div id="wrap">
+	<div id="mapbox">
+		<div id="map"></div>
+		<div class="mbtns">
+			<b id="bTarget" onclick="R.cycleTarget()" style="background:#7a2a22;border-color:#e8553f;font-weight:bold">GO: SITE</b>
+			<b id="bFit" onclick="R.fit()">MISSION</b>
+			<b id="bFollow" onclick="R.toggleFollow()">FOLLOW</b>
+			<b id="bLayers" onclick="R.panel('filters')">LAYERS</b>
+			<b id="bLegend" onclick="R.panel('legend')">LEGEND</b>
+		</div>
+		<div class="float" id="filters"></div>
+		<div class="float" id="legend"></div>
+	</div>
+	<div id="side">
+		<div class="state" id="state">connecting ...</div>
+		<div id="content"><div class="panel mut">Waiting for a SkyOps mission. Ask the dispatcher on 122.11 for a search and rescue or a search mission.</div></div>
+		<div id="tools"></div>
+	</div>
+</div>
+</div>
+<div class="page" id="pg-radio"></div>
+<div class="page" id="pg-ref"></div>
+<div class="page" id="pg-setup"></div>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="maplayers.js"></script>
+<script>
+var R = (function () {
+	"use strict";
+	var NM = 1852, MI = 1609.344, FT = 3.28084;
+	// served by the Link: everything from the same address; otherwise ask the Link on this PC
+	var LINK = /^(41730|41731)$/.test(location.port) || location.search.indexOf("link=1") >= 0;
+	var API = LINK ? "" : "http://127.0.0.1:41730";
+
+	// ---------- settings (kept on this device) ----------
+	var DEF = { base: "topo", ofm: true, obst: true, apt: true, metar: true, area: true, rings: false, track: true, terrain: true, relief: false, traffic: true, pattern: "none", spacing: 0.3, patBrg: 0, gps: "gtn" };
+	var S = {};
+	try { S = JSON.parse(localStorage.getItem("resq.settings") || "{}"); } catch (e) {}
+	if (!S.v2) { S.v2 = 1; S.traffic = true; }          // once: traffic on (new default)
+	Object.keys(DEF).forEach(function (k) { if (S[k] === undefined) S[k] = DEF[k]; });
+	function save() { try { localStorage.setItem("resq.settings", JSON.stringify(S)); } catch (e) {} }
+
+	// ---------- map ----------
+	var map = L.map("map", { zoomControl: true, attributionControl: true }).setView([47.2, 11.3], 10);
+	var bases = {
+		topo: L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19, maxNativeZoom: 19, attribution: "Topo &copy; Esri, OpenStreetMap contributors" }),
+		sat: L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19, maxNativeZoom: 18, attribution: "Imagery &copy; Esri" }),
+		osm: L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "&copy; OpenStreetMap" })
+	};
+	var ofmUrl = API + "/api/tiles/ofm/{z}/{x}/{y}.png";
+	var ofm = L.tileLayer(ofmUrl, { minZoom: 7, maxZoom: 14, maxNativeZoom: 12, opacity: 0.85, attribution: "VFR: open flightmaps" });
+	ofm.on("tileerror", function () { if (ofm._url === ofmUrl) ofm.setUrl("https://nwy-tiles-api.prod.newaydata.com/tiles/{z}/{x}/{y}.png?path=latest/aero/latest"); });   // no Link: straight from open flightmaps
+
+	var gArea = L.layerGroup().addTo(map), gPattern = L.layerGroup().addTo(map), gRings = L.layerGroup().addTo(map),
+		gTrack = L.layerGroup().addTo(map), gObst = L.layerGroup().addTo(map), gApt = L.layerGroup().addTo(map),
+		gMetar = L.layerGroup().addTo(map), gMission = L.layerGroup().addTo(map), gTraffic = L.layerGroup().addTo(map), gPlane = L.layerGroup().addTo(map);
+	// terrain check against your altitude, relief, AI traffic (maplayers.js)
+	var terrainLayer = window.MapExtras ? MapExtras.terrain(L, API + "/api/tiles/dem/{z}/{x}/{y}.png") : null;
+	var reliefLayer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19, maxNativeZoom: 13, opacity: 0.3, keepBuffer: 1, updateWhenZooming: false, className: "relief", attribution: "Relief &copy; Esri" });
+	var tfc = window.MapExtras ? MapExtras.traffic(L, gTraffic, map, { onSelect: function (id) { tfcPopup(); } }) : null;
+	function tfcPopup() {
+		var t = tfc && tfc.selected();
+		if (!t) { map.closePopup(); return; }
+		var X = MapExtras, vs = t[10] || 0;
+		var h = "<b>" + esc(t[11] || t[6] || "?") + "</b>" + (t[11] && t[6] ? " (" + esc(t[6]) + ")" : "") + "<br>" + esc(t[7] || "") + " - " + X.KIND[t[9] || 0] +
+			(t[12] || t[13] ? "<br>" + esc(t[12] || "?") + " &#8594; " + esc(t[13] || "?") : "") + (t[14] ? "<br>" + esc(X.stateTxt(t[14])) : "") +
+			"<br>" + X.level(t) + (Math.abs(vs) >= 200 ? (vs > 0 ? " climbing " : " descending ") + Math.round(Math.abs(vs) / 100) * 100 + " fpm" : "") + ", " + Math.round(t[4]) + " kt" +
+			(me ? "<br>" + distNm(me.lat, me.lon, t[0], t[1]).toFixed(1) + " NM from you" : "");
+		L.popup({ offset: [0, -12], autoPan: false }).setLatLng([t[0], t[1]]).setContent(h).openOn(map);
+	}
+	map.on("popupclose", function () { if (tfc && tfc.selected()) tfc.select(null); });
+
+	var comms = [], siRaw = null, siNote = null;
+	var me = null, mission = null, fitted = false, follow = false, apiKey = "", lastSi = 0, track = [], trackId = null;
+
+	// ---------- helpers ----------
+	function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+	function toast(t) { var e = document.getElementById("toast"); e.textContent = t; e.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(function () { e.style.display = "none"; }, 1800); }
+	function copyText(t) {
+		var done = function () { toast("Copied: " + t); };
+		if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(done, function () { fallback(); });
+		else fallback();
+		function fallback() { var a = document.createElement("textarea"); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand("copy"); done(); } catch (e) { toast(t); } a.remove(); }
+	}
+	function rad(x) { return x * Math.PI / 180; }
+	function deg(x) { return x * 180 / Math.PI; }
+	function distNm(a, b, c, d) { var dl = rad(c - a), dn = rad(d - b); var h = Math.sin(dl / 2) * Math.sin(dl / 2) + Math.cos(rad(a)) * Math.cos(rad(c)) * Math.sin(dn / 2) * Math.sin(dn / 2); return 2 * 3440.065 * Math.asin(Math.sqrt(h)); }
+	function brg(a, b, c, d) { var y = Math.sin(rad(d - b)) * Math.cos(rad(c)), x = Math.cos(rad(a)) * Math.sin(rad(c)) - Math.sin(rad(a)) * Math.cos(rad(c)) * Math.cos(rad(d - b)); return (deg(Math.atan2(y, x)) + 360) % 360; }
+	function dest(lat, lon, b, nm) { var d = nm / 3440.065, t = rad(b), p1 = rad(lat), l1 = rad(lon); var p2 = Math.asin(Math.sin(p1) * Math.cos(d) + Math.cos(p1) * Math.sin(d) * Math.cos(t)); var l2 = l1 + Math.atan2(Math.sin(t) * Math.sin(d) * Math.cos(p1), Math.cos(d) - Math.sin(p1) * Math.sin(p2)); return [deg(p2), deg(l2)]; }
+	// magnetic variation, rough for Central Europe 2026 (about +3 to +5 E): only for headings to fly
+	function magVar(lat, lon) { return 2.5 + (lon - 5) * 0.12; }
+	function mag(t, lat, lon) { return (t - magVar(lat, lon) + 360) % 360; }
+	function h3(v) { var r = Math.round(v) % 360; return String(r === 0 ? 360 : r).padStart(3, "0"); }
+	function ddm(v, pos, neg, w) { var h = v < 0 ? neg : pos, a = Math.abs(v), d = Math.floor(a), m = (a - d) * 60; if (m >= 59.995) { d++; m = 0; } return h + String(d).padStart(w, "0") + "°" + m.toFixed(2).padStart(5, "0") + "'"; }
+	function dms(v, pos, neg, w) { var h = v < 0 ? neg : pos, a = Math.abs(v), d = Math.floor(a), mm = (a - d) * 60, m = Math.floor(mm), s = (mm - m) * 60; if (s >= 59.95) { s = 0; m++; } if (m >= 60) { m = 0; d++; } return h + String(d).padStart(w, "0") + "°" + String(m).padStart(2, "0") + "'" + s.toFixed(1).padStart(4, "0") + '"'; }
+	function pos(lat, lon) { return ddm(lat, "N", "S", 2) + " " + ddm(lon, "E", "W", 3); }
+	function nmTxt(n) { return n < 10 ? n.toFixed(1) : String(Math.round(n)); }
+	function getJson(url, ms) {
+		var c = new AbortController(), t = setTimeout(function () { c.abort(); }, ms || 8000);
+		return fetch(url, { cache: "no-store", signal: c.signal }).then(function (r) {
+			clearTimeout(t);
+			if (r.status === 202) return { loading: true };
+			if (!r.ok) throw new Error("HTTP " + r.status);
+			return r.json();
+		}, function (e) { clearTimeout(t); throw e; });
+	}
+
+	// ---------- data: SayIntentions flight data (every 3 s) and the mission (every 12 s) ----------
+	function readSi() {
+		var a = getJson(API + "/api/si", 3000);
+		return a.catch(function () { return getJson("http://127.0.0.1:43117/flightJSON", 3000); });   // no Link: SayIntentions on this PC (no query string - it answers 404 to one)
+	}
+	// SayIntentions: api_key, wind, altitude - and the position only while the sim (Link) gives none
+	function takeSi(j) {
+		var fd = j.flight_details || j, t = fd.telemetry || {};
+		siRaw = fd;
+		siNote = j.broadcast && (j.broadcast.title || j.broadcast.message) ? j.broadcast : null;      // banner of the SayIntentions app
+		var c = String(fd.coordinates || "").split(",");
+		var lat = parseFloat(c[0]), lon = parseFloat(c[1]);
+		if (!isFinite(lat)) return false;
+		var first = !me;
+		siMe = { lat: lat, lon: lon, hdgT: ((parseFloat(t.heading_magnetic_deg != null ? t.heading_magnetic_deg : fd.heading) || 0) + magVar(lat, lon)) % 360,
+			msl: parseFloat(t.altitude_msl_ft), agl: parseFloat(t.altitude_agl_ft), tas: parseFloat(t.true_airspeed_kt),
+			wdir: parseFloat(t.wind_direction_deg), wspd: parseFloat(t.wind_speed_kt), ground: String(t.on_ground != null ? t.on_ground : fd.on_ground) === "1",
+			airport: fd.current_airport || "" };
+		if (fd.api_key) apiKey = fd.api_key;
+		lastSi = Date.now();
+		merge();
+		if (first) { if (!mission) state(); renderSide(); }
+		return true;
+	}
+	function pollSi() {
+		if (wsUp && Date.now() - lastSi < 20000) return;           // the WebSocket brings it
+		readSi().then(function (j) { if (!takeSi(j)) throw new Error("no position"); }).catch(function (e) {
+			if (simLive()) return;
+			var el = document.getElementById("state");
+			el.className = "state bad";
+			el.textContent = LINK ? "SayIntentions not running on the sim PC" : "no data - start VFRaTc Link or SayIntentions on this PC";
+		});
+	}
+
+	// ---------- live position: the Link's WebSocket (SimConnect, every second), moved on in between ----------
+	var siMe = null, sim = null, ws = null, wsUp = false, wsFails = 0;
+	function simLive() { return sim && performance.now() - sim.at < 4000; }
+	function connectWs() {
+		var url = LINK ? (location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws" : "ws://127.0.0.1:41730/ws";
+		try { ws = new WebSocket(url); } catch (e) { retryWs(); return; }
+		ws.onopen = function () { wsUp = true; wsFails = 0; };
+		ws.onmessage = function (e) { var d; try { d = JSON.parse(e.data); } catch (x) { return; } onWs(d); };
+		ws.onclose = function () { wsUp = false; ws = null; retryWs(); };
+		ws.onerror = function () {};
+	}
+	function onWs(d) {
+		(Array.isArray(d) ? d : [d]).forEach(function (m) {
+			if (m.t === "state" && m.sim && isFinite(m.sim.lat)) {
+				var s = m.sim, same = sim && s.lat === sim.lat && s.lon === sim.lon ? (sim.same || 0) + 1 : 0;
+				if (same === 1) { sim.same = 1; return; }      // one repeat can be the timing of the Link: keep moving on
+				sim = { lat: s.lat, lon: s.lon, gs: s.gs || 0, same: same, paused: same >= 2 && (s.gs || 0) > 1, trk: isFinite(s.trk) ? s.trk : s.hdg, hdgT: s.hdg, fuelLb: s.fuelLb, flowPph: s.flowPph, zulu: s.zulu, alt: s.alt, vs: s.vs, wdir: s.windDir, wspd: s.windKt, ground: !!s.onGround, at: performance.now() };
+				merge();
+				if (tfc && S.traffic) { tfc.update(m.traffic || [], { lat: s.lat, lon: s.lon, alt: s.alt }); }
+			} else if (m.t === "si" && m.d) takeSi(m.d);
+		});
+	}
+	function retryWs() { wsFails++; setTimeout(connectWs, Math.min(10000, 1000 * wsFails)); }
+
+	// "me": the newest position (sim first, SayIntentions otherwise) plus what only SayIntentions knows
+	function merge() {
+		var live = simLive(), b = siMe || {};
+		if (!live && !siMe) return;
+		var first = !me, shown = me && me.live && live ? nowPos() : null;
+		me = {
+			lat: live ? sim.lat : b.lat, lon: live ? sim.lon : b.lon, hdgT: live ? sim.hdgT : b.hdgT,
+			gs: live ? sim.gs : b.tas, trk: live ? sim.trk : b.hdgT,
+			msl: live && isFinite(sim.alt) ? sim.alt : b.msl, agl: b.agl, tas: isFinite(b.tas) ? b.tas : live ? sim.gs : NaN,
+			wdir: live && isFinite(sim.wdir) ? sim.wdir : b.wdir, wspd: live && isFinite(sim.wspd) ? sim.wspd : b.wspd,
+			ground: live ? sim.ground : b.ground, paused: live && sim.paused, airport: b.airport || "", live: live, at: live ? sim.at : performance.now()
+		};
+		if (shown) { var dLat = shown[0] - me.lat, dLon = shown[1] - me.lon; if (Math.abs(dLat) < 0.01 && Math.abs(dLon) < 0.01) me.corr = [dLat, dLon]; }   // a jump of more than about 1 km (slew, teleport): no blending
+		addTrack();
+		if (first) { drawPlane(); renderSide(); }
+	}
+	// where the aircraft is now: the last fix moved on along the track (at most 3 s)
+	function nowPos() {
+		if (!me) return null;
+		var dt = Math.min(1.6, (performance.now() - me.at) / 1000);
+		var p = !me.live || me.paused || !(me.gs > 1) || dt <= 0 ? [me.lat, me.lon] : dest(me.lat, me.lon, me.trk, me.gs * dt / 3600);
+		if (me.corr) { var k = 1 - (performance.now() - me.at) / 600; if (k > 0) { p = [p[0] + me.corr[0] * k, p[1] + me.corr[1] * k]; } else me.corr = null; }
+		return p;
+	}
+	function pollMission() {
+		if (!apiKey) return;
+		getJson("https://apipri.sayintentions.ai/sapi/getCommsHistory?api_key=" + encodeURIComponent(apiKey), 10000).then(function (h) {
+			var m = h && h.mission && isFinite(parseFloat(h.mission.lat)) ? h.mission : null;
+			if (h && Array.isArray(h.comm_history)) comms = h.comm_history;
+			if (m) { m.lat = parseFloat(m.lat); m.lon = parseFloat(m.lon); m.dlat = parseFloat(m.dropoff_location_lat); m.dlon = parseFloat(m.dropoff_location_lon); }
+			var changed = !mission || !m || mission.id !== m.id || mission.lat !== m.lat || mission.lon !== m.lon;
+			mission = m;
+			if (m && trackId !== m.id) startTrack(m.id);
+			if (changed) { fitted = false; targetKey = (m && localStorage.getItem("resq.target." + m.id)) || "site"; T = null; refreshTarget(); drawMission(); drawPattern(); drawRings(); loadAround(); if (courseLn) { gPlane.removeLayer(courseLn); courseLn = null; } drawPlane(); }
+			state();
+			renderSide();
+			if (window.APP) APP.data();          // the other pages: after the mission is known
+		}).catch(function () {});
+	}
+	function state() {
+		var el = document.getElementById("state");
+		el.className = "state";
+		el.textContent = "live - " + (LINK ? "via VFRaTc Link" : "this PC") + " - " + new Date().toISOString().slice(11, 19) + "Z" + (mission ? " - mission " + mission.id : " - no active mission");
+	}
+
+	// ---------- own track (kept per mission) ----------
+	function startTrack(id) {
+		trackId = id;
+		try { track = JSON.parse(localStorage.getItem("resq.track." + id) || "[]"); } catch (e) { track = []; }
+	}
+	function addTrack() {
+		if (!me) return;
+		var l = track[track.length - 1];
+		if (l && distNm(l[0], l[1], me.lat, me.lon) < 0.03) return;      // about 55 m
+		track.push([+me.lat.toFixed(5), +me.lon.toFixed(5)]);
+		if (track.length > 2000) track.shift();
+		if (trackId) try { localStorage.setItem("resq.track." + trackId, JSON.stringify(track)); } catch (e) {}
+		drawTrack();
+	}
+	function drawTrack() {
+		gTrack.clearLayers();
+		if (!S.track || track.length < 2) return;
+		L.polyline(track, { color: "#ffe066", weight: 2, opacity: 0.85, dashArray: "2 5", interactive: false }).addTo(gTrack);
+	}
+
+	// ---------- drawing ----------
+	// the aircraft marker and the course line stay; the animation moves them (no redraw)
+	var planeMk = null, planeRot = null, courseLn = null, lastFollow = 0, lastLive = 0;
+	function drawPlane() {
+		if (!me) { gPlane.clearLayers(); planeMk = courseLn = null; return; }
+		if (!planeMk) {
+			var icon = L.divIcon({ className: "", html: '<div class="plane" style="width:30px;height:30px;will-change:transform"><svg viewBox="0 0 30 30" width="30" height="30"><polygon points="15,1 22,27 15,21 8,27" fill="#ffffff" stroke="#000" stroke-width="1.2"/></svg></div>', iconSize: [30, 30], iconAnchor: [15, 15] });
+			planeMk = L.marker([me.lat, me.lon], { icon: icon, interactive: false, zIndexOffset: 1000 }).addTo(gPlane);
+			planeRot = null;
+		}
+		if (T && !courseLn) courseLn = L.polyline([[me.lat, me.lon], [T.lat, T.lon]], { color: T.color, weight: 3, opacity: 0.9, interactive: false }).addTo(gPlane);
+		if (!T && courseLn) { gPlane.removeLayer(courseLn); courseLn = null; }
+		if (!fitted && !mission) { map.setView([me.lat, me.lon], 11); fitted = true; }
+		animate();
+	}
+	function animate() {
+		var p = nowPos();
+		if (!p || !planeMk) return;
+		planeMk.setLatLng(p);
+		var el = planeMk.getElement(), r = planeRot;
+		if (el && (r = el.querySelector(".plane"))) r.style.transform = "rotate(" + (me.hdgT || 0).toFixed(1) + "deg)";
+		if (courseLn && T) courseLn.setLatLngs([p, [T.lat, T.lon]]);
+		if (tfc && S.traffic) tfc.animate();
+		if (terrainLayer && S.terrain && sim && simLive()) terrainLayer.setAlt(sim.ground ? "ground" : !isFinite(sim.alt) ? null : sim.alt + (sim.paused ? 0 : (sim.vs || 0) * Math.min(1.6, (performance.now() - sim.at) / 1000) / 60));
+		var t = performance.now();
+		if (follow && t - lastFollow > 200) { lastFollow = t; map.panTo(p, { animate: false }); }
+		if (t - lastLive > 500) { lastLive = t; updateLive(p); }
+	}
+	var lastFrame = 0;
+	(function loop() { lastFrame = performance.now(); try { animate(); } catch (e) {} requestAnimationFrame(loop); })();
+	setInterval(function () { if (performance.now() - lastFrame > 150) try { animate(); } catch (e) {} }, 80);   // no animation frames (background, some browsers): 12 per second
+	function drawMission() {
+		gMission.clearLayers(); gArea.clearLayers();
+		var m = mission;
+		if (!m) return;
+		var r = Number(m.search_radius_miles) || 0;
+		if (S.area && r) L.circle([m.lat, m.lon], { radius: r * MI, color: "#e8553f", weight: 2, dashArray: "7 6", fillColor: "#e8553f", fillOpacity: 0.07, interactive: false }).addTo(gArea);
+		L.circleMarker([m.lat, m.lon], { radius: 10, color: "#fff", weight: 2.5, fillColor: "#e8553f", fillOpacity: 1 }).addTo(gMission)
+			.bindTooltip("SITE", { permanent: true, direction: "right", className: "lbl", offset: [12, 0] })
+			.bindPopup("<b>Incident site</b><br>" + pos(m.lat, m.lon) + "<br>" + m.lat.toFixed(4) + ", " + m.lon.toFixed(4));
+		if (isFinite(m.dlat)) {
+			L.polyline([[m.lat, m.lon], [m.dlat, m.dlon]], { color: "#46c28a", weight: 2, dashArray: "4 7", interactive: false }).addTo(gMission);
+			L.circleMarker([m.dlat, m.dlon], { radius: 9, color: "#fff", weight: 2.5, fillColor: "#46c28a", fillOpacity: 1 }).addTo(gMission)
+				.bindTooltip((m.dropoff_location_icao || "DROP") + " drop-off", { permanent: true, direction: "right", className: "lbl", offset: [12, 0] })
+				.bindPopup("<b>Drop-off " + esc(m.dropoff_location_icao || "") + "</b><br>" + pos(m.dlat, m.dlon));
+		}
+		if (T && T.k === "base") L.circleMarker([T.lat, T.lon], { radius: 9, color: "#fff", weight: 2.5, fillColor: T.color, fillOpacity: 1 }).addTo(gMission).bindTooltip(T.short + " base", { permanent: true, direction: "right", className: "lbl", offset: [12, 0] });
+		if (T) L.circleMarker([T.lat, T.lon], { radius: 17, color: T.color, weight: 3, fill: false, dashArray: "5 4", interactive: false }).addTo(gMission);
+		if (!fitted) fit();
+	}
+	function fit() {
+		if (!mission) { if (me) map.setView([me.lat, me.lon], 11); return; }
+		var pts = [[mission.lat, mission.lon]];
+		if (isFinite(mission.dlat)) pts.push([mission.dlat, mission.dlon]);
+		if (T) pts.push([T.lat, T.lon]);
+		if (me) pts.push([me.lat, me.lon]);
+		map.fitBounds(L.latLngBounds(pts).pad(0.2), { maxZoom: 13 });
+		fitted = true;
+		follow = false; btns();
+	}
+	function drawRings() {
+		gRings.clearLayers();
+		if (!S.rings || !mission) return;
+		[0.5, 1, 2, 5].forEach(function (n) {
+			L.circle([mission.lat, mission.lon], { radius: n * NM, color: "#9fb4c8", weight: 1, fill: false, dashArray: "2 6", interactive: false }).addTo(gRings);
+			L.marker(dest(mission.lat, mission.lon, 0, n), { icon: L.divIcon({ className: "", html: '<div style="color:#cfe0ee;font:bold 10px Consolas;text-shadow:0 0 3px #000;white-space:nowrap">' + n + " NM</div>", iconSize: [40, 12], iconAnchor: [20, 6] }), interactive: false }).addTo(gRings);
+		});
+	}
+
+	// ---------- search patterns (IAMSAR): expanding square and sector search ----------
+	function patternPoints() {
+		var m = mission;
+		if (!m || S.pattern === "none") return { line: [], wps: [] };
+		var s = Math.max(0.05, Number(S.spacing) || 0.3), b = Number(S.patBrg) || 0, r = (Number(m.search_radius_miles) || 3) * MI / NM;
+		var c = [m.lat, m.lon], line = [c], wps = [];
+		var add = function (q, wp) { line.push(q); if (wp !== false) wps.push(q); };
+		// a point of the search box: "along" NM on the axis b, "across" NM to the right of it
+		var box = function (along, across) { var q = dest(c[0], c[1], b, along); return across ? dest(q[0], q[1], (b + 90) % 360, across) : q; };
+		if (S.pattern === "ss") {
+			// expanding square: legs s, s, 2s, 2s, 3s ... with 90 deg right turns, until it covers the search area
+			var h = b, len = s, cur = c, n = 0;
+			while (n < 40) {
+				for (var k = 0; k < 2 && n < 40; k++) { cur = dest(cur[0], cur[1], h, len); add(cur); h = (h + 90) % 360; n++; }
+				if (len / 2 > r) break;
+				len += s;
+			}
+		} else if (S.pattern === "vs") {
+			// sector: three triangles through the datum, 120 deg right turns, the next one 30 deg further
+			var L1 = Math.min(r, Math.max(s * 4, 0.5));
+			for (var t = 0; t < 3; t++) {
+				var a = (b + t * 30) % 360, p1 = dest(c[0], c[1], a, L1), p2 = dest(p1[0], p1[1], (a + 120) % 360, L1);
+				add(p1); add(p2); add(c);
+			}
+		} else if (S.pattern === "ps" || S.pattern === "cs") {
+			// parallel sweep: legs along the axis, stepping across; creeping line: legs across, stepping along the axis
+			line = []; wps = [];
+			var nTr = Math.min(40, Math.max(2, Math.ceil(2 * r / s)));
+			for (var i = 0; i < nTr; i++) {
+				var off = -r + s / 2 + i * s, fwd = i % 2 === 0;
+				var e1 = S.pattern === "ps" ? box(fwd ? -r : r, off) : box(off, fwd ? -r : r);
+				var e2 = S.pattern === "ps" ? box(fwd ? r : -r, off) : box(off, fwd ? r : -r);
+				add(e1); add(e2);
+			}
+		} else if (S.pattern === "ts") {
+			// track line (return): along the track from the base to the site at s to one side, back at s to the other side
+			var bs = aptByIdent(m.airport), from = bs ? [bs[2], bs[3]] : me ? [me.lat, me.lon] : null;
+			if (!from) return { line: [], wps: [] };
+			line = []; wps = [];
+			var tr = brg(from[0], from[1], c[0], c[1]), beyond = dest(c[0], c[1], tr, Math.min(r, 1));
+			add(dest(from[0], from[1], (tr + 90) % 360, s / 2)); add(dest(beyond[0], beyond[1], (tr + 90) % 360, s / 2));
+			add(dest(beyond[0], beyond[1], (tr + 270) % 360, s / 2)); add(dest(from[0], from[1], (tr + 270) % 360, s / 2));
+		} else if (S.pattern === "ct") {
+			// contour / orbit: rings around the site every s NM out to the search radius (mountains: one ring per height, 500 ft lower each)
+			line = []; wps = [];
+			var rings = Math.min(12, Math.max(1, Math.round(r / s)));
+			for (var g = 1; g <= rings; g++) {
+				var rr = g * s;
+				for (var deg = 0; deg <= 360; deg += 15) add(dest(c[0], c[1], (b + deg) % 360, rr), deg === 0);
+			}
+		}
+		return { line: line, wps: wps };
+	}
+	var PATTERN_TXT = {
+		ss: "Expanding square (SS): start over the site, 90° right turns, legs grow every second turn. Position fairly exact, small area.",
+		vs: "Sector (VS): three triangles through the site, 120° right turns, 30° further each time. Small area, e.g. a person on a slope - flown fast.",
+		ps: "Parallel sweep (PS): parallel legs along the axis over the whole search area, one track spacing apart. Large area, position unsure.",
+		cs: "Creeping line (CS): legs across the axis, creeping along it - the most likely end of the area first (set the axis towards it).",
+		ts: "Track line (TS, return): along the route from the base to the site on one side, back on the other. A missing walker or aircraft on a known route.",
+		ct: "Contour / orbit (CT): rings around the site, one track spacing apart. Mountains: fly each ring at one height along the slope, then 500 ft lower."
+	};
+	function drawPattern() {
+		gPattern.clearLayers();
+		var pp = patternPoints(), p = pp.line;
+		if (p.length < 2) return;
+		L.polyline(p, { color: "#3fd0ff", weight: 2.5, opacity: 0.95, interactive: false }).addTo(gPattern);
+		pp.wps.forEach(function (q, i) {
+			L.circleMarker(q, { radius: 3.5, color: "#3fd0ff", weight: 1, fillColor: "#0b2430", fillOpacity: 1 }).addTo(gPattern)
+				.bindPopup("<b>SAR" + String(i + 1).padStart(2, "0") + "</b><br>" + pos(q[0], q[1]));
+		});
+	}
+
+	// ---------- obstacles, airports / helipads (from the Link, per 1 x 1 degree cell) ----------
+	var cells = { obst: {}, apt: {} };
+	function cellKeys() {
+		var b = map.getBounds(), out = [];
+		var s = Math.floor(b.getSouth()), n = Math.floor(b.getNorth()), w = Math.floor(b.getWest()), e = Math.floor(b.getEast());
+		for (var la = s; la <= n; la++) for (var lo = w; lo <= e; lo++) out.push([la, lo]);
+		if (mission) { var k = [Math.floor(mission.lat), Math.floor(mission.lon)]; if (!out.some(function (o) { return o[0] === k[0] && o[1] === k[1]; })) out.unshift(k); }
+		return out.slice(0, 9);
+	}
+	function loadCell(kind, la, lo) {
+		var key = la + "/" + lo, c = cells[kind][key];
+		if (c && (c.data || c.busy || (c.failed && Date.now() - c.failed < 60000))) return;
+		cells[kind][key] = { busy: true };
+		getJson(API + "/api/" + kind + "/" + key, 30000).then(function (d) {
+			if (d && d.loading) { cells[kind][key] = {}; setTimeout(function () { loadCell(kind, la, lo); }, 4000); return; }
+			if (!d || d.error) { cells[kind][key] = { failed: Date.now(), err: d && d.error }; return; }
+			cells[kind][key] = { data: d };
+			if (kind === "obst") drawObst(); else drawApt();
+			renderSide();
+		}).catch(function () { cells[kind][key] = { failed: Date.now() }; });
+	}
+	function loadAround() {
+		var z = map.getZoom();
+		cellKeys().forEach(function (k) {
+			if (S.obst && (z >= 10 || mission)) loadCell("obst", k[0], k[1]);
+			if (S.apt && z >= 8) loadCell("apt", k[0], k[1]);
+		});
+		if (S.metar) loadMetar();
+	}
+	var OBST = {
+		power: { c: "#ffb020", n: "Power line" }, cable: { c: "#ff4fd8", n: "Cable car / lift / rope" }, catenary: { c: "#d0a060", n: "Railway catenary" }, bridge: { c: "#b0b0b0", n: "Bridge" },
+		wind: { c: "#ffffff", n: "Wind turbine" }, mast: { c: "#ff5a5a", n: "Mast / antenna" }, tower: { c: "#ff5a5a", n: "Tower" }, chimney: { c: "#ff5a5a", n: "Chimney" },
+		crane: { c: "#ff8a5a", n: "Crane" }, building: { c: "#ff8a5a", n: "Building" }, pole: { c: "#ff8a5a", n: "Pole" }
+	};
+	function obstList() {
+		var out = [];
+		Object.keys(cells.obst).forEach(function (k) {
+			var d = cells.obst[k].data;
+			if (!d) return;
+			(d.p || []).forEach(function (o) { out.push({ t: "p", kind: o[0], lat: o[1], lon: o[2], h: o[3], top: o[4], est: o[5] }); });
+			(d.l || []).forEach(function (o) { out.push({ t: "l", kind: o[0], h: o[1], top: o[2], est: o[3], c: o[4] }); });
+		});
+		return out;
+	}
+	function obstPopup(o) {
+		var t = OBST[o.kind] || { n: o.kind };
+		return "<b>" + esc(t.n) + "</b><br>" + (o.h ? (o.est ? "about " : "") + Math.round(o.h * FT) + " ft AGL" : "height unknown") + (o.top ? "<br>top " + Math.round(o.top * FT) + " ft MSL" : "") + (o.est ? "<br><span style=\"color:#f0c890\">height estimated</span>" : "");
+	}
+	function drawObst() {
+		gObst.clearLayers();
+		if (!S.obst) return;
+		var z = map.getZoom(), b = map.getBounds().pad(0.3);
+		if (z < 10) return;
+		obstList().forEach(function (o) {
+			var st = OBST[o.kind] || { c: "#ff8a5a" };
+			if (o.t === "l") {
+				var ll = []; for (var i = 0; i + 1 < o.c.length; i += 2) ll.push([o.c[i], o.c[i + 1]]);
+				if (!ll.length || !ll.some(function (q) { return b.contains(q); })) return;
+				var cable = o.kind === "cable";
+				L.polyline(ll, { color: st.c, weight: cable ? 3 : 2.2, opacity: 0.95, dashArray: cable ? "8 4" : null }).addTo(gObst).bindPopup(obstPopup(o));
+			} else {
+				if (!b.contains([o.lat, o.lon])) return;
+				var html = o.kind === "wind"
+					? '<svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="2" fill="#fff"/><path d="M9 9 L9 1 M9 9 L2 13 M9 9 L16 13" stroke="#fff" stroke-width="2"/><path d="M9 9 L9 1 M9 9 L2 13 M9 9 L16 13" stroke="#000" stroke-width="0.6"/></svg>'
+					: '<svg width="14" height="16" viewBox="0 0 14 16"><polygon points="7,1 13,15 1,15" fill="' + st.c + '" stroke="#000" stroke-width="1"/></svg>';
+				L.marker([o.lat, o.lon], { icon: L.divIcon({ className: "", html: html, iconSize: [18, 18], iconAnchor: [9, 9] }) }).addTo(gObst).bindPopup(obstPopup(o));
+			}
+		});
+	}
+	// obstacles near the site: distance from the site to the nearest point of each
+	function obstNear(lat0, lon0, maxNm) {
+		var out = [];
+		obstList().forEach(function (o) {
+			var d = Infinity, at = null;
+			if (o.t === "l") { for (var i = 0; i + 1 < o.c.length; i += 2) { var x = distNm(lat0, lon0, o.c[i], o.c[i + 1]); if (x < d) { d = x; at = [o.c[i], o.c[i + 1]]; } } }
+			else { d = distNm(lat0, lon0, o.lat, o.lon); at = [o.lat, o.lon]; }
+			if (d <= maxNm) out.push({ o: o, d: d, b: brg(lat0, lon0, at[0], at[1]) });
+		});
+		return out.sort(function (a, b) { return a.d - b.d; });
+	}
+	function aptList() {
+		var out = [];
+		Object.keys(cells.apt).forEach(function (k) { var d = cells.apt[k].data; if (d) (d.apt || []).forEach(function (a) { out.push(a); }); });
+		return out;
+	}
+	function isHeliport(a) { return (a[7] || []).length > 0 && !(a[5] || []).length; }
+	function aptPopup(a) {
+		var f = (a[6] || []).slice(0, 6).map(function (x) { return esc(x[0]) + " " + Number(x[1]).toFixed(3) + (x[2] ? " " + esc(x[2]) : ""); }).join("<br>");
+		return "<b>" + esc(a[0]) + "</b> " + esc(a[1] || "") + "<br>elevation " + Math.round(a[4]) + " ft" +
+			((a[5] || []).length ? "<br>runways " + a[5].map(function (r) { return esc(r[0]); }).join(", ") : "") +
+			((a[7] || []).length ? "<br>helipads " + a[7].length : "") + (f ? "<br>" + f : "") +
+			"<br>" + pos(a[2], a[3]);
+	}
+	function drawApt() {
+		gApt.clearLayers();
+		if (!S.apt) return;
+		var z = map.getZoom(), b = map.getBounds().pad(0.2);
+		if (z < 8) return;
+		aptList().forEach(function (a) {
+			if (!b.contains([a[2], a[3]])) return;
+			var heli = isHeliport(a);
+			if (heli || z >= 9) {
+				var icon = heli ? L.divIcon({ className: "", html: '<div class="heli">H</div>', iconSize: [18, 18], iconAnchor: [9, 9] })
+					: L.divIcon({ className: "", html: '<div style="width:12px;height:12px;border-radius:50%;background:#2d7fd3;border:2px solid #fff"></div>', iconSize: [12, 12], iconAnchor: [6, 6] });
+				var mk = L.marker([a[2], a[3]], { icon: icon, zIndexOffset: heli ? 300 : 200 }).addTo(gApt).bindPopup(aptPopup(a));
+				if (z >= 10) mk.bindTooltip(a[0], { permanent: true, direction: "right", className: "lbls", offset: [8, 0] });
+			}
+			if (z >= 13) (a[7] || []).forEach(function (h) {
+				if (heli && (a[7] || []).length === 1) return;
+				L.marker([h[0], h[1]], { icon: L.divIcon({ className: "", html: '<div class="heli pad">H</div>', iconSize: [15, 15], iconAnchor: [7, 7] }) }).addTo(gApt)
+					.bindPopup("<b>Helipad</b> at " + esc(a[0]) + "<br>heading " + h3(h[2]) + "<br>" + Math.round(h[3]) + " x " + Math.round(h[4]) + " m<br>" + pos(h[0], h[1]));
+			});
+		});
+	}
+	function heliportsNear(lat, lon, n) {
+		return aptList().filter(isHeliport).map(function (a) { return { a: a, d: distNm(lat, lon, a[2], a[3]), b: brg(lat, lon, a[2], a[3]) }; })
+			.sort(function (x, y) { return x.d - y.d; }).slice(0, n);
+	}
+
+	// ---------- METAR (flight category dots) ----------
+	var metars = [], metarAt = 0, metarBox = "";
+	function loadMetar() {
+		var b = map.getBounds().pad(0.5);
+		var box = [Math.floor(b.getSouth()), Math.floor(b.getWest()), Math.ceil(b.getNorth()), Math.ceil(b.getEast())];
+		if (box[2] - box[0] > 12 || box[3] - box[1] > 16) return;
+		var key = box.join(",");
+		if (key === metarBox && Date.now() - metarAt < 600000) return;
+		metarBox = key; metarAt = Date.now();
+		getJson(API + "/api/wx/metar?bbox=" + key, 15000).then(function (d) { metars = Array.isArray(d) ? d : []; drawMetar(); renderSide(); }).catch(function () { metarAt = 0; });
+	}
+	var CAT = { VFR: "#46c28a", MVFR: "#4a90e2", IFR: "#e8553f", LIFR: "#d24fd8" };
+	function drawMetar() {
+		gMetar.clearLayers();
+		if (!S.metar) return;
+		metars.forEach(function (m) {
+			if (!isFinite(m.lat)) return;
+			L.circleMarker([m.lat, m.lon], { radius: 6, color: "#000", weight: 1, fillColor: CAT[m.fltCat] || "#888", fillOpacity: 1 }).addTo(gMetar)
+				.bindPopup("<b>" + esc(m.icaoId) + "</b> " + esc(m.fltCat || "") + "<br>" + esc(m.rawOb || ""));
+		});
+	}
+
+	// ---------- targets: the site, the hospital (drop-off), the home base - the pilot chooses ----------
+	var targetKey = "site", T = null;
+	function aptByIdent(id) { if (!id) return null; var l = aptList(); for (var i = 0; i < l.length; i++) if (l[i][0] === id) return l[i]; return null; }
+	function targets() {
+		var m = mission, out = [];
+		if (!m) return out;
+		out.push({ k: "site", btn: "SITE", name: "the site", short: "SITE", lat: m.lat, lon: m.lon, color: "#e8553f" });
+		if (isFinite(m.dlat)) {
+			var ic = m.dropoff_location_icao || "DROP";
+			out.push({ k: "hosp", btn: "HOSPITAL " + ic, name: ic + " (hospital)", short: ic, icao: m.dropoff_location_icao || "", lat: m.dlat, lon: m.dlon, apt: aptByIdent(m.dropoff_location_icao), color: "#46c28a" });
+		}
+		var b = aptByIdent(m.airport);
+		if (b && m.airport !== m.dropoff_location_icao) out.push({ k: "base", btn: "BASE " + b[0], name: b[0] + " (base)", short: b[0], icao: b[0], lat: b[2], lon: b[3], apt: b, color: "#6aa7e0" });
+		return out;
+	}
+	function refreshTarget() {
+		var l = targets(), old = T ? T.k + T.lat + T.lon + !!T.apt : "";
+		T = l.filter(function (x) { return x.k === targetKey; })[0] || l[0] || null;
+		if (T && T.k !== targetKey && targetKey !== "site") T = l[0];        // base not known yet: the site
+		if ((T ? T.k + T.lat + T.lon + !!T.apt : "") !== old) { drawMission(); if (courseLn) courseLn.setStyle({ color: T ? T.color : "#e8553f" }); lastLive = 0; return true; }
+		return false;
+	}
+	function setTarget(k) {
+		targetKey = k;
+		if (mission) try { localStorage.setItem("resq.target." + mission.id, k); } catch (e) {}
+		refreshTarget();
+		renderSide();
+		var tl = targets().filter(function (x) { return x.k === k; })[0];
+		if (tl) toast("Target: " + tl.btn);
+	}
+	function cycleTarget() {
+		var l = targets();
+		if (!l.length) return;
+		var i = l.map(function (x) { return x.k; }).indexOf(T ? T.k : "");
+		setTarget(l[(i + 1) % l.length].k);
+	}
+	function targetElevFt(t) {
+		if (!t) return null;
+		if (t.apt && isFinite(t.apt[4])) return Math.round(t.apt[4]);
+		var e = elevAt(t.lat, t.lon);
+		return e == null ? null : Math.round(e * FT);
+	}
+
+	// ---------- terrain height (Terrain Tiles, "terrarium" PNG via the Link), metres, per position ----------
+	var elevCache = {};
+	function elevAt(lat, lon) {
+		var key = lat.toFixed(5) + "," + lon.toFixed(5);
+		if (elevCache[key] !== undefined) return elevCache[key];
+		elevCache[key] = null;
+		var z = 12, n = Math.pow(2, z), xf = (lon + 180) / 360 * n, lr = rad(lat), yf = (1 - Math.log(Math.tan(lr) + 1 / Math.cos(lr)) / Math.PI) / 2 * n;
+		var x = Math.floor(xf), y = Math.floor(yf), px = Math.floor((xf - x) * 256), py = Math.floor((yf - y) * 256);
+		var img = new Image();
+		img.crossOrigin = "anonymous";
+		img.onload = function () {
+			try {
+				var cv = document.createElement("canvas"); cv.width = 256; cv.height = 256;
+				var cx = cv.getContext("2d"); cx.drawImage(img, 0, 0);
+				var p = cx.getImageData(px, py, 1, 1).data;
+				elevCache[key] = (p[0] * 256 + p[1] + p[2] / 256) - 32768;
+				renderSide();
+			} catch (e) {}
+		};
+		img.onerror = function () { setTimeout(function () { delete elevCache[key]; }, 20000); };
+		img.src = API + "/api/tiles/dem/" + z + "/" + x + "/" + y + ".png";
+		return null;
+	}
+
+	// ---------- side panel ----------
+	var gpsTab = S.gps;
+	// the live numbers (twice a second, no redraw of the panel)
+	function setTxt(id, t, color) { var e = document.getElementById(id); if (!e) return; if (e.textContent !== t) e.textContent = t; if (color !== undefined) e.style.color = color; }
+	function updateLive(p) {
+		if (!T || !me || !p) return;
+		var t = brg(p[0], p[1], T.lat, T.lon), d = distNm(p[0], p[1], T.lat, T.lon);
+		var spd = me.gs > 20 ? me.gs : me.tas, eta = spd > 20 ? d / spd * 60 : null;
+		setTxt("lvBig", h3(mag(t, T.lat, T.lon)) + "° M   " + (d < 1 ? d.toFixed(2) : nmTxt(d)) + " NM");
+		setTxt("lvSub", h3(t) + "° true" + (eta != null ? " - " + (eta < 1 ? Math.round(eta * 60) + " s" : Math.round(eta) + " min") + " at " + Math.round(spd) + " kt" + (me.live ? " GS" : " TAS") : ""));
+		setTxt("lvSrc", me.live ? (me.paused ? "SIM PAUSED" : "LIVE SIM") : "SayIntentions (slow)", me.live ? "#46c28a" : "#f0c890");
+		var elevFt = targetElevFt(T);
+		var dh = elevFt != null && isFinite(me.msl) ? Math.round((me.msl - elevFt) / 10) * 10 : null;
+		setTxt("lvRel", dh == null ? "..." : (dh >= 0 ? "+" : "") + dh.toLocaleString("en") + " ft", dh != null && dh < 300 ? "#f0c890" : "#fff");
+		setTxt("lvWind", isFinite(me.wdir) ? h3(me.wdir) + "/" + String(Math.round(me.wspd)).padStart(2, "0") : "...");
+		setTxt("lvFly", h3(mag(t, T.lat, T.lon)) + "° for " + (d < 1 ? d.toFixed(2) : nmTxt(d)) + " NM");
+		var b = document.getElementById("bTarget");
+		if (b && b.textContent !== "GO: " + T.short) b.textContent = "GO: " + T.short;
+	}
+	function renderSide() {
+		var box = document.getElementById("content");
+		var openD = [].map.call(box.querySelectorAll("details"), function (x) { return x.open; }), sc = document.getElementById("side").scrollTop;
+		refreshTarget();
+		renderSideHtml();
+		[].forEach.call(box.querySelectorAll("details"), function (x, i) { if (openD[i]) x.open = true; });
+		document.getElementById("side").scrollTop = sc;
+		lastLive = 0;
+	}
+	function renderSideHtml() {
+		var html = "", m = mission;
+		if (!m || !T) {
+			html = '<div class="panel mut">Waiting for a SkyOps mission. Ask the dispatcher on 122.11 for a search and rescue or a search mission.' + (me ? "<br><br>Your position: " + pos(me.lat, me.lon) : "") + "</div>";
+			document.getElementById("content").innerHTML = html;
+			return;
+		}
+		var rMi = Number(m.search_radius_miles) || 0, site = T.k === "site";
+		var elevFt = targetElevFt(T);
+		var phase = String(m.mission_phase || m.status || "");
+		html += '<div class="panel"><details><summary><div class="pk">' + esc(String(m.type || "").toUpperCase()) + ' MISSION <span class="r">' + esc(phase) + "</span></div>" +
+			'<div class="h1">' + esc(m.short_description || "SkyOps mission") + '</div><div class="mut" style="margin-top:4px">tap for the full briefing</div></summary>' +
+			'<div class="mut" style="margin-top:8px">' + esc(m.message_to_pilot || m.description || "") + "</div></details></div>";
+
+		// the target: chosen by the pilot
+		var tl = targets();
+		html += '<div class="panel"><div class="pk">TARGET</div><div class="tabs">' +
+			tl.map(function (x) { return '<b class="' + (x.k === T.k ? "on" : "") + '" data-tgt="' + x.k + '" style="' + (x.k === T.k ? "background:" + x.color + ";color:#fff" : "") + '">' + esc(x.btn) + "</b>"; }).join("") + "</div>";
+		if (/patient|transport|hospital/i.test(phase) && T.k === "site" && tl.some(function (x) { return x.k === "hosp"; }))
+			html += '<div class="warn">Patient on board - when you are ready: tap <b>HOSPITAL</b>.</div>';
+		html += "</div>";
+
+		html += '<div class="panel"><div class="pk">TO ' + esc(T.name.toUpperCase()) + ' <span class="r" id="lvSrc" style="color:#7d8690;font-weight:normal"></span></div>' +
+			'<div class="big" id="lvBig">...</div><div class="mut" id="lvSub">your position is not known yet</div>' +
+			'<div class="row3"><div><small>' + esc(T.short) + ' ELEV</small><b>' + (elevFt != null ? elevFt.toLocaleString("en") + " ft" : "...") + "</b></div>" +
+			'<div><small>YOU VS ' + esc(T.short) + '</small><b id="lvRel">...</b></div>' +
+			'<div><small>WIND (YOU)</small><b id="lvWind">...</b></div></div>' +
+			'<div class="kv" style="margin-top:8px"><span class="k">DEG MIN</span><span class="v"><span class="copy" data-c="' + esc(pos(T.lat, T.lon)) + '">' + esc(pos(T.lat, T.lon)) + "</span></span></div>" +
+			'<div class="kv"><span class="k">DEG MIN SEC</span><span class="v">' + dms(T.lat, "N", "S", 2) + " " + dms(T.lon, "E", "W", 3) + "</span></div>" +
+			'<div class="kv"><span class="k">DECIMAL</span><span class="v"><span class="copy" data-c="' + T.lat.toFixed(5) + ", " + T.lon.toFixed(5) + '">' + T.lat.toFixed(5) + ", " + T.lon.toFixed(5) + "</span></span></div>" +
+			(site && rMi ? '<div class="kv"><span class="k">SEARCH AREA</span><span class="v">radius ' + rMi + " mi (" + (rMi * MI / NM).toFixed(1) + " NM) around the site</span></div>" : "") +
+			(site && isFinite(m.dlat) ? '<div class="kv"><span class="k">DROP-OFF</span><span class="v">' + esc(m.dropoff_location_icao || "") + " - " + h3(mag(brg(m.lat, m.lon, m.dlat, m.dlon), m.lat, m.lon)) + "° M " + nmTxt(distNm(m.lat, m.lon, m.dlat, m.dlon)) + " NM from the site</span></div>" : "") +
+			(!site && T.icao ? '<div class="kv"><span class="k">IDENT</span><span class="v"><span class="copy" data-c="' + esc(T.icao) + '">' + esc(T.icao) + "</span> " + esc(T.apt ? T.apt[1] || "" : "") + "</span></div>" : "") +
+			"</div>";
+
+		// landing at the target: wind, helipads / frequencies, obstacles
+		var radius = site ? Math.max(1.5, rMi * MI / NM) : 1;
+		var near = obstNear(T.lat, T.lon, radius);
+		var tCell = cells.obst[Math.floor(T.lat) + "/" + Math.floor(T.lon)] || {}, obstLoaded = !!tCell.data;
+		html += '<div class="panel"><div class="pk">' + (site ? "LANDING SITE" : "LANDING AT " + esc(T.short)) + "</div>";
+		if (me && isFinite(me.wdir) && me.wspd >= 3) html += '<div class="mut" style="margin-bottom:6px">Wind ' + h3(me.wdir) + "/" + Math.round(me.wspd) + " kt at your position: approach and land heading about <b style=\"color:#fff\">" + h3(me.wdir) + "°</b> (into wind)." + (site ? " In the valleys the wind follows the terrain - check smoke, trees, water." : "") + "</div>";
+		else if (me && isFinite(me.wdir)) html += '<div class="mut" style="margin-bottom:6px">Wind calm at your position - choose the approach by terrain and obstacles' + (site ? " (escape route downhill / into the valley)" : "") + ".</div>";
+		if (!site && T.apt) {
+			var pads = T.apt[7] || [], fr = T.apt[6] || [];
+			if (pads.length) html += pads.slice(0, 4).map(function (h, i) { return '<div class="ob"><span class="n">Helipad ' + (pads.length > 1 ? i + 1 : "") + ' <span style="color:#7d8690">' + Math.round(h[3]) + " x " + Math.round(h[4]) + ' m</span></span><span class="d">heading ' + h3(h[2]) + "°</span></div>"; }).join("");
+			else if ((T.apt[5] || []).length) html += '<div class="ob"><span class="n">Runways</span><span class="d">' + T.apt[5].map(function (r) { return esc(r[0]); }).join(", ") + "</span></div>";
+			if (fr.length) html += fr.slice(0, 5).map(function (f) { return '<div class="ob"><span class="n">' + esc(f[0]) + (f[2] ? ' <span style="color:#7d8690">' + esc(f[2]) + "</span>" : "") + '</span><span class="d">' + Number(f[1]).toFixed(3) + "</span></div>"; }).join("");
+			else html += '<div class="mut">No frequency in the sim data - hospital helipads are usually uncontrolled: give your calls blind / to the next FIS.</div>';
+		} else if (!site) html += '<div class="mut">Helipad data loading (sim airports via VFRaTc Link) ...</div>';
+		if (!obstLoaded) html += '<div class="mut">' + (tCell.err ? esc(tCell.err) : S.obst ? "obstacles loading (VFRaTc Link, OpenStreetMap - the first time can take a minute) ..." : "obstacles are switched off (LAYERS)") + "</div>";
+		else if (!near.length) html += '<div class="mut">No mapped obstacles within ' + nmTxt(radius) + " NM. Unmapped wires are always possible - look for pylons.</div>";
+		else {
+			var cab = near.filter(function (x) { return x.o.kind === "cable" || x.o.kind === "power"; }).length;
+			html += '<div class="mut" style="margin:6px 0 4px">' + near.length + " mapped obstacles within " + nmTxt(radius) + " NM" + (cab ? ', <b style="color:#ff9ae9">' + cab + " wires / cables</b>" : "") + ". Nearest:</div>";
+			near.slice(0, 6).forEach(function (x) {
+				var st = OBST[x.o.kind] || { c: "#ff8a5a", n: x.o.kind };
+				html += '<div class="ob"><span class="n"><span class="' + (x.o.t === "l" ? "sw" : "dot") + '" style="' + (x.o.t === "l" ? "border-color:" : "background:") + st.c + '"></span>' + esc(st.n) +
+					(x.o.h ? ' <span style="color:#7d8690">' + (x.o.est ? "~" : "") + Math.round(x.o.h * FT) + " ft</span>" : "") + '</span><span class="d">' + nmTxt(x.d) + " NM " + h3(x.b) + "°</span></div>";
+			});
+		}
+		if (site) html += '<details style="margin-top:8px"><summary class="mut" style="color:#6aa7e0">Landing site check (tap)</summary><div style="margin-top:6px">' +
+			'<div class="step" data-n="1"><b>High recce</b> - orbit above the site (about 500 ft above): wires, pylons, cable cars, people, livestock.</div>' +
+			'<div class="step" data-n="2"><b>5 S</b> - Size, Shape, Slope, Surface (snow / dust / loose debris), Surroundings.</div>' +
+			'<div class="step" data-n="3"><b>Wind</b> - real wind at the site, approach into wind, plan the escape route (downhill, no wires).</div>' +
+			'<div class="step" data-n="4"><b>Low recce</b> - fly the approach path once, check the touchdown point, then commit.</div>' +
+			'<div class="step" data-n="5"><b>Power</b> - hover power available at the site elevation? ' + (elevFt != null ? "Site about " + elevFt.toLocaleString("en") + " ft." : "") + "</div></div></details>";
+		html += "</div>";
+
+		// GPS entry for the target
+		var lat = ddm(T.lat, "N", "S", 2), lon = ddm(T.lon, "E", "W", 3);
+		html += '<div class="panel"><div class="pk">INTO THE GPS - ' + esc(T.short) + '</div><div class="tabs">' +
+			'<b class="' + (gpsTab === "gtn" ? "on" : "") + '" data-gps="gtn">PMS50 GTN750</b>' +
+			'<b class="' + (gpsTab === "std" ? "on" : "") + '" data-gps="std">MSFS standard</b></div>';
+		if (site && gpsTab === "gtn") {
+			html += '<div class="step" data-n="1">Home &gt; <b>Waypoint Info</b> &gt; <b>User Waypoint</b> &gt; new waypoint, name <b>SITE</b> (max 5 letters; SAR01-SAR99 are reserved).</div>' +
+				'<div class="step" data-n="2">Position: <b>' + lat + " " + lon + '</b>. Faster: double-click the place on the GTN map, or touch it and press <b>Direct-To</b> (MAPWP).</div>' +
+				'<div class="step" data-n="3"><b>Direct-To</b> &gt; waypoint field &gt; <b>SITE</b> &gt; <b>Activate</b>.</div>' +
+				'<div class="step" data-n="4">Search pattern by the GTN: SITE into the flight plan, select it on the Flight Plan page, <b>Load SAR</b>.</div>' +
+				'<div class="warn">User waypoints, map Direct-To and SAR patterns need the GTN750 Premium version (PMS50 manual).</div>';
+		} else if (site) {
+			html += '<div class="step" data-n="1">Fly <b id="lvFly">the course above</b> - updated live.</div>' +
+				'<div class="step" data-n="2">G1000 NXi / GNS 530: if your aircraft offers a user waypoint, enter <b>' + lat + " " + lon + "</b> and Direct-To it.</div>" +
+				'<div class="warn">Not verified yet whether the standard MSFS 2024 avionics take user waypoints by coordinates. Heading and distance above always work.</div>';
+		} else if (gpsTab === "gtn") {
+			html += '<div class="step" data-n="1"><b>Direct-To</b> &gt; waypoint field &gt; <b>' + esc(T.icao) + "</b> &gt; <b>Activate</b>" + (T.apt ? " (in the database)" : "") + ".</div>" +
+				'<div class="step" data-n="2">Not found? Create a user waypoint <b>' + (T.k === "hosp" ? "HOSP" : "BASE") + "</b> at <b>" + lat + " " + lon + "</b> and Direct-To it.</div>" +
+				'<div class="step" data-n="3">Approach: on the GTN map the helipad is shown at zoom 1 NM or less - check the final course against the wind.</div>';
+		} else {
+			html += '<div class="step" data-n="1"><b>Direct-To ' + esc(T.icao) + "</b> - works on every GPS (G1000 NXi, GNS 530, GNS 430) when it is in the database.</div>" +
+				'<div class="step" data-n="2">Or fly <b id="lvFly">the course above</b> - updated live.</div>' +
+				'<div class="step" data-n="3">Coordinates if needed: <b>' + lat + " " + lon + "</b>.</div>";
+		}
+		html += "</div>";
+
+		// search pattern
+		var pp = patternPoints();
+		html += '<div class="panel"><div class="pk">SEARCH PATTERN</div><div class="tabs">' +
+			'<b class="' + (S.pattern === "none" ? "on" : "") + '" data-pat="none">OFF</b>' +
+			'<b class="' + (S.pattern === "ss" ? "on" : "") + '" data-pat="ss">EXPANDING SQUARE</b>' +
+			'<b class="' + (S.pattern === "vs" ? "on" : "") + '" data-pat="vs">SECTOR</b>' +
+			'<b class="' + (S.pattern === "ps" ? "on" : "") + '" data-pat="ps">PARALLEL</b>' +
+			'<b class="' + (S.pattern === "cs" ? "on" : "") + '" data-pat="cs">CREEPING LINE</b>' +
+			'<b class="' + (S.pattern === "ts" ? "on" : "") + '" data-pat="ts">TRACK LINE</b>' +
+			'<b class="' + (S.pattern === "ct" ? "on" : "") + '" data-pat="ct">CONTOUR</b></div>';
+		if (S.pattern !== "none") {
+			html += '<div class="mut">Track spacing / leg <select class="sel" id="spacing" style="width:auto">' + [0.1, 0.2, 0.3, 0.5, 0.75, 1].map(function (v) { return '<option value="' + v + '"' + (Number(S.spacing) === v ? " selected" : "") + ">" + v + " NM</option>"; }).join("") + "</select>" +
+				' axis / first leg <select class="sel" id="patbrg" style="width:auto">' + [0, 45, 90, 135, 180, 225, 270, 315].map(function (v) { return '<option value="' + v + '"' + (Number(S.patBrg) === v ? " selected" : "") + ">" + h3(v) + "° T</option>"; }).join("") + "</select></div>" +
+				'<div class="mut">' + PATTERN_TXT[S.pattern] + " Searching at low speed: 0.1-0.3 NM spacing.</div>" +
+				'<details style="margin-top:6px"><summary class="mut" style="color:#6aa7e0">' + pp.wps.length + " waypoints SAR01-SAR" + String(pp.wps.length).padStart(2, "0") + " (tap)</summary>" +
+				pp.wps.map(function (q, i) { return '<div class="ob"><span class="n">SAR' + String(i + 1).padStart(2, "0") + '</span><span class="copy" data-c="' + esc(pos(q[0], q[1])) + '">' + esc(pos(q[0], q[1])) + "</span></div>"; }).join("") + "</details>";
+		}
+		html += "</div>";
+
+		// nearest heliports
+		var hp = heliportsNear(m.lat, m.lon, 4);
+		if (hp.length) {
+			html += '<div class="panel"><div class="pk">HELIPORTS NEAR THE SITE</div>';
+			hp.forEach(function (x) { html += '<div class="ob"><span class="n"><b style="color:#fff">' + esc(x.a[0]) + "</b> " + esc(String(x.a[1] || "").slice(0, 26)) + '</span><span class="d">' + nmTxt(x.d) + " NM " + h3(mag(x.b, m.lat, m.lon)) + "°</span></div>"; });
+			html += "</div>";
+		}
+		document.getElementById("content").innerHTML = html;
+	}
+	document.getElementById("content").addEventListener("click", function (e) {
+		var el = e.target.closest("[data-c],[data-gps],[data-pat],[data-tgt]");
+		if (!el) return;
+		if (el.dataset.c) copyText(el.dataset.c);
+		if (el.dataset.tgt) setTarget(el.dataset.tgt);
+		if (el.dataset.gps) { gpsTab = S.gps = el.dataset.gps; save(); renderSide(); }
+		if (el.dataset.pat) { S.pattern = el.dataset.pat; save(); drawPattern(); renderSide(); }
+	});
+	document.getElementById("content").addEventListener("change", function (e) {
+		if (e.target.id === "spacing") S.spacing = Number(e.target.value);
+		if (e.target.id === "patbrg") S.patBrg = Number(e.target.value);
+		save(); drawPattern(); renderSide();
+	});
+
+	// ---------- filters and legend ----------
+	var TOGGLES = [["ofm", "VFR chart (airspaces, frequencies)"], ["obst", "Obstacles (wires, cable cars, masts, wind)"], ["apt", "Heliports and airfields (sim)"], ["metar", "Weather (METAR)"], ["area", "Search area"], ["rings", "Range rings around the site"], ["track", "My track"], ["terrain", "Terrain check against your altitude"], ["relief", "Relief (hill shading)"], ["traffic", "Traffic (AI / multiplayer, 100 km)"]];
+	function renderFilters() {
+		var h = "<h4>BASE MAP</h4>" + [["topo", "Terrain"], ["sat", "Satellite"], ["osm", "Streets"]].map(function (b) { return '<div class="tg' + (S.base === b[0] ? " on" : "") + '" data-base="' + b[0] + '"><i></i>' + b[1] + "</div>"; }).join("") +
+			"<h4>SHOW</h4>" + TOGGLES.map(function (t) { return '<div class="tg' + (S[t[0]] ? " on" : "") + '" data-tg="' + t[0] + '"><i></i>' + t[1] + "</div>"; }).join("") +
+			'<div class="mut" style="margin-top:8px">Obstacles from zoom 10, helipads from zoom 13. Data: OpenStreetMap / BAZL via VFRaTc Link.</div>' +
+			'<div class="tg" data-clear="1" style="color:#f0c890"><i style="visibility:hidden"></i>Clear my track</div>';
+		document.getElementById("filters").innerHTML = h;
+	}
+	document.getElementById("filters").addEventListener("click", function (e) {
+		var el = e.target.closest(".tg");
+		if (!el) return;
+		if (el.dataset.base) { S.base = el.dataset.base; applyLayers(); }
+		if (el.dataset.tg) { S[el.dataset.tg] = !S[el.dataset.tg]; applyLayers(); }
+		if (el.dataset.clear) { track = []; if (trackId) localStorage.removeItem("resq.track." + trackId); drawTrack(); toast("track cleared"); }
+		save(); renderFilters(); renderSide();
+	});
+	var TFC_LG = window.MapExtras ? [[0, "GA / propeller"], [1, "Jet"], [2, "Helicopter"]].map(function (k) { return '<div class="lg"><svg width="24" height="24" viewBox="0 0 32 32" fill="#ff9a1f" stroke="#1a1208" stroke-width="0.9" style="margin-right:8px">' + MapExtras.SHAPE[k[0]] + "</svg>" + k[1] + "</div>"; }).join("") + '<div class="mut" style="font-size:11px">name, type, level from zoom 9 - grey: on the ground - tap one for its details</div>' : "";
+	function renderLegend() {
+		var ln = function (c, t, dash) { return '<div class="lg"><span class="sw" style="border-color:' + c + (dash ? ";border-top-style:dashed" : "") + '"></span>' + t + "</div>"; };
+		var dt = function (c, t, extra) { return '<div class="lg"><span class="dot" style="background:' + c + (extra || "") + '"></span>' + t + "</div>"; };
+		document.getElementById("legend").innerHTML =
+			"<h4>MISSION</h4>" + dt("#e8553f", "Incident site", ";border:2px solid #fff") + ln("#e8553f", "Search area (radius)", true) + dt("#46c28a", "Drop-off (hospital)", ";border:2px solid #fff") + dt("#6aa7e0", "Base (when chosen)", ";border:2px solid #fff") + dt("transparent", "Chosen target (GO)", ";border:2px dashed #e8553f") +
+			ln("#e8553f", "Your course to the target (its color)") + '<div class="lg"><svg width="18" height="18" viewBox="0 0 30 30" style="margin-right:8px"><polygon points="15,1 22,27 15,21 8,27" fill="#fff"/></svg>You (heading)</div>' +
+			ln("#ffe066", "Your track", true) + ln("#3fd0ff", "Search pattern, SAR waypoints") + ln("#9fb4c8", "Range rings 0.5 / 1 / 2 / 5 NM", true) +
+			"<h4>TERRAIN CHECK</h4>" + dt("rgba(230,45,35,0.8)", "Ground within 100 ft of you or higher") + dt("rgba(245,205,35,0.85)", "Ground 100 - 1000 ft below you") + dt("rgba(40,170,70,0.85)", "Ground 1000 - 2000 ft below you") + dt("rgba(150,230,160,0.6)", "On the ground: all terrain light green") + "<div class=\"mut\" style=\"font-size:11px\">no colour: more than 2000 ft below - clear</div>" +
+			"<h4>TRAFFIC</h4>" + TFC_LG +
+			"<h4>OBSTACLES</h4>" + ln("#ffb020", "Power line") + ln("#ff4fd8", "Cable car, chair lift, goods rope", true) + ln("#d0a060", "Railway catenary") +
+			'<div class="lg"><svg width="14" height="16" viewBox="0 0 14 16" style="margin-right:10px"><polygon points="7,1 13,15 1,15" fill="#ff5a5a" stroke="#000"/></svg>Mast, tower, chimney</div>' +
+			'<div class="lg"><svg width="18" height="18" viewBox="0 0 18 18" style="margin-right:8px"><circle cx="9" cy="9" r="2" fill="#fff"/><path d="M9 9 L9 1 M9 9 L2 13 M9 9 L16 13" stroke="#fff" stroke-width="2"/></svg>Wind turbine</div>' +
+			'<div class="mut" style="font-size:11px">~ height estimated (no height in the data)</div>' +
+			'<h4>AIRFIELDS</h4><div class="lg"><span class="heli" style="display:inline-block;margin-right:8px">H</span>Heliport</div>' +
+			'<div class="lg"><span class="heli pad" style="display:inline-block;margin-right:10px">H</span>Helipad (zoom 13+)</div>' + dt("#2d7fd3", "Airfield", ";border:2px solid #fff") +
+			"<h4>WEATHER (METAR)</h4>" + dt(CAT.VFR, "VFR") + dt(CAT.MVFR, "MVFR") + dt(CAT.IFR, "IFR") + dt(CAT.LIFR, "LIFR") +
+			'<div class="mut" style="font-size:11px;margin-top:6px">VFR chart: open flightmaps (airspaces, frequencies, reporting points).</div>';
+	}
+	function applyLayers() {
+		Object.keys(bases).forEach(function (k) { if (k === S.base) { if (!map.hasLayer(bases[k])) bases[k].addTo(map).bringToBack(); } else if (map.hasLayer(bases[k])) map.removeLayer(bases[k]); });
+		var onOff = function (on, l) { if (!l) return; if (on) { if (!map.hasLayer(l)) l.addTo(map); } else if (map.hasLayer(l)) map.removeLayer(l); };
+		onOff(S.relief, reliefLayer);
+		onOff(S.terrain, terrainLayer);
+		onOff(S.ofm, ofm);
+		if (!S.traffic && tfc) tfc.clear();
+		drawMission(); drawRings(); drawTrack(); drawObst(); drawApt(); drawMetar(); loadAround();
+	}
+	var open = "";
+	function panel(id) {
+		open = open === id ? "" : id;
+		document.getElementById("filters").style.display = open === "filters" ? "block" : "none";
+		document.getElementById("legend").style.display = open === "legend" ? "block" : "none";
+		btns();
+	}
+	function btns() {
+		document.getElementById("bLayers").className = open === "filters" ? "on" : "";
+		document.getElementById("bLegend").className = open === "legend" ? "on" : "";
+		document.getElementById("bFollow").className = follow ? "on" : "";
+	}
+	document.addEventListener("click", function (e) {
+		if (!open) return;
+		var f = document.getElementById(open === "filters" ? "filters" : "legend");
+		if (f.contains(e.target) || e.target.closest(".mbtns")) return;
+		panel(open);
+	}, true);
+	function toggleFollow() { follow = !follow; if (follow && me) map.setView([me.lat, me.lon], Math.max(map.getZoom(), 12)); btns(); }
+	map.on("dragstart", function () { if (follow) { follow = false; btns(); } });
+	map.on("moveend", function () { loadAround(); drawObst(); drawApt(); });
+
+	renderFilters(); renderLegend(); applyLayers(); btns();
+	pollSi(); setInterval(pollSi, 3000);
+	setTimeout(pollMission, 800); setInterval(pollMission, 12000);
+	setInterval(function () { if (me && !simLive() && (!lastSi || Date.now() - lastSi > 15000)) { me = null; drawPlane(); } }, 5000);
+	setInterval(function () { if (mission) renderSide(); }, 15000);          // wind text, obstacles, heliports
+	if (location.search.indexOf("test=1") < 0) connectWs();          // test=1: positions only through R._feed
+
+	return { fit: fit, toggleFollow: toggleFollow, panel: panel, cycleTarget: cycleTarget, setTarget: setTarget, pollMission: pollMission,
+		// a sim event through VFRaTc Link (TUNE): {t:"ev", name, value} - only the events the Link allows
+		simEvent: function (name, value) { if (!ws || ws.readyState !== 1) return false; ws.send(JSON.stringify({ t: "ev", name: name, value: value })); return true; },
+		resize: function () { map.invalidateSize(); if (!R.shown) { R.shown = true; if (mission) fit(); else if (me) map.setView([me.lat, me.lon], 11); } },
+		ctx: function () { return { mission: mission, me: me, sim: simLive() ? sim : null, si: siRaw, note: siNote, T: T, targets: targets(), comms: comms, apiKey: apiKey, LINK: LINK, API: API, pos: pos, dms: dms, brg: brg, distNm: distNm, mag: mag, h3: h3, nmTxt: nmTxt, esc: esc, copyText: copyText, toast: toast, obstNear: obstNear, targetElevFt: targetElevFt, heliportsNear: heliportsNear, OBST: OBST }; }, _feed: onWs, _map: map, _pos: function () { return nowPos(); } };   // _feed: for tests
+})();
+</script>
+<script src="resq.js"></script>
+</body>
+</html>

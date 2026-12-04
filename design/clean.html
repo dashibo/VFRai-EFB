@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>VFRaTc - clean layout preview</title>
+<!-- Design preview only (static, fake data). ?s=1 cheat sheet, ?s=2 flight page, ?s=3 log open. 1280 x 800 (EFB). -->
+<style>
+:root {
+	--bg: #121519; --panel: #1a1e23; --panel2: #20252b; --line: #2a3037; --hi: #e6e8ec; --text: #c3c9d0; --muted: #7d8690; --faint: #59616a;
+	--accent: #6aa7e0; --sel: #24527f; --seltext: #cfe4fa; --green: #46c28a; --greenbg: #16352a; --red: #e06a5a; --redbg: #3a1c1c;
+	--amber: #e0b060; --amberbg: #3a2c14; --atc: #9fd0ff; --atcbg: #142538;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #0a0c0e; font-family: Consolas, "Roboto Mono", monospace; color: var(--text); }
+.screen { width: 1280px; height: 800px; background: var(--bg); position: relative; overflow: hidden; margin: 0 0 30px; font-size: 14px; }
+body.one .screen { display: none; margin: 0; } body.one .screen.show { display: block; }
+.efbbar { height: 40px; background: #08090b; color: #8a929a; font-size: 13px; display: flex; align-items: center; justify-content: space-between; padding: 0 22px; }
+.wrap { padding: 12px 22px 0; }
+/* 1. head: one line */
+.head { display: flex; align-items: center; height: 38px; }
+.logo { font-size: 19px; font-weight: bold; color: var(--hi); margin-right: 22px; }
+.logo span { color: var(--accent); }
+.tabs { display: flex; }
+.tabs b { padding: 8px 15px; font-size: 13px; color: var(--muted); font-weight: bold; border-bottom: 2px solid transparent; }
+.tabs b.on { color: var(--hi); border-bottom-color: var(--accent); }
+.right { margin-left: auto; display: flex; align-items: center; }
+.st { display: flex; align-items: center; font-size: 11px; color: var(--muted); margin-left: 14px; }
+.st i { width: 8px; height: 8px; border-radius: 50%; background: var(--green); margin-right: 6px; }
+.st i.off { background: var(--faint); }
+.icon { width: 32px; height: 32px; border-radius: 6px; background: var(--panel2); margin-left: 10px; display: flex; align-items: center; justify-content: center; color: var(--text); font-size: 15px; }
+/* 2. value strip */
+.strip { display: flex; margin: 10px 0 12px; }
+.v { flex: 1 1 0; padding: 6px 10px; background: var(--panel); border-radius: 6px; margin-right: 6px; }
+.v:last-child { margin-right: 0; }
+.v .k { font-size: 10px; color: var(--muted); letter-spacing: 0.04em; }
+.v .x { font-size: 17px; font-weight: bold; color: var(--hi); margin-top: 1px; white-space: nowrap; }
+.v .x.atc { color: var(--green); }
+.v .x.bad { color: var(--red); }
+.v .s { font-size: 9.5px; color: var(--green); }
+.v .s.bad { color: var(--red); }
+/* 3. comms */
+.comms { background: var(--panel); border-radius: 8px; padding: 10px 14px; margin-bottom: 12px; }
+.ch { display: flex; align-items: center; margin-bottom: 8px; }
+.ch .t { font-size: 11px; font-weight: bold; color: var(--muted); letter-spacing: 0.06em; }
+.chips { margin-left: 14px; display: flex; }
+.chip { display: flex; align-items: center; background: var(--redbg); color: #f2c4bc; border-radius: 14px; padding: 3px 4px 3px 11px; font-size: 11.5px; margin-right: 6px; }
+.chip b { margin-left: 8px; background: var(--green); color: #08130e; border-radius: 10px; padding: 2px 9px; font-size: 10.5px; }
+.more { margin-left: auto; font-size: 11px; color: var(--accent); font-weight: bold; }
+.line { display: flex; align-items: flex-start; padding: 7px 0; border-top: 1px solid var(--line); }
+.line:first-of-type { border-top: none; }
+.lk { flex: 0 0 74px; font-size: 10.5px; font-weight: bold; color: var(--muted); padding-top: 3px; }
+.lk.atc { color: var(--atc); } .lk.nx { color: var(--green); }
+.lt { flex: 1 1 auto; line-height: 1.5; color: var(--hi); font-size: 14px; }
+.lt.atc { color: var(--atc); }
+.lt small { display: block; font-size: 10px; color: var(--muted); font-weight: bold; letter-spacing: 0.04em; }
+.hl { border-radius: 3px; padding: 0 3px; background: rgba(255,255,255,0.08); color: #ffffff; font-weight: bold; }
+.btns { display: flex; margin-left: 10px; }
+.b { height: 30px; padding: 0 12px; border-radius: 6px; background: var(--panel2); color: var(--text); font-size: 12px; font-weight: bold; display: flex; align-items: center; margin-left: 6px; }
+.b.send { background: var(--green); color: #08130e; }
+.b.ghost { background: transparent; color: var(--muted); padding: 0 6px; }
+/* 4. phases */
+.ph { display: flex; align-items: center; margin-bottom: 10px; }
+.ph b { padding: 7px 13px; margin-right: 4px; border-radius: 16px; font-size: 12.5px; color: var(--muted); font-weight: bold; }
+.ph b.on { background: var(--sel); color: var(--seltext); }
+.ph b.em { color: var(--red); }
+.ph .note { margin-left: auto; font-size: 11.5px; color: var(--muted); }
+/* 5. calls */
+.call { display: flex; align-items: center; background: var(--panel); border-radius: 6px; padding: 10px 14px; margin-bottom: 6px; }
+.call .n { flex: 0 0 34px; font-size: 12px; color: var(--faint); font-weight: bold; }
+.call .tt { flex: 1 1 auto; font-size: 14.5px; color: var(--hi); }
+.call .tt small { font-size: 11px; color: var(--muted); margin-left: 8px; }
+.call .tag { font-size: 10px; font-weight: bold; color: var(--accent); margin-right: 12px; }
+.call.done .tt { color: var(--faint); text-decoration: line-through; }
+.call .ck { width: 18px; height: 18px; border: 2px solid var(--faint); border-radius: 4px; margin-right: 12px; }
+.call.done .ck { background: var(--green); border-color: var(--green); }
+.call .chev { color: var(--faint); font-size: 16px; margin-left: 12px; }
+.call.open { flex-wrap: wrap; background: var(--panel2); }
+.body { flex: 1 1 100%; padding: 10px 0 4px 64px; }
+.ph1 { font-size: 16px; line-height: 1.9; color: var(--hi); }
+.val { background: var(--greenbg); color: #b6ecd2; border-radius: 4px; padding: 1px 6px; font-weight: bold; }
+.opt { margin-top: 8px; font-size: 12px; color: var(--muted); }
+.opt b { color: var(--text); background: var(--panel); border-radius: 12px; padding: 3px 10px; margin-right: 6px; font-weight: normal; }
+.opt b.on { background: var(--sel); color: var(--seltext); }
+/* flight steps */
+.steps { display: flex; margin-bottom: 12px; }
+.sp { flex: 1 1 0; text-align: center; font-size: 10.5px; color: var(--faint); position: relative; padding-top: 22px; }
+.sp::before { content: ""; position: absolute; left: 50%; top: 4px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--panel2); border: 2px solid var(--faint); }
+.sp::after { content: ""; position: absolute; left: calc(50% + 8px); right: calc(-50% + 8px); top: 10px; height: 2px; background: var(--line); }
+.sp:last-child::after { display: none; }
+.sp.done { color: var(--muted); } .sp.done::before { background: var(--green); border-color: var(--green); }
+.sp.now { color: var(--hi); font-weight: bold; } .sp.now::before { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 4px rgba(106,167,224,0.25); }
+.big { background: var(--panel); border-radius: 8px; padding: 16px 20px; margin-bottom: 10px; }
+.big .k { font-size: 11px; font-weight: bold; color: var(--accent); letter-spacing: 0.06em; }
+.big .h { font-size: 22px; color: var(--hi); font-weight: bold; margin: 4px 0 6px; }
+.big .w { font-size: 13px; color: var(--muted); line-height: 1.55; max-width: 900px; }
+.pair { display: flex; }
+.pair .big { flex: 1 1 0; margin-right: 10px; }
+.pair .big:last-child { margin-right: 0; }
+.log .row { display: flex; padding: 8px 0; border-top: 1px solid var(--line); font-size: 13.5px; line-height: 1.5; }
+.log .row:first-child { border-top: none; }
+.log .tm { flex: 0 0 56px; font-size: 11px; color: var(--faint); padding-top: 2px; }
+.log .who { flex: 0 0 52px; font-size: 10.5px; font-weight: bold; padding-top: 3px; }
+.log .who.a { color: var(--atc); } .log .who.y { color: var(--green); }
+.log .tx.a { color: var(--atc); } .log .tx.y { color: #b6ecd2; }
+</style>
+</head>
+<body>
+
+<!-- ===== 1 CHEAT SHEET ===== -->
+<div class="screen" id="s1">
+	<div class="efbbar"><span><b style="color:#c8d0d8">EFB</b></span><span>14:25Z</span></div>
+	<div class="wrap">
+		<div class="head">
+			<div class="logo">VFR<span>aTc</span></div>
+			<div class="tabs"><b class="on">Cheat sheet</b><b>Flight</b><b>Country</b><b>Reference</b><b>Setup</b></div>
+			<div class="right">
+				<span class="st"><i></i>SayIntentions</span><span class="st"><i></i>API</span><span class="st"><i class="off"></i>Phone</span>
+				<span class="icon">&#8635;</span><span class="icon">Aa</span>
+			</div>
+		</div>
+		<div class="strip">
+			<div class="v"><div class="k">CALLSIGN</div><div class="x">D-EABC</div></div>
+			<div class="v"><div class="k">ROUTE</div><div class="x">EDLW &rarr; EDLP</div></div>
+			<div class="v"><div class="k">STATION</div><div class="x" style="font-size:14px">Dortmund GND</div></div>
+			<div class="v"><div class="k">RWY</div><div class="x atc">24</div><div class="s">ATC</div></div>
+			<div class="v"><div class="k">ATIS / QNH</div><div class="x">K &middot; 1013</div></div>
+			<div class="v"><div class="k">SQUAWK</div><div class="x bad">4721</div><div class="s bad">YOU 7000</div></div>
+			<div class="v"><div class="k">ALT</div><div class="x atc">2500</div><div class="s">CLEARED</div></div>
+			<div class="v"><div class="k">COM1</div><div class="x">121.700</div></div>
+		</div>
+		<div class="comms">
+			<div class="ch"><span class="t">COMMS</span>
+				<div class="chips"><span class="chip">Squawk 4721 - you show 7000<b>SET</b></span><span class="chip">Altimeter 1009 / QNH 1013<b>SET</b></span></div>
+				<span class="more">LOG (2) &#9662;</span></div>
+			<div class="line"><span class="lk atc">ATC 23:58</span><span class="lt atc">Taxi to <span class="hl">holding point A1</span>, <span class="hl">runway 24</span> via Bravo, <span class="hl">QNH 1013</span>, leave control zone via November, <span class="hl">2500 ft</span> or below, <span class="hl">squawk 4721</span>.</span></div>
+			<div class="line"><span class="lk">READBACK</span><span class="lt">Taxi to holding point A1, runway 24 via Bravo, QNH 1013, leave via November, 2500 ft or below, squawk 4721, D-EABC.</span><span class="btns"><span class="b">COPY</span><span class="b send">SEND</span></span></div>
+			<div class="line"><span class="lk nx">NEXT</span><span class="lt"><small>AT THE HOLDING POINT</small>D-EABC, ready for departure.</span><span class="btns"><span class="b ghost">SKIP</span><span class="b">COPY</span><span class="b send">SEND</span></span></div>
+		</div>
+		<div class="ph"><b class="on">Ground</b><b>Departure</b><b>En route</b><b>Circuit</b><b>Landing</b><b>General</b><b class="em">Emergency</b>
+			<span class="note">Germany &middot; EDLW tower &middot; 3 / 11 done</span></div>
+		<div class="call done"><span class="ck"></span><span class="n">01</span><span class="tt">Start-up</span><span class="chev">&#8250;</span></div>
+		<div class="call open"><span class="ck"></span><span class="n">02</span><span class="tt">Taxi request <small>first call</small></span><span class="tag">i</span><span class="chev">&#8964;</span>
+			<div class="body">
+				<div class="ph1"><span class="val">Dortmund Ground</span>, <span class="val">D-EABC</span>, <span class="val">Commander 114</span> at <span class="val">GA apron spot 3</span>, VFR via <span class="val">N</span> to <span class="val">Paderborn</span>, information <span class="val">K</span>, request taxi.</div>
+				<div class="opt">Variant: <b class="on">Standard</b><b>Short</b><b>With POB</b> &nbsp; &nbsp; ATC answers: taxi to holding point ...</div>
+			</div>
+		</div>
+		<div class="call"><span class="ck"></span><span class="n">03</span><span class="tt">Radio check</span><span class="chev">&#8250;</span></div>
+	</div>
+</div>
+
+<!-- ===== 2 FLIGHT ===== -->
+<div class="screen" id="s2">
+	<div class="efbbar"><span><b style="color:#c8d0d8">EFB</b></span><span>14:25Z</span></div>
+	<div class="wrap">
+		<div class="head">
+			<div class="logo">VFR<span>aTc</span></div>
+			<div class="tabs"><b>Cheat sheet</b><b class="on">Flight</b><b>Country</b><b>Reference</b><b>Setup</b></div>
+			<div class="right"><span class="st"><i></i>SayIntentions</span><span class="st"><i></i>API</span><span class="st"><i></i>Phone 1</span><span class="icon">&#8635;</span><span class="icon">Aa</span></div>
+		</div>
+		<div class="strip">
+			<div class="v"><div class="k">CALLSIGN</div><div class="x">D-EABC</div></div>
+			<div class="v"><div class="k">ROUTE</div><div class="x">EDLW &rarr; EDLP</div></div>
+			<div class="v"><div class="k">STATION</div><div class="x" style="font-size:14px">Dortmund GND</div></div>
+			<div class="v"><div class="k">RWY</div><div class="x atc">24</div><div class="s">ATC</div></div>
+			<div class="v"><div class="k">ATIS / QNH</div><div class="x">K &middot; 1013</div></div>
+			<div class="v"><div class="k">SQUAWK</div><div class="x atc">4721</div><div class="s">SET</div></div>
+			<div class="v"><div class="k">ALT</div><div class="x">700</div></div>
+			<div class="v"><div class="k">COM1</div><div class="x">121.700</div></div>
+		</div>
+		<div class="steps">
+			<div class="sp done">ATIS</div><div class="sp done">Start-up</div><div class="sp done">Taxi</div><div class="sp now">Holding point</div><div class="sp">Departure</div><div class="sp">FIS</div><div class="sp">Cruise</div><div class="sp">Arrival</div><div class="sp">Circuit</div><div class="sp">Parking</div>
+		</div>
+		<div class="big">
+			<div class="k">NOW - STEP 4 OF 10</div>
+			<div class="h">Holding point - ready for departure</div>
+			<div class="w">At holding point A1 after your checks: report ready. Line up and take off only when cleared.</div>
+		</div>
+		<div class="comms">
+			<div class="ch"><span class="t">SAY</span><span class="more">ALTERNATIVES: not ready &middot; backtrack</span></div>
+			<div class="line"><span class="lk nx">NEXT</span><span class="lt" style="font-size:18px">D-EABC, ready for departure.</span><span class="btns"><span class="b">COPY</span><span class="b send">SEND</span></span></div>
+			<div class="line"><span class="lk atc">EXPECT</span><span class="lt atc">D-EABC, runway 24, wind 240 degrees 8 knots, cleared for take-off.</span></div>
+		</div>
+		<div class="pair">
+			<div class="big"><div class="k">FROM</div><div class="h" style="font-size:18px">EDLW Dortmund &middot; tower</div><div class="w">Ground 121.700 &middot; Tower 134.175 &middot; start-up needed</div></div>
+			<div class="big"><div class="k">TO</div><div class="h" style="font-size:18px">EDLP Paderborn &middot; tower</div><div class="w">ATIS B &middot; RWY 24 &middot; QNH 1012 &middot; 41 NM</div></div>
+		</div>
+	</div>
+</div>
+
+<!-- ===== 3 LOG OPEN ===== -->
+<div class="screen" id="s3">
+	<div class="efbbar"><span><b style="color:#c8d0d8">EFB</b></span><span>14:27Z</span></div>
+	<div class="wrap">
+		<div class="head">
+			<div class="logo">VFR<span>aTc</span></div>
+			<div class="tabs"><b class="on">Cheat sheet</b><b>Flight</b><b>Country</b><b>Reference</b><b>Setup</b></div>
+			<div class="right"><span class="st"><i></i>SayIntentions</span><span class="st"><i></i>API</span><span class="st"><i class="off"></i>Phone</span><span class="icon">&#8635;</span><span class="icon">Aa</span></div>
+		</div>
+		<div class="comms" style="margin-top:12px">
+			<div class="ch"><span class="t">COMMS - LOG</span><span class="more">CLOSE &#9652;</span></div>
+			<div class="log">
+				<div class="row"><span class="tm">14:26Z</span><span class="who a">ATC</span><span class="tx a">D-EABC, <span class="hl">runway 24</span>, wind 240 degrees 8 knots, <span class="hl">cleared for take-off</span>.</span></div>
+				<div class="row"><span class="tm">14:26Z</span><span class="who y">YOU</span><span class="tx y">D-EABC, ready for departure.</span></div>
+				<div class="row"><span class="tm">14:19Z</span><span class="who a">ATC</span><span class="tx a">D-EABC, taxi to <span class="hl">holding point A1</span>, <span class="hl">runway 24</span> via Bravo, <span class="hl">QNH 1013</span>, leave control zone via November, <span class="hl">2500 ft</span> or below, <span class="hl">squawk 4721</span>.</span></div>
+				<div class="row"><span class="tm">14:18Z</span><span class="who y">YOU</span><span class="tx y">D-EABC, Commander 114, at GA apron spot 3, VFR via N to Paderborn, information K, request taxi.</span></div>
+				<div class="row"><span class="tm">14:17Z</span><span class="who a">ATC</span><span class="tx a">D-EABC, Dortmund Ground.</span></div>
+				<div class="row"><span class="tm">14:17Z</span><span class="who y">YOU</span><span class="tx y">Dortmund Ground, D-EABC.</span></div>
+			</div>
+			<div class="line"><span class="lk">READBACK</span><span class="lt">Runway 24, cleared for take-off, D-EABC.</span><span class="btns"><span class="b">COPY</span><span class="b send">SEND</span></span></div>
+			<div class="line"><span class="lk nx">NEXT</span><span class="lt"><small>DEPARTURE</small>D-EABC, passing November, 2500 feet.</span><span class="btns"><span class="b ghost">SKIP</span><span class="b">COPY</span><span class="b send">SEND</span></span></div>
+		</div>
+	</div>
+</div>
+
+<script>
+var m = location.search.match(/s=(\d)/);
+if (m) { document.body.className = "one"; var el = document.getElementById("s" + m[1]); if (el) el.className += " show"; }
+</script>
+</body>
+</html>

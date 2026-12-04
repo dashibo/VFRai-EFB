@@ -15,7 +15,16 @@ node_modules/
 obj/
 build/
 shots/
+# browser profiles of the screenshot tools (cookies, tokens)
+obj-edge/
+**/obj-edge/
 *.zip
+
+# VFRaTc Link: .NET build output and the generated device page (embedded into the .exe)
+link/bin/
+link/obj/
+link/web/
+kobiwaldi-vfratc/Link/
 
 # generated package files (build.ps1 creates them; manifest.json stays in git)
 kobiwaldi-vfratc/html_ui/

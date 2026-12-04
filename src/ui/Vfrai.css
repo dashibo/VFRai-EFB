@@ -1736,3 +1736,97 @@
 .vf-atcv.rb {
 	color: var(--chip-auto-text);
 }
+
+/* ---- VFRaTc Link card (SETUP) ---- */
+.vf-linkrow {
+	display: flex;
+	align-items: flex-start;
+}
+
+.vf-qrbox {
+	flex: 0 0 13em;
+	width: 13em;
+	height: 13em;
+	margin-right: 1.2em;
+	background: #ffffff;
+	border-radius: 4px;
+}
+
+.vf-qr {
+	width: 13em;
+	height: 13em;
+}
+
+.vf-linkinfo {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.vf-linkurl {
+	font-size: 1.2em;
+	font-weight: bold;
+	color: var(--accent);
+	margin: 0.3em 0 0.5em;
+}
+
+/* ---- button control: FIX buttons on warnings, NEXT row ---- */
+.vf-warn {
+	align-items: center;
+}
+
+.vf-warntext {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.vf-fix {
+	flex: 0 0 auto;
+	margin-left: 0.8em;
+	padding: 0.25em 0.8em;
+	font-family: inherit;
+	font-size: 0.8em;
+	font-weight: bold;
+	color: var(--on-text);
+	background: var(--on);
+	border: 1px solid var(--chip-auto-line);
+	border-radius: 3px;
+	cursor: pointer;
+}
+
+.vf-fixall {
+	text-align: right;
+	margin: -0.3em 0 0.6em;
+}
+
+.vf-atcrow.nx {
+	align-items: center;
+	margin-top: 0.35em;
+	padding-top: 0.35em;
+	border-top: 1px solid var(--card-line);
+}
+
+.vf-atcrow.nx .vf-atck {
+	color: #8cc8ff;
+	font-size: 0.72em;
+	font-weight: bold;
+}
+
+.vf-atcv.nx {
+	color: var(--text-hi);
+	font-weight: bold;
+}
+
+.vf-nxtitle {
+	display: block;
+	font-size: 0.72em;
+	font-weight: bold;
+	color: var(--muted);
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+.vf-nxmiss {
+	color: var(--chip-miss-text);
+	font-weight: normal;
+	cursor: pointer;
+}

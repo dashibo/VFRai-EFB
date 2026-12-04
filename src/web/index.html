@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8"/>
+	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"/>
+	<meta name="theme-color" content="#14181c"/>
+	<meta name="apple-mobile-web-app-capable" content="yes"/>
+	<meta name="mobile-web-app-capable" content="yes"/>
+	<meta name="apple-mobile-web-app-title" content="VFRaTc"/>
+	<title>VFRaTc Link</title>
+	<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"/>
+	<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"/>
+	<link rel="apple-touch-icon" href="icon-180.png"/>
+	<link rel="manifest" href="app.webmanifest"/>
+	<link rel="stylesheet" href="app.css"/>
+</head>
+<body>
+	<section id="app"></section>
+	<div id="bar">
+		<button type="button" class="dv-btn" id="awake" title="Keep the screen of this device on while the page is open (https only)">SCREEN</button>
+		<button type="button" class="dv-btn" id="full" title="Full screen on or off">FULL SCREEN</button>
+	</div>
+	<div id="bye">
+		<div class="bye-box">
+			<div class="bye-title">Disconnected</div>
+			<div class="bye-why" id="byewhy"></div>
+			<button type="button" class="dv-btn on" id="byeagain">RECONNECT</button>
+		</div>
+	</div>
+	<script src="app.js"></script>
+</body>
+</html>

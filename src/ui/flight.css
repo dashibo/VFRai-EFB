@@ -1,0 +1,263 @@
+/* ---- FLIGHT page (src/ui/flight.js) ---- */
+.vf-flsum .vf-flap {
+	display: flex;
+	align-items: center;
+	padding: 0.35em 0;
+	border-bottom: 1px solid var(--card-line);
+}
+
+.vf-flk {
+	flex: 0 0 4.5em;
+	font-size: 0.78em;
+	font-weight: bold;
+	color: var(--muted);
+}
+
+.vf-flv {
+	flex: 0 0 4.5em;
+	font-weight: bold;
+	color: var(--text-hi);
+}
+
+.vf-flt {
+	flex: 0 0 auto;
+	font-size: 0.75em;
+	font-weight: bold;
+	padding: 0.1em 0.5em;
+	border-radius: 2px;
+	margin-right: 0.8em;
+}
+
+.vf-flt.tw {
+	background: var(--sel);
+	color: var(--sel-text);
+}
+
+.vf-flt.unc {
+	background: var(--chip-miss);
+	color: var(--chip-miss-text);
+}
+
+.vf-flhow {
+	flex: 1 1 auto;
+	min-width: 0;
+	font-size: 0.75em;
+	color: var(--muted);
+}
+
+.vf-flnow {
+	flex: 1 1 auto;
+	min-width: 0;
+	font-weight: bold;
+	color: var(--on-text);
+}
+
+.vf-flseg {
+	flex: 0 0 auto;
+	display: flex;
+}
+
+.vf-flseg button {
+	font-size: 0.7em;
+	padding: 0 0.6em;
+	height: 2em;
+}
+
+.vf-flstep.now {
+	border-left: 4px solid var(--chip-auto-line);
+}
+
+.vf-flstep.done .vf-ctitle {
+	color: var(--muted);
+}
+
+.vf-flnum {
+	flex: 0 0 auto;
+	width: 1.6em;
+	height: 1.6em;
+	line-height: 1.6em;
+	margin-right: 0.8em;
+	border-radius: 50%;
+	background: var(--btn);
+	color: var(--accent);
+	text-align: center;
+	font-size: 0.85em;
+	font-weight: bold;
+}
+
+.vf-flstep.now .vf-flnum {
+	background: var(--on);
+	color: var(--on-text);
+}
+
+.vf-tag.fl {
+	margin-left: 0.6em;
+}
+
+.vf-tag.fl.now { background: var(--on); color: var(--on-text); }
+.vf-tag.fl.done { background: var(--btn); color: var(--muted); }
+.vf-tag.fl.skip { background: var(--btn); color: var(--muted); }
+.vf-tag.fl.opt { background: var(--chip-miss); color: var(--chip-miss-text); }
+
+.vf-flwhat {
+	font-size: 0.9em;
+	color: var(--text);
+	line-height: 1.55;
+	margin: 0.6em 0 0.7em;
+	padding-left: 0.7em;
+	border-left: 3px solid var(--info-bar);
+}
+
+.vf-flinfo {
+	display: flex;
+	align-items: center;
+	margin-bottom: 0.6em;
+}
+
+.vf-flik {
+	font-size: 0.72em;
+	font-weight: bold;
+	color: var(--muted);
+	margin-right: 0.4em;
+}
+
+.vf-fliv {
+	font-weight: bold;
+	margin-right: 1.4em;
+}
+
+.vf-flstep .vf-card {
+	background: var(--note);
+}
+
+/* ---- ATC log (as in BATCtoEFB) ---- */
+.vf-logcard {
+	background: var(--card);
+	border: 1px solid var(--card-line);
+	border-radius: 4px;
+	padding: 0.45em 0.7em 0.5em;
+	margin-bottom: 0.7em;
+}
+
+.vf-loghead {
+	display: flex;
+	align-items: center;
+	margin-bottom: 0.3em;
+}
+
+.vf-loglabel {
+	font-size: 0.78em;
+	font-weight: bold;
+	letter-spacing: 0.05em;
+	color: var(--muted);
+}
+
+.vf-lognote {
+	flex: 1 1 auto;
+	text-align: right;
+	font-size: 0.72em;
+	color: var(--muted);
+}
+
+.vf-logbox {
+	max-height: 13em;
+	overflow-y: auto;
+}
+
+.vf-msg {
+	display: flex;
+	align-items: flex-start;
+	padding: 0.4em 0.2em;
+	border-bottom: 1px solid var(--card-line);
+}
+
+.vf-msg:last-child {
+	border-bottom: none;
+}
+
+.vf-mtime {
+	flex: 0 0 3.6em;
+	font-size: 0.68em;
+	color: var(--muted);
+	padding-top: 0.2em;
+}
+
+.vf-mtag {
+	flex: 0 0 3.4em;
+	font-size: 0.72em;
+	font-weight: bold;
+	letter-spacing: 0.04em;
+	color: var(--accent);
+	padding-top: 0.25em;
+}
+
+.vf-mtext {
+	flex: 1 1 auto;
+	min-width: 0;
+	color: var(--text-hi);
+	font-size: 0.92em;
+	line-height: 1.45;
+}
+
+.vf-mst {
+	color: var(--muted);
+	font-weight: normal;
+}
+
+.vf-msg.you .vf-mtag { color: #3cb878; }
+.vf-msg.you .vf-mtext { color: var(--chip-auto-text); }
+.vf-msg.all .vf-mtext { color: var(--muted); }
+
+/* ATC to you: bold, light blue, a blue bar on a dark blue ground */
+.vf-msg.atc {
+	background: #13243a;
+	border-left: 3px solid #5b9bd8;
+	border-radius: 2px;
+	padding-left: 0.5em;
+	margin: 0.15em 0;
+}
+
+.vf-msg.atc .vf-mtag { color: #8cc8ff; }
+.vf-msg.atc .vf-mtext { font-weight: bold; color: #a8d8ff; }
+
+/* the newest message: a light frame and a NEW mark */
+.vf-msg.latest {
+	background: #1e2f44;
+	border: 1px solid #8cc8ff;
+	border-radius: 3px;
+	padding-left: 0.4em;
+	margin-bottom: 0.2em;
+}
+
+.vf-msg.atc.latest {
+	background: #1a3352;
+	border-left: 3px solid #8cc8ff;
+}
+
+.vf-mnew {
+	display: block;
+	width: 3.2em;
+	margin-top: 0.3em;
+	font-size: 0.85em;
+	font-weight: bold;
+	text-align: center;
+	color: #0c1a28;
+	background: #8cc8ff;
+	border-radius: 2px;
+}
+
+/* values inside an ATC message */
+.vf-hl { border-radius: 2px; padding: 0 0.15em; }
+.vf-hl.rw { background: #1d4a6e; color: #ffffff; }
+.vf-hl.sq { background: #5a3a10; color: #ffd890; }
+.vf-hl.qn { background: #24502f; color: #b0f0c8; }
+.vf-hl.fq { background: #3c2c5a; color: #e0ccff; }
+.vf-hl.al { background: #4a3416; color: #f0c890; }
+.vf-hl.hd { background: #3a3f18; color: #f0f0a0; }
+.vf-hl.hp { background: #1d4a6e; color: #ffffff; }
+.vf-hl.cs { color: #ffffff; text-decoration: underline; }
+.vf-hl.cl { color: #ffffff; font-weight: bold; text-transform: uppercase; }
+
+/* the banner of the SayIntentions app (CHATTER PAUSED ...) */
+.vf-sinote { background: #3d2f17; color: #f5d39a; border-radius: 6px; padding: 0.4em 0.7em; margin: 0.2em 0 0.5em; font-size: 0.86em; }
+.vf-sinote b { color: #ffd890; margin-right: 0.4em; }

@@ -4,7 +4,7 @@
   "title": "VFRaTc - VFR Radio Companion for SayIntentions.AI",
   "manufacturer": "",
   "creator": "kobiwaldi",
-  "package_version": "0.9.6",
+  "package_version": "1.0.0",
   "minimum_game_version": "1.9.24",
   "minimum_compatibility_version": "9.21.0.251",
   "export_type": "Community",
@@ -16,5 +16,5 @@
       "OlderHistory": ""
     }
   },
-  "total_package_size": "641222"
+  "total_package_size": "729614"
 }

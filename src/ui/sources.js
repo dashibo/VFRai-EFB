@@ -108,6 +108,7 @@ export function parseWx(w) {
 export function Sources(settings, options) {
 	this.settings = settings;            // shared with the window: simbriefId, apiKey, useSapi
 	this.fake = !!(options && options.fake);
+	this.link = (options && options.link) || null;   // device page: sim + SayIntentions come from VFRaTc Link
 	this.auto = {};                      // key -> value
 	this.from = {};                      // key -> "SIM" | "SIMBRIEF" | "SAYINT" | "ATC"
 	this.sim = {};
@@ -147,7 +148,8 @@ Sources.prototype.stop = function () {
 
 Sources.prototype.step = function () {
 	this.tick++;
-	if (this.fake) this.fakeSim(); else this.readSim();
+	if (this.link) this.linkSim();
+	else if (this.fake) this.fakeSim(); else this.readSim();
 	if (this.tick % 3 === 1) this.pollSiLocal();
 	if (this.tick % 5 === 2) this.pollComms();
 	if (this.tick % 15 === 4) this.pollTransponder();
@@ -193,6 +195,32 @@ Sources.prototype.readSim = function () {
 	this.sim = s;
 };
 
+// set something in the aircraft (only these events): EFB with SimVar, device page through the Link
+var SIM_EVENTS = { XPNDR_SET: 1, KOHLSMAN_SET: 1, COM_RADIO_SET_HZ: 1, COM_STBY_RADIO_SET_HZ: 1 };
+Sources.prototype.simEvent = function (name, value) {
+	if (!SIM_EVENTS[name]) return false;
+	if (this.link) return this.link.event ? this.link.event(name, value) : false;
+	if (this.fake) {             // preview: the fake aircraft takes it
+		var f = this.fakeSet || (this.fakeSet = {});
+		f[name] = value;
+		return true;
+	}
+	try { SimVar.SetSimVarValue("K:" + name, "number", value); return true; } catch (e) { return false; }
+};
+
+// device page: the same values, read by VFRaTc Link over SimConnect
+Sources.prototype.linkSim = function () {
+	var v = this.link.sim();
+	if (!v) { this.sim = {}; return; }
+	var s = {};
+	Object.keys(v).forEach(function (k) { s[k] = v[k]; });
+	var t = cleanAtcText(v.atcType), md = cleanAtcText(v.atcModel);
+	s.atcId = str(v.atcId).toUpperCase();
+	s.type = t && md && t.toUpperCase().indexOf(md) < 0 ? t + " " + md : (t || md);
+	s.ok = true;
+	this.sim = s;
+};
+
 // preview: Dortmund -> Paderborn
 Sources.prototype.fakeSim = function () {
 	var f = this.fakeState || (this.fakeState = { t: 0 });
@@ -203,6 +231,10 @@ Sources.prototype.fakeSim = function () {
 		zulu: (14 * 3600 + 25 * 60 + f.t) % 86400, squawk: 7000, slp: 1013.2, ground: !air, gs: air ? 118 : 0,
 		lat: air ? 51.78 : 51.518, lon: air ? 8.62 : 7.612, com1: air ? 133.375 : 121.7, fuelGal: 38, flowGph: 11, kohlsman: 1009, simTime: f.t,
 	};
+	var set = this.fakeSet || {};
+	if (set.XPNDR_SET !== undefined) this.sim.squawk = Number(set.XPNDR_SET.toString(16));
+	if (set.KOHLSMAN_SET !== undefined) this.sim.kohlsman = set.KOHLSMAN_SET / 16;
+	if (set.COM_RADIO_SET_HZ !== undefined) this.sim.com1 = set.COM_RADIO_SET_HZ / 1e6;
 };
 
 // ---- SimBrief -----------------------------------------------------------------
@@ -223,7 +255,8 @@ Sources.prototype.loadSimBrief = function (done) {
 		return;
 	}
 	var param = /^\d+$/.test(id) ? "userid=" : "username=";
-	getJson(SIMBRIEF + "?" + param + encodeURIComponent(id) + "&json=1&_=" + Date.now(), null, 20000, function (err, d) {
+	var sbUrl = this.link ? "/api/simbrief?id=" + encodeURIComponent(id) : SIMBRIEF + "?" + param + encodeURIComponent(id) + "&json=1&_=" + Date.now();
+	getJson(sbUrl, null, 20000, function (err, d) {
 		if (err || !d) { done(d && d.fetch && d.fetch.status ? d.fetch.status : "SimBrief not reachable (" + err + ")"); return; }
 		if (d.fetch && d.fetch.status && d.fetch.status !== "Success") { done(d.fetch.status); return; }
 		var o = sbAirport(d.origin), t = sbAirport(d.destination);
@@ -258,7 +291,7 @@ Sources.prototype.pollSiLocal = function () {
 	var take = function (d) {
 		var fd = d && d.flight_details;
 		if (!fd || !Object.keys(fd).length) { self.si = { ok: false, err: "no active flight", at: Date.now(), fd: null }; return; }
-		self.si = { ok: true, err: "", at: Date.now(), fd: fd };
+		self.si = { ok: true, err: "", at: Date.now(), fd: fd, broadcast: d.broadcast || null };      // broadcast: the banner of the SayIntentions app ("CHATTER PAUSED" ...)
 		self.learnNames();
 	};
 	if (this.fake) {
@@ -266,9 +299,14 @@ Sources.prototype.pollSiLocal = function () {
 		take(fakeFlightJson(!!this.settings._fakeAir));
 		return;
 	}
+	if (this.link) {                                  // device page: the Link reads SayIntentions
+		var ld = this.link.si();
+		if (ld) take(ld); else this.si = { ok: false, err: "not running", at: Date.now(), fd: null };
+		return;
+	}
 	if (!this.si.ok && this.si.at && Date.now() - this.si.at < 15000) return;   // back off while not running
 	var url = SI_LOCAL[this.siUrl || 0];
-	getJson(url + "?_=" + Date.now(), null, 4000, function (err, d) {
+	getJson(url, null, 4000, function (err, d) {   // no query string: SayIntentions answers 404 to "flightJSON?..."
 		if (err || !d) {
 			self.siUrl = ((self.siUrl || 0) + 1) % SI_LOCAL.length;      // next time try the other address
 			self.si = { ok: false, err: err || "no data", at: self.siUrl ? 0 : Date.now(), fd: null };
@@ -498,7 +536,7 @@ Sources.prototype.refreshWeather = function (icaos, done) {
 		setTimeout(function () { self.combine(true); done(null); }, 300);
 		return;
 	}
-	if (!this.sapiReady()) { setTimeout(function () { done((icaos || []).length ? "Other airports need the SayIntentions API (SETUP)." : null); }, 300); return; }
+	if (!this.sapiReady()) { setTimeout(function () { done((icaos || []).length ? "Other airports need the SayIntentions API (SETTINGS)." : null); }, 300); return; }
 	var list = (icaos || []).map(function (x) { return str(x).toUpperCase(); }).filter(function (x) { return /^[A-Z0-9]{4}$/.test(x); });
 	var left = list.length, firstErr = null;
 	if (!left) { done(null); return; }
@@ -759,4 +797,13 @@ Sources.prototype.statusLine = function () {
 		sapi: !this.settings.useSapi ? "off" : !this.apiKey() ? "no api_key (start a SayIntentions flight)" :
 			this.sapi.ok ? "ok" : (this.sapi.err || "waiting"),
 	};
+};
+
+// the banner of the SayIntentions app (flightJSON "broadcast"), e.g. CHATTER PAUSED - AI chatter paused due to
+// aircraft not moving: { title, message } or null
+Sources.prototype.siNotice = function () {
+	var b = this.si && this.si.ok ? this.si.broadcast : null;
+	if (!b || typeof b !== "object") return null;
+	var t = String(b.title || "").trim(), m = String(b.message || "").trim();
+	return t || m ? { title: t, message: m } : null;
 };

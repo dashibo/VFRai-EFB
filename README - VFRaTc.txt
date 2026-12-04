@@ -1,4 +1,4 @@
-VFRaTc  -  0.9.6  (Microsoft Flight Simulator 2024)
+VFRaTc  -  1.0.0  (Microsoft Flight Simulator 2024)
 VFR Radio Companion for SayIntentions.AI
 By kobiwaldi
 
@@ -71,6 +71,18 @@ INSTALL
 4. Start the sim. VFRaTc is an app on the aircraft's EFB tablet.
 
 USE
+- FLOW GUIDE: the whole VFR flight step by step (ATIS, start-up, taxi,
+  holding point, departure, FIS, cruise, arrival, circuit, after landing):
+  the step NOW, its calls with your values, NEXT and what ATC will answer.
+- FREQ: the frequencies SayIntentions knows around you - the airport
+  (ATIS, tower, ground, radar), the stations of your airspace (FIS, radar,
+  center) and the SayIntentions services (SkyOps, air-to-air, radio
+  check ...). Tap one: COM1 active, STBY: COM1 standby. Green = tuned on
+  COM1, red arrows = the frequency that fits now (as in the SayIntentions
+  app), NOW at the top shows both with TUNE.
+- NEXT (COMMS block, every page): the next radio call of your flight. After
+  an ATC instruction (taxi, runway, squawk, QNH, contact ...) NEXT first
+  offers the READBACK, then the next call. SEND transmits with one tap.
 - CHEAT SHEET: choose the flight phase at the top (a green dot marks the
   phase that fits your flight now). The list shows only the titles; tap a
   title to open it: all three variants below each other and the expected
@@ -108,10 +120,76 @@ USE
 - RANDOM shows a different variant on each card, to practise. Emergency
   calls always stay standard.
 - The quick words (ROGER, WILCO ...) show what they mean.
-- SETUP: all flight values, SimBrief Pilot ID (departure / destination
-  names), SayIntentions status, text size, niner / nine, short callsign,
-  follow the flight phase automatically. Changes are saved at once; a green
-  SAVED message confirms it.
+- SETTINGS (EINSTELLUNGEN in German): all flight values, SimBrief Pilot ID
+  (departure / destination names), SayIntentions status, text size,
+  niner / nine, short callsign, follow the flight phase automatically, the
+  QR code for phones and tablets, and (on a phone / tablet) the RESQ
+  settings. Changes are saved at once; a green SAVED message confirms it.
+- The banner of the SayIntentions app (e.g. CHATTER PAUSED - AI chatter
+  paused due to aircraft not moving) is shown in the COMMS block.
+
+PHONE / TABLET (VFRaTc LINK, optional)
+VFRaTc also runs on your phone, tablet or a browser on the home network -
+with the same values and ticks as in the sim, and with a MAP.
+- Start  kobiwaldi-vfratc\Link\VFRaTc-Link.exe  on the sim PC (or run
+  Install-Autostart.cmd there once: then it starts and closes with the sim).
+- Scan the QR code (Link window, or SETTINGS > PHONE / TABLET in the sim).
+- First time: click "Allow devices" in the Link window (firewall, home network
+  only) - the Wi-Fi must be "Private" in Windows. The browser warns about the
+  certificate once: Advanced - Proceed.
+- Your values, ticks, country and language are shared both ways. The page,
+  the open cards and the MAP settings are per device.
+- On the phone COPY puts a call into the clipboard; SEND and READBACK go to
+  SayIntentions as in the sim.
+- MAP (phone / tablet only, not in the sim): a moving map you drag and zoom
+  with your aircraft in real time.
+  LAYERS (sorted IFR - VFR - sim / SayIntentions):
+    IFR LO / IFR HI   airways with names and minimum altitudes, VOR, NDB,
+                      fixes from the sim's navigation data, on a plain grey map
+    VFR               terrain / satellite / street map, open flightmaps VFR
+                      chart, relief, TERRAIN CHECK against your altitude as on
+                      the GTN (red within 100 ft or higher, yellow 100 - 1000 ft
+                      below, green 1000 - 2000 ft below, on the ground all light
+                      green), airports, heliports, obstacles (wires, cable cars,
+                      masts, wind turbines), METAR, rain radar
+    SIM / SAYINT      route (SimBrief / SayIntentions, colour of your choice),
+                      waypoint names, your track (CLEAR MY TRACK), AI and
+                      multiplayer TRAFFIC (GA, jet, helicopter; name, type,
+                      level; tap one for its details), TAXI
+  TAXI: zooms in on the airport (off: back to your view) - runways with their
+  numbers, taxiways with names, parking, helipads, the SayIntentions taxi
+  route, gate and holding point. No route from ATC ("at your discretion")?
+  CREATE YOUR TAXI ROUTE: DRAW it by tapping (it follows the taxiways) or
+  SUGGEST the shortest way to the holding point - and SEND TO ATC.
+  Only on the ground at that airport.
+  Right panel (PANEL hides it): ATC LOG (last 3, HIDE / SHOW), the selected
+  aircraft, TAXI, FLIGHT values, ROUTE, NEAREST. INFO folds the values above
+  the map for more map. LEGEND explains every symbol.
+- RESQ (phone / tablet): SayIntentions SkyOps rescue missions - see RESQ below.
+Details: kobiwaldi-vfratc\Link\README-Link.txt
+
+RESQ - SKYOPS RESCUE MISSIONS (phone / tablet, RESQ tab)
+For SayIntentions SkyOps search and rescue / search missions with a
+helicopter (Germany, Alps, North Sea). The mission comes from SkyOps
+(122.110) automatically.
+- MISSION: briefing, scene (coordinates, elevation, wires near the site,
+  wind), hospital and base, status 2 / 3 / 4 / 7 / 8 / 1 (automatic from the
+  SkyOps phase), mission flow with what to do now, COMMS with READBACK, NEXT
+  and a CREW row.
+- MAP: the site with the search radius, hospital and base; GO switches the
+  target (site - hospital - base), course / distance / ETE live, elevation of
+  the site, landing site check, obstacles, helipads, terrain check, traffic,
+  six SEARCH PATTERNS (expanding square, sector, parallel sweep, creeping
+  line, track line, contour) with SAR waypoints to copy, GPS entry for the
+  PMS50 GTN750 and the standard avionics.
+- RADIO: SkyOps dispatch, HEMS / ATC, crew (intercom), SAR on scene,
+  distress - filled in with the mission. SEND goes to the right place:
+  SkyOps calls only with 122.110 tuned, ATC calls only on the ATC frequency
+  (the base tower at departure, the station of your airspace en route), crew
+  calls on the intercom (the crew answers). TUNE switches COM1.
+- REFERENCE: status codes, SkyOps phases, search patterns, landing site,
+  distress, wires in the Alps.
+- Settings: VFRaTc SETTINGS > RESQ (SEND on / off, own callsign).
 
 SAYINTENTIONS.AI
 Most values come from SayIntentions automatically (start a SayIntentions
@@ -146,6 +224,59 @@ UNINSTALL
 Delete the folder kobiwaldi-vfratc from your Community folder.
 
 CHANGELOG
+1.0.0
+New pages
+- FLOW GUIDE (was FLIGHT): the standard VFR flight step by step (ATIS,
+  start-up, taxi, holding point, departure, FIS, cruise, arrival, circuit,
+  after landing) with your values, COPY / SEND and ticks. Tower / no tower
+  and start-up are detected; the step NOW follows the flight and ATC.
+- FREQ: all frequencies SayIntentions knows around you (airport, airspace,
+  SayIntentions services) - tap to tune COM1 (STBY: standby). The active
+  frequency in green, the one that fits now with red arrows (as in the
+  SayIntentions app), NOW box with TUNE.
+- SETUP is now SETTINGS (EINSTELLUNGEN in German).
+Radio
+- Button control: NEXT is the next radio call of your flight, filled in. FIX
+  buttons set squawk, altimeter (QNH) and COM1 in the aircraft (FIX ALL);
+  after "contact ..." TUNE sets COM1 and NEXT offers the check-in.
+- NEXT offers the READBACK first after an ATC instruction (taxi, runway,
+  hold, squawk, QNH, contact, climb ...), then the next call. No readback
+  for "correct", "roger", "pass your message"; "at your discretion" is not
+  read back.
+- SEND transmits with one tap (a second tap within 3 s is ignored).
+- New card: First Call - Taxi Request (no reporting point): VFR to the
+  destination, VFR departure to the direction, local flight (EN + DE).
+- UK: change of service, reduced traffic information, Deconfliction
+  Service (IFR only), terminate service / freecall.
+- The banner of the SayIntentions app (CHATTER PAUSED ...) is shown.
+- The same SayIntentions message twice (SkyOps repeats its briefing) is
+  shown once.
+- Callsigns as the SayIntentions app shows them: D-4411, Rescue D4411.
+- Fixed: SayIntentions answered 404 to the flight data request with a
+  query string - values could stay empty in the sim.
+Phone / tablet (VFRaTc Link)
+- VFRaTc on phone, tablet or browser via QR code (Link window and
+  SETTINGS), values and ticks shared with the sim.
+- New MAP (Leaflet): drag and zoom, aircraft in real time, the clean look of
+  RESQ, LAYERS sorted IFR - VFR - sim, LEGEND, PANEL and INFO to fold.
+- IFR LO / HI on a plain grey map; open flightmaps VFR chart; relief;
+  terrain check against your altitude as on the GTN; obstacles; airports
+  and heliports; METAR; rain radar.
+- AI and multiplayer TRAFFIC from the sim (SimConnect, every second): GA,
+  jet and helicopter symbols, name / type / level, details of one aircraft
+  in the right panel (route if the sim has one, AI state, level, speed,
+  distance, ATC messages that name it).
+- TAXI layer: airport diagram from the sim (runways, taxiways, parking,
+  helipads, heliports nearby), the SayIntentions taxi route, gate and
+  holding point; CREATE YOUR TAXI ROUTE (draw / suggest) and SEND TO ATC.
+- ATC LOG in the right panel (last 3, fold away).
+- Route colour of your choice, CLEAR MY TRACK.
+- RESQ: SkyOps rescue missions (mission, map with search patterns, radio
+  with SkyOps / ATC / crew intercom, reference) - see RESQ above.
+Look
+- The clean RESQ look for the whole app: one head bar, upper-case tabs,
+  value tiles, rounder cards.
+
 0.9.6
 - Fixed: the connection to the local SayIntentions app failed in the sim
   ("localhost" resolved to IPv6, SayIntentions only listens on IPv4).

@@ -1,13 +1,13 @@
 # Builds the VFRaTc EFB app and fills build\ with everything to ship:
-#   build\kobiwaldi-vfratc\     -> the Community package
+#   build\kobiwaldi-vfratc\     -> the Community package (EFB app; VFRaTc Link in Link\)
 #   build\README - VFRaTc.txt
 # build\ can be zipped and published as it is. Intermediate files go to obj\.
 #   .\build.ps1                      # SDK from $env:MSFS2024_SDK or C:\MSFS 2024 SDK
 #   .\build.ps1 -Sdk "D:\MSFS 2024 SDK"
-# Needs the SDK Samples (efb_api) and Node.js. No API key is built in.
+# Needs the SDK Samples (efb_api), Node.js and the .NET 10 SDK (VFRaTc Link). No API key is built in.
 param(
 	[string]$Sdk = $(if ($env:MSFS2024_SDK) { $env:MSFS2024_SDK } else { 'C:\MSFS 2024 SDK' }),
-	[string]$Version = '0.9.6'
+	[string]$Version = '1.0.0'
 )
 $ErrorActionPreference = 'Stop'
 $Sdk = $Sdk.TrimEnd('\')
@@ -15,6 +15,9 @@ $here = $PSScriptRoot
 $package = Join-Path $here 'kobiwaldi-vfratc'
 $dist = Join-Path $here 'build'
 $readme = Join-Path $here 'README - VFRaTc.txt'
+# VFRaTc Link started from build\ or the package keeps its .exe locked: stop before anything is deleted
+$busy = Get-Process VFRaTc-Link -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith($here, [StringComparison]::OrdinalIgnoreCase) -and -not $_.Path.StartsWith((Join-Path $here 'obj'), [StringComparison]::OrdinalIgnoreCase) }
+if ($busy) { throw "VFRaTc Link runs from $($busy[0].Path) - close it, then build again." }
 New-Item -ItemType Directory -Force (Join-Path $here 'obj') | Out-Null
 
 # Thumbnail from src\icons\vfrai-thumbnail.svg (the EFB icon is copied by build-efb.js)
@@ -35,6 +38,11 @@ $env:VFRAI_VERSION = $Version
 if ($LASTEXITCODE -ne 0) { throw "EFB build failed ($LASTEXITCODE)" }
 
 $ErrorActionPreference = 'Stop'
+# VFRaTc Link (optional Windows program: VFRaTc and the MAP on phones and tablets) in
+# <package>\Link, not part of layout.json: the .exe, SimConnect.dll, autostart scripts, README
+Write-Host "Building VFRaTc Link..."
+& (Join-Path $here 'link\build.ps1') -Version $Version -NoTest -Inner
+
 & (Join-Path $here 'tools\make-layout.ps1') -Package $package -Version $Version
 
 # build\: exactly what gets shipped - the package folder and the README

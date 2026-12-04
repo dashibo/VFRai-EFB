@@ -1,0 +1,261 @@
+{
+	"version": 1,
+	"comment": "FLIGHT page: the standard VFR flight from start-up to parking (Europe / Germany first). procs = ids of procedures.json; tower / unc = for a controlled / an uncontrolled aerodrome. Country additions that follow these procedures (profiles.json add[].after) come with them automatically. seq / seqTower / seqUnc = the calls of the step in order (NEXT sends them one after the other; the step is done when they are ticked). TAXI after a start-up uses TAXI instead of FIRST_DEP.",
+	"steps": [
+		{
+			"id": "ATIS",
+			"stage": "dep",
+			"where": "ground",
+			"title": "ATIS and weather",
+			"what": "Listen to the ATIS of your departure aerodrome (or read it below): runway, wind, QNH and the information letter. You say the letter in the first call.",
+			"info": "atis",
+			"procs": [],
+			"short": "ATIS"
+		},
+		{
+			"id": "STARTUP",
+			"stage": "dep",
+			"where": "ground",
+			"title": "Start-up",
+			"need": "depBig",
+			"what": "Larger airports: ask for start-up first (Delivery or Ground). With it you give your route - ATC then has your flight and tells you when to call for taxi.",
+			"procs": [
+				"FIRST_STARTUP"
+			],
+			"seq": [
+				"FIRST_STARTUP"
+			],
+			"short": "Start-up"
+		},
+		{
+			"id": "TAXI",
+			"stage": "dep",
+			"where": "ground",
+			"title": "Taxi and departure clearance",
+			"what": "Ask for taxi with your VFR route out of the control zone (reporting point) and destination. Read back the taxi route, the holding point, the departure route and the squawk.",
+			"tower": [
+				"FIRST_DEP",
+				"TAXI",
+				"RUNUP",
+				"RWY_CROSS"
+			],
+			"unc": [
+				"FIRST_AFIS_DEP",
+				"AFIS_TAXI"
+			],
+			"seqTower": [
+				"FIRST_DEP"
+			],
+			"seqUnc": [
+				"FIRST_AFIS_DEP"
+			],
+			"short": "Taxi"
+		},
+		{
+			"id": "HOLD",
+			"stage": "dep",
+			"where": "ground",
+			"title": "Holding point - ready for departure",
+			"what": "At the holding point, after your checks: report ready. Line up and take off only when cleared (controlled aerodrome) - at an uncontrolled one announce it yourself.",
+			"tower": [
+				"READY_DEP",
+				"NOT_READY",
+				"BACKTRACK"
+			],
+			"unc": [
+				"AFIS_DEP"
+			],
+			"seqTower": [
+				"READY_DEP"
+			],
+			"seqUnc": [
+				"AFIS_DEP"
+			],
+			"short": "Holding pt"
+		},
+		{
+			"id": "DEPART",
+			"stage": "dep",
+			"where": "air",
+			"title": "Departure: airborne, reporting point, leaving the CTR",
+			"what": "Fly the departure you were cleared for. Report what ATC asked for (airborne, the reporting point) and leave the control zone - then ask for the frequency change.",
+			"tower": [
+				"AIRBORNE",
+				"DEP_POSITION",
+				"LEAVING_CTR",
+				"FREQ_CHANGE_DEP"
+			],
+			"unc": [
+				"DEP_DIRECTION"
+			],
+			"seqTower": [
+				"DEP_POSITION",
+				"LEAVING_CTR"
+			],
+			"seqUnc": [],
+			"short": "Departure"
+		},
+		{
+			"id": "FIS",
+			"stage": "enroute",
+			"where": "air",
+			"title": "Flight information service (FIS)",
+			"what": "Call FIS (Germany: Langen / Bremen / Muenchen Information) with your full flight details: you get a squawk, the QNH and traffic information. Not compulsory, but strongly recommended.",
+			"procs": [
+				"FIRST_FIS",
+				"FPL_ACTIVATE"
+			],
+			"seq": [
+				"FIRST_FIS"
+			],
+			"short": "FIS"
+		},
+		{
+			"id": "CRUISE",
+			"stage": "enroute",
+			"where": "air",
+			"title": "Cruise: position, altitude, traffic, RMZ",
+			"what": "On the way: report your position when asked, tell FIS when you change altitude, ask for traffic information or the QNH. Germany: report before entering an RMZ.",
+			"procs": [
+				"POS_REPORT",
+				"CLIMB",
+				"DESCENT",
+				"TRAFFIC_INFO",
+				"TRAFFIC_SIGHT",
+				"TRAFFIC_NEG",
+				"QNH_REQUEST",
+				"WX_REQUEST",
+				"DEVIATION",
+				"DIVERT"
+			],
+			"seq": [],
+			"short": "Cruise"
+		},
+		{
+			"id": "CROSS",
+			"stage": "enroute",
+			"where": "air",
+			"title": "Crossing a control zone / airspace C or D (if on your route)",
+			"optional": true,
+			"what": "Only when your route goes through a control zone or airspace C / D: you need a clearance before the boundary. Without it fly around.",
+			"procs": [
+				"FIRST_CTR",
+				"AIRSPACE_ENTRY",
+				"REQ_CLIMB",
+				"REQ_DESCENT",
+				"CLEAR_CAS"
+			],
+			"seq": [
+				"FIRST_CTR"
+			],
+			"short": "Crossing"
+		},
+		{
+			"id": "LEAVEFIS",
+			"stage": "arr",
+			"where": "air",
+			"title": "Leave FIS",
+			"what": "About 10 - 15 minutes before the destination: tell FIS you leave the frequency (to listen to the ATIS and call the destination).",
+			"procs": [
+				"FIS_END"
+			],
+			"seq": [
+				"FIS_END"
+			],
+			"short": "Leave FIS"
+		},
+		{
+			"id": "ARRIVE",
+			"stage": "arr",
+			"where": "air",
+			"title": "Arrival: ATIS, first call, entry into the zone",
+			"what": "Listen to the destination ATIS, then the first call with position, altitude and ATIS letter. A controlled aerodrome clears you into the zone via a reporting point - that is not yet a landing clearance.",
+			"info": "atisDest",
+			"tower": [
+				"FIRST_ARR",
+				"ARR_INFO",
+				"ARR_RP",
+				"STRAIGHT_IN",
+				"CIRCUIT_ENTRY"
+			],
+			"unc": [
+				"FIRST_AFIS_ARR"
+			],
+			"seqTower": [
+				"FIRST_ARR",
+				"ARR_RP"
+			],
+			"seqUnc": [
+				"FIRST_AFIS_ARR"
+			],
+			"short": "Arrival"
+		},
+		{
+			"id": "CIRCUIT",
+			"stage": "arr",
+			"where": "air",
+			"title": "Traffic circuit and landing",
+			"what": "Join the circuit as cleared or announced, report the legs you were asked for and land only with a landing clearance (controlled aerodrome).",
+			"tower": [
+				"JOINING",
+				"OVERHEAD_JOIN",
+				"DOWNWIND",
+				"BASE",
+				"FINAL",
+				"GO_AROUND"
+			],
+			"unc": [
+				"AFIS_JOIN",
+				"AFIS_FINAL",
+				"GO_AROUND"
+			],
+			"seqTower": [
+				"DOWNWIND",
+				"FINAL"
+			],
+			"seqUnc": [
+				"AFIS_JOIN",
+				"AFIS_FINAL"
+			],
+			"short": "Circuit"
+		},
+		{
+			"id": "LANDED",
+			"stage": "arr",
+			"where": "ground",
+			"title": "Runway vacated - taxi to parking",
+			"what": "Leave the runway, report it if asked, and ask for taxi to the parking position.",
+			"tower": [
+				"VACATED",
+				"TAXI_PARK",
+				"PARK_ASSIGN"
+			],
+			"unc": [
+				"AFIS_VACATED"
+			],
+			"seqTower": [
+				"VACATED",
+				"TAXI_PARK"
+			],
+			"seqUnc": [
+				"AFIS_VACATED"
+			],
+			"short": "Parking"
+		},
+		{
+			"id": "CLOSE",
+			"stage": "arr",
+			"where": "ground",
+			"title": "Close the flight plan (if you filed one)",
+			"optional": true,
+			"what": "Only with a VFR flight plan: close it after landing (if the tower does not do it), otherwise search and rescue starts.",
+			"procs": [
+				"FPL_CLOSE"
+			],
+			"seq": [
+				"FPL_CLOSE"
+			],
+			"short": "Flight plan"
+		}
+	]
+}

@@ -159,6 +159,9 @@ eq(V.makeReadback('Squawk 4721.', 'D-EABC', ''), 'Squawk 4721, D-EABC.', 'readba
 eq(V.siCallsign('D-4-4-1-1-delta-four-four-one-one'), 'D-4411', 'SI callsign registration');
 eq(V.siCallsign('Yellowtail-Mike'), 'Yellowtail Mike', 'SI callsign telephony');
 eq(V.siCallsign('D-EABC'), 'D-EABC', 'SI callsign registration stays');
+eq(V.siCallsign('Rescue-delta-four-four-one-one'), 'Rescue D4411', 'SI callsign name + spelled');
+eq(V.siCallsign('D-edlh-delta-four-four-one-one'), 'D-4411', 'SI callsign prefix + spelled');
+eq(V.makeReadback('D-4411, Taxi to holding point runway 26 at your discretion.', 'D-4411', 'Innsbruck Tower'), 'Taxi to holding point runway 26, D-4411.', 'readback without at your discretion');
 // German mode: speech forms and the German texts
 const DE = { lang: 'de' };
 eq(V.sayAltitude(2500, DE), 'zwo tausend fuenf hundert', 'DE altitude');

@@ -11,6 +11,7 @@ $skip = @('layout.json', 'manifest.json', 'MSFSLayoutGenerator.exe')
 
 $entries = Get-ChildItem -Path $root -Recurse -File |
 	Where-Object { $_.DirectoryName -ne $root -or $skip -notcontains $_.Name } |
+	Where-Object { -not $_.FullName.StartsWith((Join-Path $root 'Link') + '\') } |   # VFRaTc Link: Windows program, not sim content
 	ForEach-Object {
 		$rel = $_.FullName.Substring($root.Length + 1).Replace('\', '/').ToLowerInvariant()
 		[pscustomobject]@{ path = $rel; size = $_.Length; date = $_.LastWriteTimeUtc.ToFileTimeUtc() }

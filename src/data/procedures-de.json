@@ -22,6 +22,17 @@
 			],
 			"atc": "{callsign}, rollen Sie zum Rollhalt {holdingPoint} Piste {runway} ueber {taxiway}, QNH {qnh}."
 		},
+		"FIRST_DEP_NORP": {
+			"title": "Erstanruf - Rollanfrage (ohne Meldepunkt)",
+			"call": "{station}, {callsign}.",
+			"reply": "{callsign}, {station}.",
+			"v": [
+				"{callsign}, {type}, {parking}, Information {atis}, VFR nach {destName}, erbitte Rollen.",
+				"{callsign}, {type}, {parking}, Information {atis}, VFR-Abflug Richtung {direction}, erbitte Rollen.",
+				"{callsign}, {type}, {parking}, Information {atis}, VFR-Rundflug, erbitte Rollen."
+			],
+			"atc": "{callsign}, rollen Sie zum Rollhalt {holdingPoint} Piste {runway} ueber {taxiway}, QNH {qnh}."
+		},
 		"RADIO_CHECK": {
 			"title": "Radio Check",
 			"v": [

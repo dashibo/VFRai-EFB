@@ -40,7 +40,15 @@
         "{callsign}, {type}, at {parking}, VFR via {reportingPoint}, information {atis}, request taxi.",
         "{callsign}, {type}, at {parking}, VFR via {reportingPoint} to {destName}, information {atis}, {persons} persons on board, request taxi."],
       "atc": "{callsign}, taxi to holding point {holdingPoint} runway {runway} via {taxiway}, QNH {qnh}.",
-      "note": "DFS order: aircraft type, position, VFR via departure route (reporting point), ATIS letter, request taxi, then your intention (destination). If you had a start-up approval on this frequency, skip step 1." },
+      "note": "DFS order: aircraft type, position, VFR via departure route (reporting point), ATIS letter, request taxi, then your intention (destination). If you had a start-up approval on this frequency, skip step 1. No published VFR departure route (smaller controlled, AFIS and uncontrolled fields): say the destination or the direction instead of the reporting point - or local flight." },
+    { "id": "FIRST_DEP_NORP", "phase": "GROUND", "title": "First Call - Taxi Request (no reporting point)", "at": "ground", "first": true,
+      "call": "{station}, {callsign}.", "reply": "{callsign}, {station}.",
+      "v": [
+        "{callsign}, {type}, at {parking}, information {atis}, VFR to {destName}, request taxi.",
+        "{callsign}, {type}, at {parking}, information {atis}, VFR departure to the {direction}, request taxi.",
+        "{callsign}, {type}, at {parking}, information {atis}, local flight, request taxi."],
+      "atc": "{callsign}, taxi to holding point {holdingPoint} runway {runway} via {taxiway}, QNH {qnh}.",
+      "note": "For fields without a published VFR departure route (smaller controlled, AFIS and uncontrolled fields): the destination or the direction instead of a reporting point - or local flight." },
     { "id": "RADIO_CHECK", "phase": "GROUND", "title": "Radio Check", "at": "ground",
       "v": [
         "{station}, {callsign}, radio check.",

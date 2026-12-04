@@ -14,7 +14,7 @@ const efbApi = path.join(sdk, "Samples", "DevmodeProjects", "EFB", "PackageSourc
 const appDir = "VFRaTc";
 const outDir = path.join(root, "kobiwaldi-vfratc", "html_ui", "efb_ui", "efb_apps", appDir);
 const baseUrl = "coui://html_ui/efb_ui/efb_apps/" + appDir;
-const version = process.env.VFRAI_VERSION || "0.9.6";
+const version = process.env.VFRAI_VERSION || "1.0.0";
 
 if (!fs.existsSync(efbApi)) {
 	console.error("efb_api not found: " + efbApi + "\nInstall the SDK Samples (SDK Installer -> Samples).");
@@ -50,8 +50,8 @@ esbuild.build({
 	},
 	plugins: [simGlobals],
 }).then(() => {
-	const css = fs.readFileSync(path.join(root, "src", "ui", "Vfrai.css"), "utf8") +
-		"\n" + fs.readFileSync(path.join(root, "src", "efb", "efb.css"), "utf8");
+	// Vfrai.css, then flight.css, then clean.css (the clean layout overrides the others), then efb.css
+	const css = ["src/ui/Vfrai.css", "src/ui/flight.css", "src/ui/clean.css", "src/efb/efb.css"].map((f) => fs.readFileSync(path.join(root, f), "utf8")).join("\n");
 	fs.writeFileSync(path.join(outDir, appDir + ".css"), css);
 	fs.copyFileSync(path.join(root, "src", "icons", "vfrai-efb.svg"), path.join(outDir, "Assets", "app-icon.svg"));
 	console.log("EFB app built: " + path.relative(root, outDir) + "");

@@ -1,0 +1,123 @@
+/* VFRaTc Link - the page on the phone, tablet or browser (added after Vfrai.css). */
+
+html, body {
+	margin: 0;
+	height: 100%;
+	background: #14181c;
+	overscroll-behavior: none;
+	-webkit-text-size-adjust: 100%;
+}
+
+#app {
+	position: fixed;
+	left: 0;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	font-family: "Roboto Mono", "DejaVu Sans Mono", Consolas, monospace;
+}
+
+#app .vf-scroll {
+	padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(46px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+}
+
+#bar {
+	display: none;
+	position: fixed;
+	right: max(8px, env(safe-area-inset-right));
+	bottom: max(6px, env(safe-area-inset-bottom));
+	z-index: 50;
+}
+
+.dv-btn {
+	font-family: "Roboto Mono", "DejaVu Sans Mono", Consolas, monospace;
+	font-size: 11px;
+	margin-left: 6px;
+	padding: 4px 8px;
+	border: 1px solid #34383c;
+	border-radius: 4px;
+	background: #202329;
+	color: #808890;
+}
+
+.dv-btn.on {
+	color: #b0e0c8;
+	border-color: #2e7a52;
+}
+
+#bye {
+	display: none;
+	position: fixed;
+	left: 0; top: 0; right: 0; bottom: 0;
+	z-index: 100;
+	background: rgba(10, 12, 14, 0.85);
+	align-items: center;
+	justify-content: center;
+}
+
+.bye-box {
+	max-width: 320px;
+	padding: 1.4em 1.6em;
+	background: #202329;
+	border: 1px solid #34383c;
+	border-radius: 6px;
+	color: #c0c8d0;
+	font-family: "Roboto Mono", Consolas, monospace;
+	text-align: center;
+}
+
+.bye-title { font-size: 16px; font-weight: bold; color: #d8a050; margin-bottom: 0.6em; }
+.bye-why { font-size: 13px; line-height: 1.45; margin-bottom: 1.2em; }
+#bye .dv-btn { font-size: 14px; padding: 8px 18px; margin: 0; }
+
+/* narrow screens (a browser may wrap lines, unlike the sim): header in two lines, the value
+   strip in rows, button rows wrapping */
+@media (max-width: 760px) {
+	#app.vf-main { font-size: 12px !important; }
+	/* clean layout: head in two lines, tiles four per row, chips and pills wrapping */
+	#app .vf-head { flex-wrap: wrap; height: auto; }
+	#app .vf-logo { margin-right: 0.8em; }
+	#app .vf-ptabs { order: 3; flex: 1 1 100%; overflow-x: auto; }
+	#app .vf-ptabs button { padding: 0 0.7em; }
+	#app .vf-hright { flex: 1 1 auto; }
+	#app .vf-st { margin-left: 0.6em; }
+	#app .vf-tiles { flex-wrap: wrap; }
+	#app .vf-tile { flex: 0 0 calc(25% - 0.34em); margin-bottom: 0.45em; }
+	#app .vf-tile:nth-child(4n) { margin-right: 0; }
+	#app .vf-tile.wide { flex: 0 0 calc(25% - 0.34em); }
+	#app .vf-chead { flex-wrap: wrap; }
+	#app .vf-chips { flex-wrap: wrap; flex: 1 1 100%; order: 3; margin-top: 0.3em; }
+	#app .vf-wchip { margin-bottom: 0.3em; }
+	#app .vf-cline { flex-wrap: wrap; }
+	#app .vf-clk { flex: 1 1 100%; margin-bottom: 0.2em; }
+	#app .vf-acts { margin-left: auto; margin-top: 0.35em; }
+	#app .vf-phbar { flex-wrap: wrap; }
+	#app .vf-pills { flex: 1 1 100%; overflow-x: auto; margin-bottom: 0.3em; }
+	#app .vf-phinfo { text-align: left; margin-left: 0; }
+	#app .vf-opts { flex-wrap: wrap; }
+	#app .vf-ogrp { margin-bottom: 0.4em; }
+	#app .vf-prog { overflow-x: auto; }
+	#app .vf-pstep { flex: 0 0 4.6em; }
+	#app .vf-fpair { flex-direction: column; }
+	#app .vf-fap { margin: 0 0 0.6em; }
+	#app .vf-quick { flex-wrap: wrap; }
+	#app .vf-quick button { flex: 1 1 25%; }
+	#app .vf-cols { flex-direction: column; }
+	#app .vf-col { width: auto !important; }
+	#app .vf-linkrow, #app .vf-prow { flex-direction: column; }
+	#app .vf-ctitle { white-space: normal; }
+}
+
+/* FLIGHT page on narrow screens: ATC log on top (compact), the steps below */
+@media (max-width: 760px) {
+	#app .vf-logbox { max-height: 11em; }
+	#app .vf-flap { flex-wrap: wrap; }
+	#app .vf-flseg { flex: 1 1 100%; margin-top: 0.3em; }
+}
+
+/* the window's overlays and messages above everything of the MAP (Leaflet) */
+.vf-ovl { z-index: 3000; }
+.vf-toast { z-index: 3100; }
+
+/* the Link address next to the QR code: wrap instead of cutting it off */
+.vf-linkurl { word-break: break-all; }

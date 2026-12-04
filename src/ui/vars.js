@@ -351,12 +351,24 @@ export function parseAtc(text) {
 
 // "Nikos Kazantzakis Ground" -> "Nikos Kazantzakis"
 // SayIntentions callsign as text: "D-4-4-1-1-delta-four-four-one-one" -> "D-4411", "Yellowtail-Mike" -> "Yellowtail Mike"
+var SI_SPELL = { alpha: "A", alfa: "A", bravo: "B", charlie: "C", delta: "D", echo: "E", foxtrot: "F", golf: "G", hotel: "H", india: "I", juliet: "J", juliett: "J", kilo: "K", lima: "L", mike: "M", november: "N", oscar: "O", papa: "P", quebec: "Q", romeo: "R", sierra: "S", tango: "T", uniform: "U", victor: "V", whiskey: "W", xray: "X", yankee: "Y", zulu: "Z",
+	zero: "0", one: "1", two: "2", three: "3", four: "4", five: "5", six: "6", seven: "7", eight: "8", nine: "9", niner: "9" };
 export function siCallsign(raw) {
 	if (/^[A-Z0-9]{1,2}-[A-Z0-9]{3,5}$/i.test(String(raw || "").trim())) return String(raw).trim().toUpperCase();     // a registration stays: D-EABC
 	var parts = String(raw || "").trim().split("-").filter(function (p) { return p; });
 	var lead = [];
 	for (var i = 0; i < parts.length && /^[A-Za-z0-9]$/.test(parts[i]); i++) lead.push(parts[i].toUpperCase());
 	if (lead.length >= 2) return /^[A-Z]$/.test(lead[0]) ? lead[0] + "-" + lead.slice(1).join("") : lead.join("");     // D-4411 as in the SayIntentions app
+	// a name and at least two spelled letters / digits: "Rescue-delta-four-four-one-one" -> "Rescue D4411"
+	var k = parts.length;
+	while (k > 0 && SI_SPELL[parts[k - 1].toLowerCase()]) k--;
+	if (k >= 1 && parts.length - k >= 2) {
+		var code = parts.slice(k).map(function (p) { return SI_SPELL[p.toLowerCase()]; }).join("");
+		// a country letter first and the spelled code starts with it: "D-edlh-delta-four-four-one-one" -> "D-4411"
+		// (as the SayIntentions app shows it)
+		if (/^[A-Za-z]$/.test(parts[0]) && code.charAt(0) === parts[0].toUpperCase()) return code.charAt(0) + "-" + code.slice(1);
+		return parts.slice(0, k).join(" ") + " " + code;
+	}
 	return parts.join(" ");
 }
 
@@ -366,6 +378,8 @@ export function makeReadback(text, callsign, station) {
 	var t = String(text || "").replace(/\s+/g, " ").trim();
 	var cs = String(callsign || "").trim();
 	if (!t || !cs) return "";
+	// not read back: "at your discretion", "when ready", greetings
+	t = t.replace(/,?\s*\b(at your (own )?discretion|when ready|good ?(day|bye))\b/gi, "").replace(/\s+([.,])/g, "$1").trim();
 	var norm = function (s) { return String(s).toUpperCase().replace(/[^A-Z0-9]/g, ""); };
 	var csN = norm(cs), stN = norm(station), stBase = norm(stationName(station));
 	var isHead = function (seg) {

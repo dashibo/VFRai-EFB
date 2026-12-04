@@ -3,6 +3,8 @@
 import { VfraiUi } from "../../src/ui/Vfrai.js";
 
 var SCENES = {
+	top: { head: 'Cheat sheet<br><span>as it is now</span>', points: ["(review)"], settings: { _fakeAir: false }, state: { page: "sheet", phase: "GROUND", open: { FIRST_DEP: true } } },
+	flighttop: { head: 'Flight page<br><span>as it is now</span>', points: ["(review)"], settings: { _fakeAir: false }, state: { page: "flight" } },
 	sheet: {
 		head: 'The right call<br>at the <span>right moment</span>',
 		points: ["86 VFR calls sorted by flight phase", "First calls in two steps - as in real life", "Your live SayIntentions data in every phrase", "Last ATC clearance always in view"],
