@@ -2,7 +2,8 @@
 // the device page (cheat sheet, flow guide, freq, map, taxi) and RESQ, shot at tablet size
 // (1280 x 800, scale 1.5) with headless Edge (DevTools protocol), then set into an image with
 // caption. Needs: VFRaTc Link running on 41730, the sim and a SayIntentions flight (live data).
-//   node tools/make-store-shots.js            -> shots\store-1-sheet.png ... store-7-resqmap.png
+//   node tools/make-store-shots.js [scene ...]  -> shots\VFRaTc-1-sheet.png ... VFRaTc-7-resqmap.png
+// (RESQ images need an active SkyOps mission)
 // Not part of the package.
 "use strict";
 const fs = require("fs"), path = require("path"), http = require("http"), { spawn } = require("child_process");
