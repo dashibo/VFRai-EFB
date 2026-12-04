@@ -22,6 +22,8 @@ const getJson = (url) => new Promise((res, rej) => http.get(url, (r) => { let s 
 
 // values a pilot types in (only in this browser - no save(), nothing goes to the sim)
 const MAN = 'Object.assign(vfratc.manual, { direction: "north", parking: "general aviation parking", taxiway: "B", holdingPoint: "B" });';
+// tap one airborne aircraft in view (its details in the side panel)
+const PICK = `var b = m.map.getBounds(), c = m.map.getCenter(), best = null, bd = 1e9; m.g.traffic.getLayers().forEach(function (k) { var tt = k.getTooltip && k.getTooltip(), txt = tt ? String(tt.getContent()) : ""; if (!/FL|ft/.test(txt) || !b.contains(k.getLatLng())) return; var d = c.distanceTo(k.getLatLng()); if (d < bd) { bd = d; best = k; } }); if (best) best.fire("click"); await sleep(2500);`;
 // ---- the scenes: page, set-up in the page, caption ----
 const SCENES = [
 	{ name: "sheet", url: LINK + "/", wait: 7000,
@@ -36,10 +38,18 @@ const SCENES = [
 		setup: `vfratc.page = "freq"; vfratc.render(); await sleep(5000); vfratc.render();`,
 		head: 'Every frequency<br><span>one tap</span>',
 		points: ["Airport, airspace and SayIntentions services", "Active frequency in green", "Suggested now - as in the SayIntentions app", "TUNE COM1 or standby from the tablet"] },
-	{ name: "map", url: LINK + "/", wait: 6000, storage: { VFRATC_VMAP_V5: JSON.stringify({ base: "topo", ofm: true, apt: true, heli: false, obst: false, route: true, names: true, trail: false, traffic: true, taxi: false, follow: false, headMin: true, sideOff: false, logOff: false }) },
-		setup: `document.querySelector('button[data-x=map]').click(); await sleep(6000); var m = vfratc.extPages.map; m.map.setView([47.32, 11.35], 10, { animate: false }); await sleep(9000);`,
-		head: 'Live map<br>on your <span>tablet</span>',
-		points: ["VFR and IFR charts, relief, obstacles", "AI and multiplayer traffic from the sim", "GTN-style terrain check", "Your aircraft in real time"] },
+	{ name: "vfrmap", url: LINK + "/", wait: 6000, storage: { VFRATC_VMAP_V5: JSON.stringify({ base: "topo", ofm: true, apt: true, heli: true, obst: true, relief: true, route: true, names: true, trail: false, traffic: true, taxi: false, follow: false, headMin: true, sideOff: false, logOff: true }) },
+		setup: `document.querySelector('button[data-x=map]').click(); await sleep(6000); var m = vfratc.extPages.map; m.map.setView([47.28, 11.38], 10, { animate: false }); await sleep(9000); ${PICK}`,
+		head: 'The VFR map<br>on your <span>tablet</span>',
+		points: ["open flightmaps VFR chart, relief, obstacles", "AI and multiplayer traffic from the sim, live", "Tap an aircraft: route, type, level, ATC", "Your aircraft in real time"] },
+	{ name: "terrain", url: LINK + "/", wait: 6000, storage: { VFRATC_VMAP_V5: JSON.stringify({ base: "topo", ofm: false, apt: true, heli: false, obst: false, relief: true, terrain: true, route: true, names: true, trail: false, traffic: true, taxi: false, follow: false, headMin: true, sideOff: false, logOff: true }) },
+		setup: `document.querySelector('button[data-x=map]').click(); await sleep(6000); var m = vfratc.extPages.map; var tl = m.terrainLayer, set = tl.setAlt.bind(tl); tl.setAlt = function () { set(7000); }; set(7000); m.map.setView([47.25, 11.40], 10, { animate: false }); await sleep(12000);`,
+		head: 'Terrain check<br><span>as on the GTN</span>',
+		points: ["Red: terrain at or above you", "Yellow: 100 - 1000 ft below", "Green: 1000 - 2000 ft below", "Live with your altitude (here 7,000 ft)"] },
+	{ name: "ifr", url: LINK + "/", wait: 6000, storage: { VFRATC_VMAP_V5: JSON.stringify({ base: "topo", ofm: true, apt: true, heli: false, obst: false, relief: false, terrain: false, ifrLo: true, ifrHi: false, route: true, names: true, trail: false, traffic: true, taxi: false, follow: false, headMin: true, sideOff: false, logOff: true }) },
+		setup: `document.querySelector('button[data-x=map]').click(); await sleep(6000); var m = vfratc.extPages.map; m.map.setView([47.35, 11.45], 9, { animate: false }); await sleep(12000);`,
+		head: 'IFR charts<br><span>LO and HI</span>',
+		points: ["Airways with names and minimum altitudes", "VOR, NDB and fixes from the sim", "Plain grey map - no clutter", "Traffic and route on top"] },
 	{ name: "taxi", url: LINK + "/", wait: 6000, storage: { VFRATC_VMAP_V5: JSON.stringify({ base: "topo", ofm: true, apt: true, route: false, names: true, trail: false, traffic: true, headMin: true, sideOff: false, logOff: true }) },
 		setup: `document.querySelector('button[data-x=map]').click(); await sleep(5000); var m = vfratc.extPages.map; m.action("vm-tg", "taxi"); vfratc.render(); await sleep(8000); m.action("vm-tsug", ""); await sleep(2500);`,
 		head: 'Taxi diagrams<br>and <span>your own route</span>',
@@ -48,6 +58,10 @@ const SCENES = [
 		setup: `document.querySelector('[data-page=mission]').click(); await sleep(2500);`,
 		head: 'SkyOps rescue<br><span>missions</span>',
 		points: ["Mission, scene, hospital and status", "Mission flow - what to do now", "SkyOps, ATC and crew intercom", "SEND only on the right frequency"] },
+	{ name: "resqcrew", url: LINK + "/resq.html", wait: 8000, storage: { "resq.app": JSON.stringify({ page: "radio", grp: "crew", open: { "cr-ready": true, "cr-brief": true, "cr-door": true } }) },
+		setup: `document.querySelector('[data-page=radio]').click(); await sleep(800); document.querySelector('[data-grp=crew]').click(); await sleep(2500);`,
+		head: 'Talk to your crew<br><span>with buttons</span>',
+		points: ["23 crew calls on the intercom", "The SayIntentions crew answers", "SkyOps, HEMS / ATC, SAR and distress", "TUNE and SEND with one tap"] },
 	{ name: "resqmap", url: LINK + "/resq.html", wait: 8000, storage: { "resq.app": JSON.stringify({ page: "map" }), "resq.settings": JSON.stringify({ base: "topo", ofm: true, obst: true, apt: true, metar: false, area: true, rings: false, track: false, terrain: false, traffic: true, pattern: "ss", spacing: 0.3, patBrg: 0, v2: 1 }) },
 		setup: `document.querySelector('[data-page=map]').click(); await sleep(1500); R.fit(); await sleep(7000);`,
 		head: 'Search and rescue<br><span>map</span>',
@@ -73,14 +87,15 @@ async function shot(c, file) {
 	if (r.result && r.result.data) fs.writeFileSync(file, Buffer.from(r.result.data, "base64")); else console.log("   no picture: " + file);
 }
 
+const BRAND = '<div class="name">VFR<span>aTc</span><br><i>&amp;</i> RESQ<span class="r">aTc</span></div><div class="tag">VFR RADIO COMPANION AND SKYOPS RESCUE<br>FOR SAYINTENTIONS.AI</div>';
 function composeHtml(sc, img) {
 	return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
 html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; }
 body { background: #0e1114; font-family: Consolas, "Courier New", monospace; position: relative; }
 .glow { position: absolute; left: -220px; top: -220px; width: 900px; height: 900px; border-radius: 50%; background: radial-gradient(circle, rgba(40,92,144,.35) 0%, rgba(40,92,144,0) 70%); }
 .bar { position: absolute; left: 0; right: 0; bottom: 0; height: 10px; background: #285c90; }
-.side { position: absolute; left: 64px; top: 0; width: 470px; height: 1080px; display: flex; flex-direction: column; justify-content: center; }
-.name { font-size: 64px; font-weight: bold; color: #e6e8ec; letter-spacing: 1px; } .name span { color: #6aa7e0; }
+.side { position: absolute; left: 64px; top: 0; width: 500px; height: 1080px; display: flex; flex-direction: column; justify-content: center; }
+.name { font-size: 56px; font-weight: bold; color: #e6e8ec; letter-spacing: 1px; line-height: 1.1; } .name span { color: #6aa7e0; } .name .r { color: #e5534b; } .name i { font-style: normal; color: #5c646c; font-size: 40px; }
 .tag { font-size: 16px; color: #7d8690; letter-spacing: 2px; margin: 6px 0 64px; }
 .head { font-size: 42px; font-weight: bold; color: #e6e8ec; line-height: 1.2; margin-bottom: 30px; } .head span { color: #6aa7e0; }
 ul { list-style: none; margin: 0; padding: 0; }
@@ -90,10 +105,41 @@ li:before { content: ""; position: absolute; left: 0; top: 9px; width: 12px; hei
 .tablet { position: absolute; right: 56px; top: 138px; width: 1252px; height: 782px; border: 14px solid #050607; border-radius: 28px; box-shadow: 0 20px 60px rgba(0,0,0,.6), 0 0 0 2px #2a2e33; overflow: hidden; background: #121519; }
 .tablet img { width: 100%; height: 100%; display: block; }
 </style></head><body><div class="glow"></div>
-<div class="side"><div class="name">VFR<span>aTc</span></div><div class="tag">VFR RADIO COMPANION FOR SAYINTENTIONS.AI</div>
+<div class="side">${BRAND}
 <div class="head">${sc.head}</div><ul>${sc.points.map((p) => "<li>" + p + "</li>").join("")}</ul></div>
 <div class="foot">MSFS 2024 EFB APP + PHONE / TABLET COMPANION &nbsp;-&nbsp; EUROPE + UK</div>
 <div class="tablet"><img src="${img}"></div><div class="bar"></div></body></html>`;
+}
+
+function coverHtml(imgs) {
+	const hl = ["The next VFR radio call - filled in, one tap to SEND", "Readback first, TUNE and FIX buttons", "FLOW GUIDE: your flight step by step", "FREQ: active and suggested frequency", "Live VFR / IFR map with AI traffic", "GTN-style terrain check, relief, obstacles", "Taxi diagrams - draw your route, send to ATC", "RESQaTc: SkyOps rescue missions", "Crew intercom with 23 button calls", "Six IAMSAR search patterns"];
+	return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; }
+body { background: #0e1114; font-family: Consolas, "Courier New", monospace; position: relative; }
+.glow { position: absolute; left: -220px; top: -220px; width: 900px; height: 900px; border-radius: 50%; background: radial-gradient(circle, rgba(40,92,144,.35) 0%, rgba(40,92,144,0) 70%); }
+.glow2 { position: absolute; right: -260px; bottom: -300px; width: 900px; height: 900px; border-radius: 50%; background: radial-gradient(circle, rgba(229,83,75,.16) 0%, rgba(229,83,75,0) 70%); }
+.bar { position: absolute; left: 0; right: 0; bottom: 0; height: 10px; background: linear-gradient(90deg, #285c90, #285c90 60%, #b33a33); }
+.side { position: absolute; left: 64px; top: 0; width: 560px; height: 1080px; display: flex; flex-direction: column; justify-content: center; }
+.name { font-size: 76px; font-weight: bold; color: #e6e8ec; line-height: 1.05; } .name span { color: #6aa7e0; } .name .r { color: #e5534b; } .name i { font-style: normal; color: #5c646c; font-size: 52px; }
+.tag { font-size: 17px; color: #7d8690; letter-spacing: 2px; margin: 14px 0 44px; line-height: 1.5; }
+ul { list-style: none; margin: 0; padding: 0; }
+li { font-size: 20px; color: #c3c9d0; line-height: 1.35; margin-bottom: 13px; padding-left: 28px; position: relative; }
+li:before { content: ""; position: absolute; left: 0; top: 7px; width: 11px; height: 11px; background: #46c28a; border-radius: 3px; }
+li.r:before { background: #e5534b; }
+.foot { position: absolute; left: 64px; bottom: 40px; font-size: 15px; color: #5c646c; letter-spacing: 1px; }
+.grid { position: absolute; left: 680px; top: 70px; width: 1190px; height: 920px; }
+.t { position: absolute; width: 575px; height: 360px; border: 9px solid #050607; border-radius: 18px; box-shadow: 0 14px 40px rgba(0,0,0,.6), 0 0 0 2px #2a2e33; overflow: hidden; background: #121519; }
+.t img { width: 100%; height: 100%; display: block; }
+.t1 { left: 0; top: 40px; } .t2 { left: 605px; top: 0; } .t3 { left: 0; top: 470px; } .t4 { left: 605px; top: 430px; }
+.lbl { position: absolute; font-size: 15px; letter-spacing: 2px; color: #7d8690; }
+</style></head><body><div class="glow"></div><div class="glow2"></div>
+<div class="side"><div class="name">VFR<span>aTc</span><br><i>&amp;</i> RESQ<span class="r">aTc</span></div>
+<div class="tag">VFR RADIO COMPANION AND SKYOPS RESCUE<br>FOR SAYINTENTIONS.AI - MSFS 2024</div>
+<ul>${hl.map((p, i) => '<li' + (i >= 7 ? ' class="r"' : "") + '>' + p + "</li>").join("")}</ul></div>
+<div class="grid">${imgs.map((im, i) => '<div class="t t' + (i + 1) + '"><img src="' + im + '"></div>').join("")}
+<div class="lbl" style="left:4px;top:416px">LIVE MAP</div><div class="lbl" style="left:609px;top:376px">RESQaTc MISSION</div>
+<div class="lbl" style="left:4px;top:846px">CHEAT SHEET</div><div class="lbl" style="left:609px;top:806px">CREW INTERCOM</div></div>
+<div class="foot">MSFS 2024 EFB APP + PHONE / TABLET COMPANION &nbsp;-&nbsp; EUROPE + UK</div><div class="bar"></div></body></html>`;
 }
 
 (async () => {
@@ -106,6 +152,7 @@ li:before { content: ""; position: absolute; left: 0; top: 9px; width: 12px; hei
 	await c.send("Page.enable");
 	await c.send("Runtime.enable");
 	let n = 0;
+	const nn = () => String(n).padStart(2, "0");
 	const only = process.argv.slice(2);
 	for (const sc of SCENES) {
 		n++;
@@ -120,17 +167,28 @@ li:before { content: ""; position: absolute; left: 0; top: 9px; width: 12px; hei
 		}
 		await sleep(sc.wait);
 		await evalIn(c, sc.setup);
-		const raw = path.join(out, "raw-" + n + "-" + sc.name + ".png");
+		const raw = path.join(out, "raw-" + nn() + "-" + sc.name + ".png");
 		await shot(c, raw);
 		// the store image
-		const html = path.join(out, "compose-" + n + ".html");
-		fs.writeFileSync(html, composeHtml(sc, "raw-" + n + "-" + sc.name + ".png"));
+		const html = path.join(out, "compose-" + nn() + ".html");
+		fs.writeFileSync(html, composeHtml(sc, "raw-" + nn() + "-" + sc.name + ".png"));
 		await c.send("Emulation.setDeviceMetricsOverride", { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false });
 		await c.send("Page.navigate", { url: "file:///" + html.replace(/\\/g, "/") });
 		await sleep(1500);
-		const png = path.join(out, "VFRaTc-" + n + "-" + sc.name + ".png");
+		const png = path.join(out, "VFRaTc-" + nn() + "-" + sc.name + ".png");
 		await shot(c, png);
 		console.log("   " + png);
+	}
+	// the cover: all highlights, four screens
+	if (!only.length || only.indexOf("cover") >= 0) {
+		const pick = (name) => { const f = fs.readdirSync(out).filter((x) => x.startsWith("raw-") && x.endsWith("-" + name + ".png"))[0]; return f || ""; };
+		const html = path.join(out, "compose-00.html");
+		fs.writeFileSync(html, coverHtml([pick("vfrmap"), pick("resq"), pick("sheet"), pick("resqcrew")]));
+		await c.send("Emulation.setDeviceMetricsOverride", { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false });
+		await c.send("Page.navigate", { url: "file:///" + html.split(path.sep).join("/") });
+		await sleep(1500);
+		await shot(c, path.join(out, "VFRaTc-00-cover.png"));
+		console.log("   cover");
 	}
 	c.close();
 	edge.kill();

@@ -15,6 +15,8 @@ node_modules/
 obj/
 build/
 shots/
+# release folder: screenshots, store texts and zip (published on GitHub / flightsim.to)
+release-*/
 # browser profiles of the screenshot tools (cookies, tokens)
 obj-edge/
 **/obj-edge/

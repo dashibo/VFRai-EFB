@@ -1,6 +1,36 @@
 VFRaTc  -  1.0.0  (Microsoft Flight Simulator 2024)
-VFR Radio Companion for SayIntentions.AI
+VFR Radio Companion for SayIntentions.AI  -  with RESQaTc (SkyOps rescue)
 By kobiwaldi
+
+HIGHLIGHTS
+VFRaTc - the VFR radio companion
+- NEXT: the next radio call of your flight, filled in with your live
+  values. After an ATC instruction: the READBACK first.
+- Button control: COPY, SEND to SayIntentions with one tap, TUNE after
+  "contact ...", FIX squawk, QNH and COM1 in the aircraft.
+- 87 VFR calls in 10 flight phases, three variants each, the expected
+  ATC answer and why you say it - English and German.
+- FLOW GUIDE: your VFR flight from ATIS to parking, step by step.
+- FREQ: every frequency SayIntentions knows around you - active in green,
+  the one that fits now with red arrows. Tap = COM1.
+- 19 country profiles with circuits and joining procedures.
+The live map on your phone / tablet (VFRaTc Link)
+- open flightmaps VFR chart, IFR LO / HI, relief, obstacles, airports,
+  heliports, METAR, rain radar.
+- Terrain check as on the GTN: red / yellow / green against your
+  altitude, live.
+- Live AI and multiplayer traffic from the sim: GA / jet / helicopter
+  symbols with name, type and level - tap one for its details.
+- TAXI: airport diagram from the sim, the SayIntentions taxi route - or
+  draw / suggest your own taxi route and send it to ATC.
+RESQaTc - SayIntentions SkyOps rescue missions
+- Mission page: briefing, scene, wires nearby, hospital, base, status,
+  mission flow.
+- Crew intercom with 23 button calls - the SayIntentions crew answers.
+- Radio with button control for SkyOps, HEMS / ATC, SAR and distress -
+  SEND only when the right frequency is tuned, TUNE with one tap.
+- Search and rescue map with six IAMSAR search patterns and GPS entry
+  for the GTN750 and the standard avionics.
 
 ONLY FOR EUROPE AND THE UK
 The phrases, rules and country profiles are made for VFR flights in
@@ -11,7 +41,7 @@ shows a warning and the European phrases are NOT correct there.
 WHAT IT DOES
 A cheat sheet on the aircraft's EFB tablet for talking to SayIntentions.AI
 on a VFR flight in Europe (ICAO / EASA style English):
-- 86 procedures sorted by flight phase (ground, departure, FIS, CTR,
+- 87 procedures sorted by flight phase (ground, departure, FIS, CTR,
   arrival, traffic circuit, landing, uncontrolled / AFIS, general,
   emergency), each with a standard phrase, two variants and the typical
   ATC response.
