@@ -23,6 +23,21 @@ if (-not $NoTest) {
 	& node (Join-Path $here '..\tools\test-core.js')
 	if ($LASTEXITCODE -ne 0) { throw "self-test failed ($LASTEXITCODE)" }
 }
+# installer payload (Setup.cs): the EFB package without Link\ - embedded into the .exe. The package must be
+# complete here (..\build.ps1 makes layout.json before it builds the Link).
+$root0 = Split-Path $here -Parent
+$pkg0 = Join-Path $root0 'kobiwaldi-vfratc'
+$payload = Join-Path $root0 'obj\setup-payload.zip'
+$stage = Join-Path $root0 'obj\setup-stage'
+if (Test-Path $payload) { Remove-Item $payload -Confirm:$false }
+if (Test-Path $stage) { Remove-Item $stage -Recurse -Force -Confirm:$false }
+if (-not (Test-Path (Join-Path $pkg0 'layout.json'))) { throw "kobiwaldi-vfratc\layout.json missing - build with ..\build.ps1" }
+New-Item -ItemType Directory -Force $stage | Out-Null
+Get-ChildItem $pkg0 -Force | Where-Object { $_.Name -ne 'Link' } | Copy-Item -Destination $stage -Recurse
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+[IO.Compression.ZipFile]::CreateFromDirectory($stage, $payload, [IO.Compression.CompressionLevel]::Optimal, $false)
+Remove-Item $stage -Recurse -Force -Confirm:$false
+Write-Host ("Installer payload: {0:N1} MB" -f ((Get-Item $payload).Length / 1MB))
 $env:APP_VERSION = $Version
 & node (Join-Path $here '..\tools\build-link-web.js')
 if ($LASTEXITCODE -ne 0) { throw "device page build failed ($LASTEXITCODE)" }
@@ -38,6 +53,13 @@ foreach ($t in @('https://192.168.178.23:41731/', 'http://10.0.0.5:41730/', ('X'
 	if ($res -ne 'ok') { throw "QR self-test failed for '$t': $res" }
 }
 Write-Host "QR self-test ok"
+# update self-test (Update.cs): versions, release answer, checksum, package swap with the .exe in use
+$tmp2 = Join-Path $env:TEMP 'vfratc-link-update-test.txt'
+if (Test-Path $tmp2) { Remove-Item $tmp2 -Confirm:$false }
+$p = Start-Process -FilePath $exe -ArgumentList @('--test-update', $tmp2) -Wait -PassThru -WindowStyle Hidden
+$res = if (Test-Path $tmp2) { (Get-Content $tmp2 -Raw).Trim() } else { 'no result' }
+if ($p.ExitCode -ne 0 -or $res -ne 'ok') { throw "update self-test failed: $res" }
+Write-Host "Update self-test ok"
 $ErrorActionPreference = 'Stop'
 Write-Host ("Built: {0} ({1:N1} MB), version {2}" -f $exe, ((Get-Item $exe).Length / 1MB), (Get-Item $exe).VersionInfo.ProductVersion)
 

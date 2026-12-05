@@ -24,7 +24,12 @@
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <DebugType>none</DebugType>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- update check: the GitHub repository with the releases (Update.cs); empty = no update check -->
+    <UpdateRepo>dashibo/VFRai-EFB</UpdateRepo>
   </PropertyGroup>
+  <ItemGroup>
+    <AssemblyMetadata Include="UpdateRepo" Value="$(UpdateRepo)" />
+  </ItemGroup>
   <PropertyGroup>
     <MsfsSdk Condition="'$(MSFS2024_SDK)' != ''">$(MSFS2024_SDK)</MsfsSdk>
     <MsfsSdk Condition="'$(MsfsSdk)' == ''">C:\MSFS 2024 SDK</MsfsSdk>
@@ -32,6 +37,13 @@
   <ItemGroup>
     <!-- SimConnect.dll of the SDK, next to the .exe (not packed into it) -->
     <None Include="$(MsfsSdk)\SimConnect SDK\lib\SimConnect.dll" Link="SimConnect.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- installer (Setup.cs): the EFB package without Link\ (made by link\build.ps1), SimConnect.dll and the
+         autostart scripts - so the .exe is also VFRaTc-Setup-<version>.exe -->
+    <EmbeddedResource Include="..\obj\setup-payload.zip" LogicalName="setup/package.zip" Condition="Exists('..\obj\setup-payload.zip')" />
+    <EmbeddedResource Include="$(MsfsSdk)\SimConnect SDK\lib\SimConnect.dll" LogicalName="setup/Link/SimConnect.dll" />
+    <EmbeddedResource Include="autostart\*" LogicalName="setup/Link/%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
     <!-- the device page (built from src\web by tools\build-link-web.js) -->

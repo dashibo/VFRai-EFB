@@ -35,7 +35,19 @@ GOOD TO KNOW
 - On the phone COPY puts a call into the clipboard, SEND and READBACK send it
   to SayIntentions like in the sim.
 - Every sim start (a new flight) clears the shared values, as in the sim.
-- Updating VFRaTc: close the sim and VFRaTc Link first (else Windows cannot
-  replace VFRaTc-Link.exe).
+- Updating VFRaTc by hand: close the sim and VFRaTc Link first (else Windows
+  cannot replace VFRaTc-Link.exe).
+
+UPDATES (optional, off until you turn them on)
+- Settings > "Check for updates on GitHub (once a day)", or "Check now".
+  VFRaTc Link then asks GitHub (github.com/dashibo/VFRai-EFB) for the newest
+  release - nothing about you is sent.
+- A new version shows in the window ("Install update") and in the tablet app:
+  SETTINGS > PHONE / TABLET. Nothing is installed by itself.
+- Install update: close the sim, click "Install update", confirm. VFRaTc Link
+  downloads the package, checks it (SHA-256 checksum), replaces the whole
+  kobiwaldi-vfratc folder (EFB app and Link, same version) and starts again.
+  If anything goes wrong, the old version is put back.
+- Works only when VFRaTc Link runs from the package (kobiwaldi-vfratc\Link).
 - Settings and the log file: %APPDATA%\VFRaTc-Link
 - Freeware by kobiwaldi - not made by SayIntentions.AI.

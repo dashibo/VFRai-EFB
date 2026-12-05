@@ -22,6 +22,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
+using System.Threading.Tasks;
 using System.Security.Cryptography.X509Certificates;
 using System.Text.Json;
 using System.Threading;
@@ -45,6 +46,36 @@ namespace VfrLink
 		readonly string logFile = Path.Combine(Config.Folder, "link.log");
 		static readonly HttpClient http = new HttpClient { Timeout = TimeSpan.FromSeconds(20) };
 		readonly Dictionary<string, Tuple<string, DateTime>> webCache = new Dictionary<string, Tuple<string, DateTime>>();
+
+		// ---- update check (Update.cs): the newest release, when it is newer than this Link ----
+		public ReleaseInfo Update;            // null = none known
+		public string UpdateState = "";       // last result of a check, for Settings and the window
+		bool updateBusy;
+
+		public bool UpdateDue
+		{
+			get { return Cfg.CheckUpdates && (Cfg.LastUpdateCheck == null || DateTime.Now - Cfg.LastUpdateCheck.Value > TimeSpan.FromHours(20)); }
+		}
+
+		// asks GitHub once; returns a line for the user. Errors are not fatal (no internet ...).
+		public async Task<string> CheckUpdatesAsync()
+		{
+			if (updateBusy) return "Checking ...";
+			updateBusy = true;
+			try
+			{
+				var rel = await Updater.LatestAsync();
+				Cfg.LastUpdateCheck = DateTime.Now;
+				Cfg.Save();
+				if (rel == null) { Update = null; UpdateState = "No release on GitHub yet."; }
+				else if (Releases.IsNewer(rel.Version, Updater.Current)) { Update = rel; UpdateState = "VFRaTc " + rel.Version.ToString(3) + " is available (you have " + Version + ")."; Log("update: " + rel.Tag + " available"); }
+				else { Update = null; UpdateState = "You have the latest version (" + Version + ")."; }
+			}
+			catch (Exception e) { UpdateState = "Update check failed: " + e.Message; Log("update check: " + e.Message); }
+			finally { updateBusy = false; }
+			Changed();
+			return UpdateState;
+		}
 
 		public string SimState
 		{
@@ -307,6 +338,7 @@ namespace VfrLink
 				["shared"] = sharedVersion,
 				["network"] = NetState,
 				["build"] = WebBuild,
+				["update"] = Update != null ? Update.Version.ToString(3) : "",
 			};
 			return JsonSerializer.Serialize(o);
 		}

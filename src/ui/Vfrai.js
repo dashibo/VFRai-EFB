@@ -365,7 +365,7 @@ VfraiUi.prototype.structureSig = function () {
 	var src = this.sources;
 	return JSON.stringify([src.sapiReady(), src.lastAtc, src.statusLine(), !!src.sb, src.phaseHint(), this.phase, this.whereNow(), this.countryNow(), JSON.stringify(src.airports()), this.isFL("alt"), this.isFL("newAlt"), this.airportNow(), this.warnings(),
 		src.clearance, this.wxOpen, this.wxBusy, this.optsOpen, this.logOpen, this.quickOpen, Object.keys(this.done).length, this.settings.lang,
-		this.page === "setup" ? Object.keys(src.from).sort().join() : "", this.page === "setup" && this.linkInfo ? [this.linkInfo.devices, this.linkInfo.network, this.linkInfo.url] : 0,
+		this.page === "setup" ? Object.keys(src.from).sort().join() : "", this.page === "setup" && this.linkInfo ? [this.linkInfo.devices, this.linkInfo.network, this.linkInfo.url, this.linkInfo.update] : 0,
 		this.page === "flight" ? this.flightSig() + "|" + (src.sapi.comms || []).map(function (c) { return c.id + (c.outgoing_message ? "a" : "p"); }).join(",") : "",
 		JSON.stringify(this.nextCall() || 0), this.sendArm]);
 };
@@ -1346,6 +1346,8 @@ VfraiUi.prototype.linkCardHtml = function () {
 		(info.https ? '<div class="vf-hint">The browser warns about the certificate once: Advanced - Proceed. Without https: ' + esc(info.plain || "") + "</div>" : "") +
 		'<div class="vf-opt"><span class="vf-optname">Devices connected</span><span class="vf-stat' + (info.devices > 0 ? " ok" : "") + '">' + (info.devices || 0) + "</span></div>" +
 		(net ? '<div class="vf-warn"><span class="vf-warnmark">!</span>' + esc(net) + "</div>" : "") +
+		// update check of the Link (GitHub): it installs the whole package - with the sim closed
+		(info.update ? '<div class="vf-sinote"><b>UPDATE</b>VFRaTc ' + esc(info.update) + " is available. Close the sim, then click INSTALL UPDATE in the VFRaTc Link window on this PC.</div>" : "") +
 		'<div class="vf-hint">Your values, ticks, country and language are shared: change them here or on the device.</div>' +
 		(info.devices > 0 ? '<div class="vf-actions"><button type="button" class="vf-btn" data-a="link-kick">DISCONNECT ALL</button></div>' : "") +
 		"</div></div></div>";

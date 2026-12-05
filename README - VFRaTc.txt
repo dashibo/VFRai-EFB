@@ -1,4 +1,4 @@
-VFRaTc  -  1.0.0  (Microsoft Flight Simulator 2024)
+VFRaTc  -  1.1.0  (Microsoft Flight Simulator 2024)
 VFR Radio Companion for SayIntentions.AI  -  with RESQaTc (SkyOps rescue)
 By kobiwaldi
 
@@ -89,7 +89,20 @@ on a VFR flight in Europe (ICAO / EASA style English):
 - READBACK row under the last ATC message: the instruction plus your
   callsign, ready to COPY or SEND.
 
-INSTALL
+INSTALL - WITH THE INSTALLER (easiest)
+1. Close the sim.
+2. Run VFRaTc-Setup-<version>.exe (from the release / download page).
+   Windows may warn ("Windows protected your PC"): More info - Run anyway
+   (the file is not signed).
+3. It finds your Community folder (Store / Game Pass and Steam) and installs
+   VFRaTc there - an older version is replaced. Ticked by default: VFRaTc Link
+   starts with the sim, phones and tablets allowed (Windows asks once), Start
+   menu entry, start VFRaTc Link now. Not ticked: desktop shortcut, update
+   check on GitHub. Change what you like, click Install.
+4. Start the sim. VFRaTc is an app on the aircraft's EFB tablet.
+Uninstall: Windows Settings > Apps > Installed apps > VFRaTc & RESQaTc.
+
+INSTALL - BY HAND
 1. Close the sim.
 2. Unzip this file. Inside is a folder called  kobiwaldi-vfratc
 3. Copy that whole folder into your Community folder.
@@ -99,6 +112,9 @@ INSTALL
    C:\Users\<you>\AppData\Roaming\Microsoft Flight Simulator 2024\Packages\Community
    (If you use an add-on manager, add the folder there instead.)
 4. Start the sim. VFRaTc is an app on the aircraft's EFB tablet.
+Updates: by hand as above, or with VFRaTc Link (Settings > "Check for updates
+on GitHub", off until you turn it on): with the sim closed, "Install update"
+in the Link window downloads, checks and replaces the whole package.
 
 USE
 - FLOW GUIDE: the whole VFR flight step by step (ATIS, start-up, taxi,
@@ -252,8 +268,22 @@ Sprechfunkverfahren" (NfL 1-1694-19), ICAO / EASA SERA.
 
 UNINSTALL
 Delete the folder kobiwaldi-vfratc from your Community folder.
+(Installed with the installer: Windows Settings > Apps > Installed apps >
+VFRaTc & RESQaTc > Uninstall.)
 
 CHANGELOG
+1.1.0
+- New: installer VFRaTc-Setup-1.1.0.exe. Finds the Community folder (Store /
+  Game Pass and Steam), installs VFRaTc (replaces an older version), and if
+  you want: VFRaTc Link starts with the sim, phones and tablets allowed in
+  the firewall, Start menu / desktop shortcut. Uninstall in Windows
+  "Installed apps".
+- New: update check in VFRaTc Link (off until you turn it on: Settings >
+  "Check for updates on GitHub"). A new version shows in the Link window and
+  in SETTINGS > PHONE / TABLET; "Install update" (sim closed) downloads,
+  checks (SHA-256) and replaces the whole package, then restarts.
+- README: highlights at the top.
+
 1.0.0
 New pages
 - FLOW GUIDE (was FLIGHT): the standard VFR flight step by step (ATIS,

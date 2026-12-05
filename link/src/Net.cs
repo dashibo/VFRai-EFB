@@ -121,11 +121,12 @@ namespace VfrLink
 		// adds (or renews) the rule: this program, these ports, TCP in, only networks marked
 		// Private, only devices of the own subnet. Windows asks once for admin rights.
 		// -> "" when done, else why not
-		public static string AddFirewallRule(int httpPort, int httpsPort)
+		public static string AddFirewallRule(int httpPort, int httpsPort, string program = null)
 		{
+			program = program ?? ExePath;
 			string rule = "name=\"" + RULE + "\"";
 			string cmd = "/c netsh advfirewall firewall delete rule " + rule + " >nul 2>&1 & netsh advfirewall firewall add rule " + rule +
-				" dir=in action=allow protocol=TCP localport=" + httpPort + "," + httpsPort + " program=\"" + ExePath + "\"" +
+				" dir=in action=allow protocol=TCP localport=" + httpPort + "," + httpsPort + " program=\"" + program + "\"" +
 				" profile=private remoteip=localsubnet enable=yes description=\"Lets phones and tablets on the home network open VFRaTc\"";
 			try
 			{
@@ -141,6 +142,34 @@ namespace VfrLink
 			{
 				return e.Message;
 			}
+		}
+
+		// is our rule there for this program? (uninstaller: a rule of another copy stays)
+		public static bool FirewallRuleFor(string program)
+		{
+			try
+			{
+				var psi = new ProcessStartInfo("netsh.exe", "advfirewall firewall show rule name=\"" + RULE + "\" verbose") { UseShellExecute = false, RedirectStandardOutput = true, CreateNoWindow = true };
+				using (var p = Process.Start(psi))
+				{
+					string o = p.StandardOutput.ReadToEnd();
+					p.WaitForExit(5000);
+					return p.ExitCode == 0 && o.ToLowerInvariant().Contains(program.ToLowerInvariant());
+				}
+			}
+			catch { return false; }
+		}
+
+		// removes it (uninstall); Windows asks for admin rights
+		public static string RemoveFirewallRule()
+		{
+			try
+			{
+				var psi = new ProcessStartInfo("netsh.exe", "advfirewall firewall delete rule name=\"" + RULE + "\"") { UseShellExecute = true, Verb = "runas", WindowStyle = ProcessWindowStyle.Hidden };
+				using (var p = Process.Start(psi)) { p.WaitForExit(20000); }
+				return "";
+			}
+			catch (Exception e) { return e.Message; }
 		}
 
 		// ---- Certificate for https -----------------------------------------------------------------

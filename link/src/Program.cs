@@ -4,6 +4,9 @@
 //   VFRaTc-Link.exe --sim               started by the sim (exe.xml, Install-Autostart.cmd): starts in
 //                                       the notification area and closes when the sim closes
 //   VFRaTc-Link.exe --web DIR           the device page from DIR instead of from the exe (development)
+//   VFRaTc-Setup-<version>.exe / --setup / --uninstall   installer and uninstaller (Setup.cs)
+//   VFRaTc-Link.exe --wait-pid PID      started by an update: waits until the old Link has quit
+//   VFRaTc-Link.exe --test-update FILE  self-test of the update logic (Update.cs), "ok" or the errors into FILE
 using System;
 using System.Threading;
 using System.Windows.Forms;
@@ -21,6 +24,20 @@ namespace VfrLink
 				System.IO.File.WriteAllLines(args[2], Qr.Rows(Qr.Encode(args[1])));
 				return 0;
 			}
+			if (args.Length >= 2 && args[0] == "--test-update") return UpdateTest.Run(args[1]);
+			if (args.Length >= 2 && args[0] == "--check-update") return UpdateTest.Check(args[1]);
+			// after an update: the old Link must be gone before the mutex is taken; then its *.old files go
+			Updater.WaitFor(args);
+			Updater.CleanUpOld();
+			// installer / uninstaller (Setup.cs): VFRaTc-Setup-<version>.exe, --setup, --uninstall
+			if (Setup.IsSetupMode(args))
+			{
+				Application.SetHighDpiMode(HighDpiMode.SystemAware);
+				Application.EnableVisualStyles();
+				Application.SetCompatibleTextRenderingDefault(false);
+				return Setup.Run(args);
+			}
+			Setup.RefreshRegistration();
 			bool first;
 			using (var mutex = new Mutex(true, "Local\\VFRaTc-Link", out first))
 			using (var show = new EventWaitHandle(false, EventResetMode.AutoReset, "Local\\VFRaTc-Link-Show"))

@@ -20,7 +20,10 @@ namespace VfrLink
 		readonly LinkLabel url = new LinkLabel();
 		readonly Label plain = new Label(), others = new Label(), error = new Label();
 		readonly Label devicesV = new Label(), firewallV = new Label(), networkV = new Label(), siV = new Label(), simV = new Label();
-		readonly Button allow = new Button(), settings = new Button(), open = new Button(), kick = new Button();
+		readonly Button allow = new Button(), settings = new Button(), open = new Button(), kick = new Button(), install = new Button();
+		readonly LinkLabel updateL = new LinkLabel();
+		string updateTold = "";
+		bool installing;
 		readonly NotifyIcon tray = new NotifyIcon();
 		readonly Timer slow = new Timer { Interval = 30000 };
 		bool firewallOk, checking, trayTold, blockTold;
@@ -35,7 +38,7 @@ namespace VfrLink
 			Font = new Font("Segoe UI", 10f);
 			FormBorderStyle = FormBorderStyle.FixedSingle;
 			MaximizeBox = false;
-			ClientSize = new Size(820, 484);
+			ClientSize = new Size(820, 520);
 			StartPosition = FormStartPosition.CenterScreen;
 			try { Icon = Icon.ExtractAssociatedIcon(Net.ExePath); } catch { }
 
@@ -81,6 +84,17 @@ namespace VfrLink
 			StyleButton(settings, "Settings", 184, 424, 110);
 			settings.Click += (s, e) => ShowSettings();
 			Controls.Add(Lbl("Freeware by kobiwaldi - not made by SayIntentions.AI - " + Hub.Version, 350, 434, 450, DIM, 8.5f, ContentAlignment.MiddleRight));
+			// update over GitHub (Update.cs): shown only when a newer version is known
+			updateL.Location = new Point(24, 478); updateL.Size = new Size(600, 22);
+			updateL.Font = new Font("Segoe UI", 9.5f, FontStyle.Bold);
+			updateL.LinkColor = GREEN; updateL.ActiveLinkColor = TEXT; updateL.VisitedLinkColor = GREEN; updateL.BackColor = Color.Transparent;
+			updateL.LinkClicked += (s, e) => { var u = hub.Update; if (u != null && Releases.SafePage(u.PageUrl)) OpenBrowser(u.PageUrl); };
+			updateL.Visible = false;
+			Controls.Add(updateL);
+			StyleButton(install, "Install update", 650, 474, 150);
+			install.FlatAppearance.BorderColor = GREEN;
+			install.Visible = false;
+			install.Click += async (s, e) => await InstallUpdate();
 
 			tray.Text = "VFRaTc Link";
 			tray.Icon = Icon ?? SystemIcons.Application;
@@ -92,7 +106,7 @@ namespace VfrLink
 			tray.ContextMenuStrip.Items.Add("Exit", null, (s, e) => Close());
 
 			hub.Changed += () => { try { if (IsHandleCreated) BeginInvoke((Action)Fill); } catch { } };
-			slow.Tick += async (s, e) => { hub.RefreshAddresses(); await CheckSystem(); };
+			slow.Tick += async (s, e) => { hub.RefreshAddresses(); await CheckSystem(); if (hub.UpdateDue) await hub.CheckUpdatesAsync(); };
 			slow.Start();
 			Shown += async (s, e) =>
 			{
@@ -101,6 +115,7 @@ namespace VfrLink
 				if (hub.WithSim) { trayTold = true; WindowState = FormWindowState.Minimized; }
 				await CheckSystem();
 				if (hub.Cfg.StartMinimized) WindowState = FormWindowState.Minimized;
+				if (hub.UpdateDue) await hub.CheckUpdatesAsync();
 			};
 			hub.SimEnded += () => { try { BeginInvoke((Action)Close); } catch { } };
 			Resize += (s, e) => { if (WindowState == FormWindowState.Minimized && hub.Cfg.MinimizeToTray) ToTray(); };
@@ -125,6 +140,18 @@ namespace VfrLink
 			simV.Text = ss;
 			simV.ForeColor = ss == "connected" ? GREEN : ss.StartsWith("connected") ? ORANGE : ss.Contains("missing") ? RED : DIM;
 			error.Text = hub.Server.Error.Length > 0 ? hub.Server.Error + " Change the port in Settings." : "";
+			var up = hub.Update;
+			if (!installing)
+			{
+				updateL.Visible = install.Visible = up != null;
+				if (up != null) updateL.Text = "VFRaTc " + up.Version.ToString(3) + " is available - what's new (GitHub)";
+			}
+			// in the notification area: tell it once per version
+			if (up != null && tray.Visible && updateTold != up.Tag)
+			{
+				updateTold = up.Tag;
+				tray.ShowBalloonTip(8000, "VFRaTc Link - update", "VFRaTc " + up.Version.ToString(3) + " is available. Click here to install it (close the sim first).", ToolTipIcon.Info);
+			}
 		}
 
 		// firewall rule and network profile: started processes, so only now and then
@@ -171,13 +198,45 @@ namespace VfrLink
 			await CheckSystem();
 		}
 
+		// install the whole package (EFB app + Link) - only on a click, after confirmation
+		async Task InstallUpdate()
+		{
+			var up = hub.Update;
+			if (up == null || installing) return;
+			string why = Updater.CannotInstall(up);
+			if (why.Length > 0) { MessageBox.Show(this, why, "VFRaTc Link - update", MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
+			var pkg = Updater.PackageDir();
+			if (MessageBox.Show(this, "Install VFRaTc " + up.Version.ToString(3) + " (you have " + Hub.Version + ")?\n\n" +
+				"VFRaTc Link downloads the package from GitHub, checks it and replaces\n" + pkg + "\n(EFB app and Link). Then it starts again.\n\n" +
+				"Devices reconnect by themselves. Your settings stay.", "VFRaTc Link - update", MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK) return;
+			installing = true;
+			install.Enabled = false;
+			var progress = new Progress<string>(t => updateL.Text = t);
+			try
+			{
+				string exe = await Updater.InstallAsync(up, progress);
+				hub.Log("update: installed " + up.Tag);
+				Updater.Restart(exe);
+				Close();
+			}
+			catch (Exception ex)
+			{
+				hub.Log("update: " + ex.Message);
+				installing = false;
+				install.Enabled = true;
+				updateL.Text = "VFRaTc " + up.Version.ToString(3) + " is available - what's new (GitHub)";
+				MessageBox.Show(this, "The update did not work - VFRaTc stays as it was.\n\n" + ex.Message, "VFRaTc Link - update", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+			}
+		}
+
 		void ShowSettings()
 		{
-			using (var f = new SettingsForm(hub.Cfg))
+			using (var f = new SettingsForm(hub.Cfg, hub.CheckUpdatesAsync, hub.UpdateState))
 			{
 				if (f.ShowDialog(this) != DialogResult.OK) return;
 				hub.Cfg.Save();
 				hub.Restart();
+				if (hub.UpdateDue) _ = hub.CheckUpdatesAsync();
 				Fill();
 				_ = CheckSystem();
 			}

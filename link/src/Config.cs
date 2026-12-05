@@ -12,6 +12,9 @@ namespace VfrLink
 		public bool HttpsEnabled { get; set; } = true;
 		public bool StartMinimized { get; set; } = false;
 		public bool MinimizeToTray { get; set; } = true;
+		// update check over GitHub Releases (Update.cs): off until the user turns it on
+		public bool CheckUpdates { get; set; } = false;
+		public DateTime? LastUpdateCheck { get; set; }
 
 		public static string Folder
 		{
