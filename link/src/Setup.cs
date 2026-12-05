@@ -386,17 +386,28 @@ namespace VfrLink
 			Add(new Label { Text = "COMMUNITY FOLDER", Location = new Point(30, 102), Size = new Size(300, 20), ForeColor = DIM, Font = new Font("Segoe UI", 8.5f, FontStyle.Bold) });
 			community.Location = new Point(30, 124); community.Size = new Size(540, 28);
 			community.DropDownStyle = ComboBoxStyle.DropDown;
-			foreach (var c in Setup.FindCommunity()) community.Items.Add(c.Item2 + "   (" + c.Item1 + ")");
-			if (community.Items.Count > 0) community.SelectedIndex = 0;
+			// the field holds only the path; where it was found (Store / Steam) is shown below it
+			var found = Setup.FindCommunity();
+			foreach (var c in found) community.Items.Add(c.Item2);
 			Controls.Add(community);
+			var hint = new Label { Location = new Point(30, 156), Size = new Size(660, 20), Font = new Font("Segoe UI", 8.5f) };
+			Add(hint);
+			Action showHint = () =>
+			{
+				var f = found.FirstOrDefault(x => string.Equals(x.Item2, Folder(), StringComparison.OrdinalIgnoreCase));
+				if (f != null) { hint.Text = "Found in the MSFS 2024 settings (" + f.Item1 + "). An older VFRaTc there is replaced."; hint.ForeColor = DIM; }
+				else if (found.Count == 0 && Folder().Length == 0) { hint.Text = "MSFS 2024 was not found - choose its Community folder (Packages\\Community)."; hint.ForeColor = RED; }
+				else { hint.Text = "Your own choice. An older VFRaTc there is replaced."; hint.ForeColor = DIM; }
+			};
+			community.TextChanged += (s, e) => showHint();
+			if (community.Items.Count > 0) community.SelectedIndex = 0;
+			showHint();
 			Btn(browse, "Browse ...", 580, 122, 110);
 			browse.Click += (s, e) =>
 			{
 				using (var d = new FolderBrowserDialog { Description = "The Community folder of MSFS 2024", UseDescriptionForTitle = true })
 					if (d.ShowDialog(this) == DialogResult.OK) community.Text = d.SelectedPath;
 			};
-			Add(new Label { Text = community.Items.Count > 0 ? "Found in the settings of MSFS 2024. kobiwaldi-vfratc goes into it (an older version is replaced)."
-				: "MSFS 2024 was not found - choose its Community folder (Packages\\Community).", Location = new Point(30, 156), Size = new Size(660, 20), ForeColor = community.Items.Count > 0 ? DIM : RED, Font = new Font("Segoe UI", 8.5f) });
 
 			Add(new Label { Text = "VFRATC LINK (PHONE / TABLET / BROWSER)", Location = new Point(30, 192), Size = new Size(400, 20), ForeColor = DIM, Font = new Font("Segoe UI", 8.5f, FontStyle.Bold) });
 			int y = 214;
@@ -422,12 +433,7 @@ namespace VfrLink
 			AcceptButton = install;
 		}
 
-		string Folder()
-		{
-			var t = community.Text.Trim();
-			int i = t.IndexOf("   (", StringComparison.Ordinal);
-			return i > 0 ? t.Substring(0, i) : t;
-		}
+		string Folder() { return community.Text.Trim().Trim('"').TrimEnd('\\'); }
 
 		async Task DoInstall()
 		{

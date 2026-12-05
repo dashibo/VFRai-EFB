@@ -1,4 +1,4 @@
-VFRaTc  -  1.1.0  (Microsoft Flight Simulator 2024)
+VFRaTc  -  1.1.1  (Microsoft Flight Simulator 2024)
 VFR Radio Companion for SayIntentions.AI  -  with RESQaTc (SkyOps rescue)
 By kobiwaldi
 
@@ -272,6 +272,11 @@ Delete the folder kobiwaldi-vfratc from your Community folder.
 VFRaTc & RESQaTc > Uninstall.)
 
 CHANGELOG
+1.1.1
+- Installer: the Community folder field shows only the path; where it was
+  found (Microsoft Store / Game Pass or Steam) is shown below it. A typed or
+  pasted path is cleaned up (quotes, a trailing backslash).
+
 1.1.0
 - New: installer VFRaTc-Setup-1.1.0.exe. Finds the Community folder (Store /
   Game Pass and Steam), installs VFRaTc (replaces an older version), and if
