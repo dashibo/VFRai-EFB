@@ -1,3 +1,8 @@
+2.0.1 (2026-12-07)  
+Own icon in Windows Installed apps and on the setup file.  
+The release now holds only the setup.  
+Comes with BusTie-Link 1.1.4.  
+
 2.0.0 (2026-12-07)  
 Phone, tablet and browser now run through BusTie-Link, installed by the setup.  
 The setup takes over your old settings, map data and recorded flights.  
