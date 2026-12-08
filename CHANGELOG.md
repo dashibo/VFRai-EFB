@@ -1,3 +1,6 @@
+2.0.2 (2026-12-08)  
+Comes with BusTie-Link 1.2.2.  
+
 2.0.1 (2026-12-07)  
 Own icon in Windows Installed apps and on the setup file.  
 The release now holds only the setup.  
