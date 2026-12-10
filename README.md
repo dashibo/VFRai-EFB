@@ -10,6 +10,8 @@ VFR radio companion for SayIntentions.AI in Microsoft Flight Simulator 2024. It 
 - Training: a flow guide from ATIS to parking with 91 VFR calls in English and German, filled in with your live values - COPY or SEND with one tap - and a quick reference (squawk codes, light signals, radio failure)
 - 19 country profiles for Europe and the UK
 - Map / Taxi on the EFB tablet and on your phone or tablet: VFR and IFR charts, terrain, obstacles, weather, traffic, approaches and departures, range rings, heading bug and the taxi route from SayIntentions
+- Connection dots for SayIntentions and BusTie-Link, and a note when SayIntentions is not running
+- SEND A BUG REPORT in Settings: one tap, your SayIntentions key and SimBrief ID are never sent
 
 ## Requirements
 - Microsoft Flight Simulator 2024 (Microsoft Store or Steam)
@@ -35,7 +37,7 @@ BusTie-Link checks for updates (you decide when to install). Changes: [CHANGELOG
 Windows Settings > Apps > Installed apps > VFRaTc > Uninstall.
 
 ## Feedback
-Questions and bugs: [Issues](../../issues).
+Questions and bugs: [Issues](../../issues). Or in VFRaTc: Settings > SEND A BUG REPORT.
 
 ## Support
 Freeware by kobiwaldi. If you like it: [ko-fi.com/devnull53891](https://ko-fi.com/devnull53891)

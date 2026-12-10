@@ -1,3 +1,10 @@
+2.1.1 (2026-12-10)  
+Settings: SEND A BUG REPORT - one tap sends the developer the recent log, the state and the versions, with your description if you like. Your SayIntentions key and SimBrief ID are never sent.  
+Top right: SayIntentions and BusTie-Link as coloured dots - green when connected, red when not.  
+A note on top of the page when SayIntentions is not running or has no flight.  
+Phone and tablet: a Sim dot, and a note when BusTie-Link is not connected.  
+Comes with BusTie-Link 1.2.10.  
+
 2.1.0 (2026-12-10)  
 Simpler app with five pages: ATC, Training, Country, Map / Taxi and Settings.  
 ATC: the ATC log over the full width, the frequencies around you above it (tap to fold them away).  
