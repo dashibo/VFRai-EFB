@@ -31,7 +31,7 @@ Scan the QR code in the BusTie-Link window (same Wi-Fi as the sim PC). In VR, us
 More about [BusTie-Link](https://github.com/dashibo/BusTie-Link-releases).
 
 ## Updates
-BusTie-Link checks for updates (you decide when to install). Changes: [CHANGELOG](CHANGELOG.md).
+BusTie-Link checks for updates (you decide when to install). VFRaTc shows a new version with a note on top and a bell on the SETTINGS tab. Changes: [CHANGELOG](CHANGELOG.md).
 
 ## Uninstall
 Windows Settings > Apps > Installed apps > VFRaTc > Uninstall.

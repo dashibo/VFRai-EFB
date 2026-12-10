@@ -1,3 +1,8 @@
+2.1.2 (2026-12-11)  
+Update note: when a new version of VFRaTc is out, a banner shows on top (X hides it for that version), a small bell on the SETTINGS tab and the update as the last item of SETTINGS.  
+What is new: on the EFB tablet it opens the release page in the browser on the sim PC; on your phone or tablet it opens directly.  
+Comes with BusTie-Link 1.2.12.  
+
 2.1.1 (2026-12-10)  
 Settings: SEND A BUG REPORT - one tap sends the developer the recent log, the state and the versions, with your description if you like. Your SayIntentions key and SimBrief ID are never sent.  
 Top right: SayIntentions and BusTie-Link as coloured dots - green when connected, red when not.  
