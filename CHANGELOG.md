@@ -1,3 +1,22 @@
+2.1.0 (2026-12-10)  
+Simpler app with five pages: ATC, Training, Country, Map / Taxi and Settings.  
+ATC: the ATC log over the full width, the frequencies around you above it (tap to fold them away).  
+Training: the flow guide and the quick reference in one place.  
+Map / Taxi now also on the EFB tablet in the cockpit, with the same side panel as on your phone or tablet.  
+Map: tap an airport and pick an approach, arrival or departure - it is drawn with fixes, altitudes and the missed approach. One at a time: tap it again or CLEAR to remove it.  
+Map: range rings at 50, 80, 100 and 150 NM around you.  
+Map: the heading bug as a long black dashed line ahead of you.  
+Map: the taxi route from SayIntentions is shown again.  
+Map: every tile of the side panel folds away.  
+Map: tapping an airport or a navaid no longer sets a point.  
+Map: traffic info (name, type, level) can be switched off.  
+Settings: map cache size (500 MB, 800 MB or 1 GB) and CLEAR CACHE.  
+Settings: choose if phones and tablets may use FIX.  
+Settings: write a full log file for a bug report. Errors are always written to the logs folder of VFRaTc.  
+Phone and tablet: coming back from another app, VFRaTc opens on the page you left.  
+Removed: RESQaTc, the FREQ page and the separate REFERENCE page.  
+Comes with BusTie-Link 1.2.8.  
+
 2.0.2 (2026-12-08)  
 Comes with BusTie-Link 1.2.2.  
 

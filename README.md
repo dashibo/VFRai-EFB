@@ -1,18 +1,25 @@
-# VFRaTc & RESQaTc
+# VFRaTc
 
-VFR radio companion for SayIntentions.AI in Microsoft Flight Simulator 2024. It shows the next radio call of your flight with your live values - on the EFB tablet in the cockpit and on your phone or tablet, with a live map and RESQaTc for SkyOps rescue missions.
+VFR radio companion for SayIntentions.AI in Microsoft Flight Simulator 2024. It shows what ATC said, the frequencies around you and the right call for every step of your VFR flight - on the EFB tablet in the cockpit and on your phone or tablet, with a live map and taxi routes.
 
-![VFRaTc & RESQaTc](docs/images/VFRaTc-01-cover.png)
+![VFRaTc](docs/images/VFRaTc-01-cover.png)
 
-## You need
+## Features
+- ATC: the ATC log of your flight and the frequencies around you - tap TUNE to set COM1
+- FIX buttons when squawk, QNH or COM1 do not match what ATC gave you
+- Training: a flow guide from ATIS to parking with 91 VFR calls in English and German, filled in with your live values - COPY or SEND with one tap - and a quick reference (squawk codes, light signals, radio failure)
+- 19 country profiles for Europe and the UK
+- Map / Taxi on the EFB tablet and on your phone or tablet: VFR and IFR charts, terrain, obstacles, weather, traffic, approaches and departures, range rings, heading bug and the taxi route from SayIntentions
+
+## Requirements
 - Microsoft Flight Simulator 2024 (Microsoft Store or Steam)
-- Windows 10 or 11
+- Windows 10 or 11 (for phone, tablet and browser: BusTie-Link, installed by the setup)
 - SayIntentions.AI
 - A VFR flight in Europe or the UK
 
-## Install
+## Installation
 1. Download `VFRaTc-Setup.exe` from [Releases](../../releases/latest).
-2. Run it and pick your Community folder. It also installs BusTie-Link for phone, tablet and browser.
+2. Run it and pick your Community folder. It also installs BusTie-Link if needed.
 3. Start the sim and open VFRaTc on the EFB tablet.
 
 Coming from VFRaTc 1.1: just run the setup - your settings, map data and recorded flights are taken over.
@@ -22,12 +29,16 @@ Scan the QR code in the BusTie-Link window (same Wi-Fi as the sim PC). In VR, us
 More about [BusTie-Link](https://github.com/dashibo/BusTie-Link-releases).
 
 ## Updates
-BusTie-Link tells you when a new version is out. Changes: [CHANGELOG](CHANGELOG.md).
+BusTie-Link checks for updates (you decide when to install). Changes: [CHANGELOG](CHANGELOG.md).
 
 ## Uninstall
 Windows Settings > Apps > Installed apps > VFRaTc > Uninstall.
 
-## Help and support
-Questions and bugs: [Issues](../../issues). VFRaTc is free - if you like it: [ko-fi.com/devnull53891](https://ko-fi.com/devnull53891)
+## Feedback
+Questions and bugs: [Issues](../../issues).
 
-For flight simulation only. Not official phraseology - always read back what ATC actually said. Not affiliated with Microsoft, Asobo or SayIntentions.AI.
+## Support
+Freeware by kobiwaldi. If you like it: [ko-fi.com/devnull53891](https://ko-fi.com/devnull53891)
+
+## Disclaimer
+For flight simulation only. Not official phraseology - always read back what ATC actually said. Not affiliated with Microsoft, Asobo or SayIntentions.AI. Use at your own risk.
