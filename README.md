@@ -27,7 +27,7 @@ VFR radio companion for SayIntentions.AI in Microsoft Flight Simulator 2024. It 
 Coming from VFRaTc 1.1: just run the setup - your settings, map data and recorded flights are taken over.
 
 ## Phone, tablet and browser
-Scan the QR code in the BusTie-Link window (same Wi-Fi as the sim PC). In VR, use VFRaTc this way.
+Scan the QR code in the BusTie-Link window (same Wi-Fi as the sim PC).
 More about [BusTie-Link](https://github.com/dashibo/BusTie-Link-releases).
 
 ## Updates

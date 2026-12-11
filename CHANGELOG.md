@@ -1,3 +1,7 @@
+2.1.3 (2026-12-11)  
+VR: VFRaTc now runs on the EFB tablet in VR too - no more QR code page.  
+Comes with BusTie-Link 1.2.13.  
+
 2.1.2 (2026-12-11)  
 Update note: when a new version of VFRaTc is out, a banner shows on top (X hides it for that version), a small bell on the SETTINGS tab and the update as the last item of SETTINGS.  
 What is new: on the EFB tablet it opens the release page in the browser on the sim PC; on your phone or tablet it opens directly.  
