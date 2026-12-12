@@ -1,3 +1,8 @@
+2.1.4 (2026-12-12)  
+Faster and lighter: the map only works while MAP is shown - off the map and with the tablet closed it no longer reads the sim every second or asks for traffic.  
+The pages measure their layout only when something changed.  
+Comes with BusTie-Link 1.2.16.  
+
 2.1.3 (2026-12-11)  
 VR: VFRaTc now runs on the EFB tablet in VR too - no more QR code page.  
 Comes with BusTie-Link 1.2.13.  
